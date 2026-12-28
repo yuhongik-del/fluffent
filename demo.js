@@ -54,7 +54,7 @@ const DEMO_TALK = {
     ['What would you call this story?', '이 이야기에 제목을 붙인다면?', [
       ['I was very surprised and happy.', 'I was so surprised, but in a good way.', '정말 놀랐는데, 좋은 쪽으로.', 'in a good way를 붙이면 어떤 놀라움인지 한 번에 전해져요.', 'It was a truly pleasant surprise.', 'I was shook, but happy!', 'Your heart must have skipped a beat.', '심장이 두근했겠다.', [it('skip a beat', '심장이 철렁하다, 두근하다', 'idiom', 'neutral', 'My heart skipped a beat.', '')]],
       ['I had butterflies in my stomach.', '', '가슴이 두근두근했어.', '관용어구를 딱 맞게 썼어요. 뱃속에 나비가 나는 듯한 설렘이에요.', 'I felt rather nervous and excited.', 'I had major butterflies.', 'Butterflies! My favorite guests.', '나비라니! 내가 제일 좋아하는 손님이야.', [it('butterflies in my stomach', '긴장되고 설레는 마음', 'idiom', 'neutral', 'I had butterflies in my stomach before the show.', '')]]]],
-    ['I will keep it between my quotation marks.', '내 따옴표 사이에 간직할게.', [
+    ['I will save it like my last candy.', '마지막 사탕처럼 아껴둘게.', [
       ['The title is "Lucky Day".', "I'd call it \"Lucky Day.\"", '"운수 좋은 날"이라고 부를래.', 'would를 넣으면 상상해서 말하는 느낌이 살아요.', 'I would title it "Lucky Day."', '"Lucky Day," for sure.', 'Lovely. Every cloud has a silver lining.', '멋지다. 먹구름에도 은빛 테두리가 있지.', [it('every cloud has a silver lining', '나쁜 일에도 좋은 면이 있다', 'idiom', 'neutral', "Don't worry. Every cloud has a silver lining.", '')]],
       ['I cannot think a good title.', "I can't think of a good title.", '좋은 제목이 안 떠올라.', '떠올린다고 할 땐 think of예요. of를 꼭 챙겨주세요.', "I'm afraid I can't think of a suitable title.", 'Ugh, my mind is blank.', "That's fine. Let's leave it a mystery.", '괜찮아. 비밀로 남겨두자.', [it('think of', '떠올리다', 'phrasal', 'neutral', "I can't think of his name.", '')]]]]
   ]

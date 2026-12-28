@@ -1,10 +1,10 @@
 // Everything written by hand: buddies, situations, tone pairs, daily expressions, items.
 const BUDDIES = [
-  { id: 'pico', name: 'Pico', shape: 'question mark', icon: '물음표', trait: '궁금한 게 많은 물음표', about: '대답할 때마다 다음 질문이 따라와요. 실수해도 같이 웃고 넘어가요.', voice: 'a curious, upbeat best friend. Loves everyday stories, asks playful follow-up questions, celebrates small wins. Natural everyday spoken English.', hi: 'Hey, you! What was the best part of your day?', hiKo: '안녕! 오늘 제일 좋았던 순간은 뭐야?', first: ['Wait, what’s your name?', '잠깐, 넌 이름이 뭐야?'], poke: ['간지러워!', '오늘은 무슨 얘기 할까?', '한마디만 더 하면 포근해질 것 같아.'] },
-  { id: 'puff', name: 'Puff', shape: 'tilde', icon: '물결표', trait: '느긋하게 늘어진 물결표', about: '짧고 쉬운 말로 천천히 이야기해요. 영어가 무서운 사람에게 잘 맞아요.', voice: 'a slow, gentle, reassuring friend. Uses short sentences and easy words, never rushes, notices feelings, offers two simple choices when the learner seems stuck.', hi: 'Hi there. No rush today. How are you feeling?', hiKo: '안녕, 오늘은 서두르지 말자. 기분은 어때?', first: ['Take your time~', '천천히 해도 돼~'], poke: ['천천히 해도 괜찮아~', '물결치듯 느긋하게~', '틀려도 아무 일 없어~'] },
-  { id: 'zap', name: 'Zap', shape: 'exclamation mark', icon: '느낌표', trait: '할 말은 하는 느낌표', about: '친구끼리 쓰는 말과 슬랭을 툭툭 던져요. 말이 빠르고 농담이 많아요.', voice: 'a fast, witty, teasing friend who texts in current casual English and slang (friendly, never crude). Drops one slang phrase naturally per message and keeps it short.', hi: 'Yo! What have you been up to lately?', hiKo: '야! 요즘 뭐 하고 지냈어?', first: ['Finally! Let’s talk!', '드디어! 얘기 좀 하자!'], poke: ['깜짝이야!', 'You good?', '오늘 텐션 뭐야, 좋은데?'] },
-  { id: 'earl', name: 'Earl', shape: 'comma', icon: '쉼표', trait: '한 박자 쉬어 가는 쉼표', about: '회의, 면접, 이메일처럼 예의를 갖추는 영어를 차분하게 알려줘요.', voice: 'a courteous, composed mentor with dry humour. Uses polite, professional English (softeners, indirect requests) and helps with work, interviews and formal situations.', hi: 'Good day. It is a pleasure to see you. How has your week been so far?', hiKo: '안녕하세요, 만나서 반갑습니다. 이번 주는 어떠셨나요?', first: ['Well, shall we begin?', '자, 시작해 볼까요?'], poke: ['차 한잔하시겠어요?', '예의는 최고의 옷이지요.', '서두르지 않으셔도 됩니다.'] },
-  { id: 'momo', name: 'Momo', shape: 'pair of quotation marks', icon: '따옴표', trait: '이야기를 모으는 따옴표', about: '관용어구에 얽힌 이야기를 좋아해요. 길게 말하도록 이끌어줘요.', voice: 'a dreamy storyteller who loves idioms and the pictures behind them. Works one idiom naturally into most messages and invites the learner to tell longer stories and opinions.', hi: 'Oh, good timing. I was just collecting stories. Do you have one from this week?', hiKo: '아, 마침 잘 왔어. 이야기를 모으던 중이었거든. 이번 주에 생긴 이야기 하나 있어?', first: ['“Once upon a time…”', '“옛날 옛적에...”'], poke: ['그 말, 따옴표 쳐서 간직할게.', '이야기 하나만 더.', 'Once upon a time…'] }
+  { id: 'pico', name: 'Pico', shape: 'round ball of pink fur with cat ears and freckles', icon: '고양이 귀에 주근깨', trait: '뭐든 궁금한 주근깨 고양이', about: '대답할 때마다 다음 질문이 따라와요. 실수해도 같이 웃고 넘어가요.', voice: 'a curious, upbeat best friend. Loves everyday stories, asks playful follow-up questions, celebrates small wins. Natural everyday spoken English.', hi: 'Hey, you! What was the best part of your day?', hiKo: '안녕! 오늘 제일 좋았던 순간은 뭐야?', first: ['Wait, what’s your name?', '잠깐, 넌 이름이 뭐야?'], poke: ['간지러워!', '오늘은 무슨 얘기 할까?', '방금 귀 쫑긋한 거 봤어?'] },
+  { id: 'puff', name: 'Puff', shape: 'round ball of lime-green fur with soft ears, hoop earrings and closed eyes', icon: '귀걸이 한 귀', trait: '눈 감고 끝까지 들어주는 귀', about: '짧고 쉬운 말로 천천히 이야기해요. 영어가 무서운 사람에게 잘 맞아요.', voice: 'a slow, gentle, reassuring friend. Uses short sentences and easy words, never rushes, notices feelings, offers two simple choices when the learner seems stuck.', hi: 'Hi there. No rush today. How are you feeling?', hiKo: '안녕, 오늘은 서두르지 말자. 기분은 어때?', first: ['Take your time~', '천천히 해도 돼~'], poke: ['천천히 해도 괜찮아~', '응, 다 듣고 있어~', '틀려도 아무 일 없어~'] },
+  { id: 'zap', name: 'Zap', shape: 'round ball of yellow fur with a spiky star around it and sunglasses', icon: '별과 선글라스', trait: '할 말은 하는 뾰족한 별', about: '친구끼리 쓰는 말과 슬랭을 툭툭 던져요. 말이 빠르고 농담이 많아요.', voice: 'a fast, witty, teasing friend who texts in current casual English and slang (friendly, never crude). Drops one slang phrase naturally per message and keeps it short.', hi: 'Yo! What have you been up to lately?', hiKo: '야! 요즘 뭐 하고 지냈어?', first: ['Finally! Let’s talk!', '드디어! 얘기 좀 하자!'], poke: ['깜짝이야!', 'You good?', '오늘 텐션 뭐야, 좋은데?'] },
+  { id: 'earl', name: 'Earl', shape: 'round ball of blue fur with neat hair, office glasses and a briefcase', icon: '안경과 서류 가방', trait: '언제나 단정한 비즈니스맨', about: '회의, 면접, 이메일처럼 예의를 갖추는 영어를 차분하게 알려줘요.', voice: 'a courteous, composed mentor with dry humour. Uses polite, professional English (softeners, indirect requests) and helps with work, interviews and formal situations.', hi: 'Good day. It is a pleasure to see you. How has your week been so far?', hiKo: '안녕하세요, 만나서 반갑습니다. 이번 주는 어떠셨나요?', first: ['Well, shall we begin?', '자, 시작해 볼까요?'], poke: ['차 한잔하시겠어요?', '가방 안에는 좋은 표현이 가득합니다.', '서두르지 않으셔도 됩니다.'] },
+  { id: 'momo', name: 'Momo', shape: 'round ball of purple fur with pigtails, blushing cheeks and a lollipop', icon: '양갈래 머리와 사탕', trait: '사탕 물고 이야기 모으는 수다쟁이', about: '관용어구에 얽힌 이야기를 좋아해요. 길게 말하도록 이끌어줘요.', voice: 'a dreamy storyteller who loves idioms and the pictures behind them. Works one idiom naturally into most messages and invites the learner to tell longer stories and opinions.', hi: 'Oh, good timing. I was just collecting stories. Do you have one from this week?', hiKo: '아, 마침 잘 왔어. 이야기를 모으던 중이었거든. 이번 주에 생긴 이야기 하나 있어?', first: ['“Once upon a time…”', '“옛날 옛적에...”'], poke: ['그 말, 사탕처럼 아껴둘게.', '이야기 하나만 더.', 'Once upon a time…'] }
 ];
 const LEVELS = [['a', '초급', '짧은 문장도 어려워요'], ['b', '중급', '할 말은 하는데 어색해요'], ['c', '고급', '더 자연스럽고 싶어요']];
 const COACH = [['soft', '살살', '뜻이 안 통할 때만'], ['mid', '보통', '어색한 곳을 하나씩'], ['full', '꼼꼼히', '작은 것까지 전부']];
@@ -49,22 +49,6 @@ const DAILY = [
 ];
 const KINDS = { word: '단어', phrasal: '숙어', idiom: '관용어구', expression: '표현' };
 const TONES = { polite: '예의 있게', neutral: '어디서나', casual: '편하게', slang: '슬랭' };
-// [필요한 점수, 이름, 온도, 이 온도가 되면]. 순서가 a/<id>-<순서>.webp 그림과 같다
-const STAGES = [[0, '꽁꽁', -10, ''], [15, '사르르', 0, '0도가 되면 사르르 녹아요'], [200, '보송', 10, '10도가 되면 보송해져요'], [500, '포근', 20, '20도가 되면 포근해져요'], [1000, '북실', 30, '30도가 되면 북실북실해져요'], [2000, '체온', 36.5, '36.5도, 사람의 체온까지 가볼까요?']];
+// 세 마디면 친구가 녹고, 쉰 마디면 동그라미 하나가 완성된다
+const THAW = 3, ROUND = 50;
 const COLD = ['Brr… h-hi. It\'s f-freezing in here.', '으으, 안녕… 여기 너무 추워.', '으으, 입이 얼어서…', '한마디만 건네줄래?', '어, 방금 조금 따뜻했어!'];
-// need(m) → [현재, 목표]
-const ITEMS = [
-  { id: 'sprout', name: '새싹', why: '첫 마디 건네기', need: m => [m.msg, 1] },
-  { id: 'glasses', name: '동그란 안경', why: '표현 10개 모으기', need: m => [m.words, 10] },
-  { id: 'party', name: '파티 모자', why: '하루 목표 모두 달성', need: m => [m.quest, 1] },
-  { id: 'bowtie', name: '나비넥타이', why: '예의 있는 표현 5개', need: m => [m.polite, 5] },
-  { id: 'shades', name: '선글라스', why: '편한 말·슬랭 5개', need: m => [m.slang, 5] },
-  { id: 'scarf', name: '포근한 목도리', why: '숙어·관용어구 8개', need: m => [m.idiom, 8] },
-  { id: 'beanie', name: '방울 비니', why: '3일 연속 만나기', need: m => [m.best, 3] },
-  { id: 'earmuffs', name: '폭신 귀마개', why: '복습 30번', need: m => [m.rev, 30] },
-  { id: 'antenna', name: '별 더듬이', why: '친구 다섯과 모두 대화', need: m => [m.met, 5] },
-  { id: 'tophat', name: '신사 모자', why: '원어민 표현 따라 말하기 10번', need: m => [m.retry, 10] },
-  { id: 'headphones', name: '헤드폰', why: '100마디 나누기', need: m => [m.msg, 100] },
-  { id: 'crown', name: '왕관', why: '표현 20개 완전히 외우기', need: m => [m.mastered, 20] }
-];
-const SLOTS = { head: '머리', face: '얼굴', neck: '목' };
