@@ -47,13 +47,13 @@ const DAILY = [
   ['call it a day', '오늘은 여기까지 하다', 'idiom', 'neutral', 'It\'s already seven. Let\'s call it a day.', '일을 마무리하자고 할 때 써요.'],
   ['I\'m down', '나도 좋아, 할래', 'expression', 'slang', 'Pizza tonight? I\'m down.', '우울하다는 뜻의 I feel down과 달라요.']
 ];
-const KINDS = { word: '단어', phrasal: '숙어', idiom: '관용어구', expression: '표현' };
-const TONES = { polite: '예의 있게', neutral: '어디서나', casual: '편하게', slang: '슬랭' };
+const KINDS = { word: '단어', phrasal: '구동사', idiom: '관용어구', expression: '표현' };
+const TONES = { polite: '예의 있게', neutral: '무난하게', casual: '편하게', slang: '슬랭' };
 // 세 마디면 친구가 녹고, 쉰 마디면 동그라미 하나가 완성된다
 const THAW = 3, ROUND = 50;
 const COLD = ['Brr… h-hi. It\'s f-freezing in here.', '으으, 안녕… 여기 너무 추워.', '으으, 입이 얼어서…', '한마디만 건네줄래?', '어, 방금 조금 따뜻했어!'];
 
-// 이어 말하기 연습. [표현, 뜻, 문장, 문장 뜻, 쓰임]
+// 문장 잇기 연습. [표현, 뜻, 문장, 문장 뜻, 쓰임]
 const DRILLS = {
   phrasal: { name: '구동사', who: 'pico', kind: 'phrasal', tone: 'neutral', list: [
     ['hang out', '같이 놀다', 'Do you want to hang out after class?', '수업 끝나고 같이 놀래?', 'play는 아이들이 노는 느낌이라, 친구끼리는 hang out을 써요.'],
@@ -88,7 +88,7 @@ const DRILLS = {
     ['mid', '그저 그런', 'Honestly, the new season was kind of mid.', '솔직히 새 시즌은 좀 그저 그랬어.', '기대보다 별로였을 때 써요.'],
     ['hits different', '느낌이 다르다', 'Iced coffee hits different in the winter.', '겨울에 마시는 아이스커피는 느낌이 달라.', '유난히 더 좋을 때 써요.'],
     ['obsessed with', '푹 빠진', 'I am obsessed with this song.', '나 이 노래에 푹 빠졌어.', '좋아한다는 말을 세게 할 때 써요.']] },
-  link: { name: '이어 붙인 문장', who: 'earl', kind: 'expression', tone: 'neutral', list: [
+  link: { name: '긴 문장', who: 'earl', kind: 'expression', tone: 'neutral', list: [
     ['run late, end up', '늦어지다 + 결국 ~하다', 'I was running late, so I ended up taking a taxi.', '늦어져서 결국 택시를 탔어요.', 'so로 이유와 결과를 이어요.'],
     ['would love to, have plans', '정말 가고 싶다 + 약속이 있다', 'I would love to come, but I already have plans.', '정말 가고 싶은데, 이미 약속이 있어요.', '좋은 말을 먼저 하고 but으로 거절해요.'],
     ['now that, get used to', '이제 ~하니 + 익숙해지다', 'Now that I live alone, I am getting used to cooking.', '이제 혼자 사니까 요리에 익숙해지고 있어요.', 'get used to 뒤에는 -ing가 와요.'],

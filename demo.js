@@ -59,3 +59,5 @@ const DEMO_TALK = {
       ['I cannot think a good title.', "I can't think of a good title.", '좋은 제목이 안 떠올라.', '떠올린다고 할 땐 think of예요. of를 꼭 챙겨주세요.', "I'm afraid I can't think of a suitable title.", 'Ugh, my mind is blank.', "That's fine. Let's leave it a mystery.", '괜찮아. 비밀로 남겨두자.', [it('think of', '떠올리다', 'phrasal', 'neutral', "I can't think of his name.", '')]]]]
   ]
 };
+// 틀리지는 않았지만 더 자연스러운 말이 있는 문장. 나머지는 고칠 곳이 있는 문장이다
+const NICER = new Set(['I ate delicious ramen with my friend.', 'I finished my homework, so I was free.', 'I want to celebrate a small thing, like waking up early.', 'I am tired because I worked many hours.', 'I walk with my dog every evening.', 'Nothing special. Just work and home.', 'I am watching a drama. It is very fun.', 'Pizza is good. I like it so much.', 'I am making a presentation document.', 'I am not sure. I will tell you later.', 'I met my old friend by accident.', 'I was lost in a new neighborhood.', 'I was very surprised and happy.', 'The title is "Lucky Day".']);
