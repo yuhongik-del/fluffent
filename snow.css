@@ -1,0 +1,82 @@
+/* 온기: 흰색은 눈밭, 색은 온기. 언 친구 둘레는 하얗고, 녹으면 그 친구의 색이 바닥과 칸으로 번진다
+   재질 셋: 눈밭(바탕), 눈덩이(누르거나 읽는 칸), 온기(친구가 있는 칸) */
+@property --c{syntax:"<color>";inherits:true;initial-value:#b5d6f3}
+.snowy:root{--paper:#edf3f9;--deep:#d9e4ef;--line:#cbd7e4;--glow:#e4eef8;--ice:#b5d6f3;
+--ball:0 0 0 1px #e4ecf4,0 8px 18px -16px #4f739940}
+.snowy body{background:#f5f8fc}html.snowy{background:#f5f8fc}.snowy body{min-height:100dvh}.snowy #top{background:linear-gradient(#f5f8fc 78%,#f5f8fc00)}.snowy .v-meet #top{background:linear-gradient(#e9f3fb 70%,#e9f3fb00)}
+/* 어떤 친구가 있는 칸인가. 굴러 나가는 친구는 세지 않는다 */
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted)),.snowy .meet:has(.p-pico[aria-checked=true]){--c:#ff2fa3}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted)),.snowy .meet:has(.p-puff[aria-checked=true]){--c:#9fe32e}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted)),.snowy .meet:has(.p-zap[aria-checked=true]){--c:#ffdc00}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted)),.snowy .meet:has(.p-earl[aria-checked=true]){--c:#2f74ff}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted)),.snowy .meet:has(.p-momo[aria-checked=true]){--c:#8a3bff}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.cold:not(.chill):not(.ghosted)){--c:var(--ice)}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.meet){transition:--c .8s var(--out)}
+/* 얼린 친구: 눈과 입이 얼음에 새겨진 것처럼 */
+html.snowy:root .bd .ice{filter:none}.snowy .cold:not(.chill) .face .c{filter:drop-shadow(0 .012em 0 #fff)}.snowy .bd::before{background:color-mix(in srgb,var(--c) 45%,#16202e);opacity:.2}
+/* 온기 칸: 친구 발밑에 색이 고인다 */
+.snowy .two>div,.snowy .who,.snowy section.big,.snowy .card{background:radial-gradient(circle at var(--at,72% 66%),color-mix(in srgb,var(--c) 15%,#fff) 0,color-mix(in srgb,var(--c) 8%,#fff) 20%,color-mix(in srgb,var(--c) 2%,#fff) 40%,#fff 56%);box-shadow:0 0 0 1px #e4ecf4,0 10px 22px -20px #4f739940}
+.snowy .big2{--at:88% 92%}.snowy .who{--at:50% 74%}.snowy section.big{--at:84% 80%}
+.snowy :is(.orb,.who .hit,.drill .pal,section.big>.pal,.cp)::before{content:"";position:absolute;z-index:0;left:4%;right:4%;bottom:11%;height:21%;border-radius:50%;background:color-mix(in srgb,var(--c) 32%,#fff);border-radius:52% 48% 46% 54%/58% 52% 48% 42%;box-shadow:none}
+.snowy .who .hit::before{bottom:9%}.snowy .orb::before{left:-3%;right:-3%;bottom:9%}.snowy .orb .hit,.snowy .orb .ring{z-index:1}.snowy .tally{z-index:2}
+/* 눈덩이 칸 */
+
+.snowy :is(.say,.ask,.type,.list li,.panel,.add input,.under>div,.then>div,.lately>div,.help,.open,.set select,#sort){background-color:#fff;box-shadow:var(--ball)}
+.snowy .m .under{box-shadow:none;background:none}
+html.snowy:root .page .under{gap:16px}.snowy .page .under>div,.snowy .then>div,.snowy .lately>div{border-radius:40px;padding:34px 36px 36px}.snowy .then,.snowy .lately{gap:16px!important}
+.snowy .seg{background:#dbe6f1;box-shadow:none}.snowy .btn:not(.q){box-shadow:none}.snowy .btn.q{background:#fff;box-shadow:var(--ball)}
+.snowy .m.b .tx{background:color-mix(in srgb,var(--hue) 8%,#fff)}.snowy .chat{--c:var(--hue)}.snowy .save{background:#fff;box-shadow:var(--ball)}.snowy .save[disabled]{box-shadow:none}
+.snowy .gap i{background:color-mix(in srgb,var(--c) 18%,#c9d3e0)}
+/* 첫 화면: 눈 언덕에 언 친구들이 모여 있다 */
+.snowy .v-meet{background:linear-gradient(#e9f3fb,#f3f8fd 52%,#fbfdff)}.snowy .meet{position:relative;isolation:isolate;overflow:clip}
+.snowy .meet::before,.snowy .meet::after{content:"";position:absolute;z-index:-1;border-radius:50%;left:-14%;width:86%;bottom:-34%;height:78%;background:linear-gradient(#f3f9ff,#fff 40%)}.snowy .meet::after{left:34%;width:88%;bottom:-42%;height:78%;background:linear-gradient(#fff,#f9fcff 50%)}
+.snowy .ne{background:#fff;box-shadow:var(--ball)}.snowy .join{background:color-mix(in srgb,var(--c) 6%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 10%,#e4ecf4)}.snowy .cap{text-shadow:0 0 6px #fff}.snowy [aria-checked=true]>.cap{background:#fff;box-shadow:var(--ball)}
+/* 친구 고르기와 성장의 친구들: 녹은 친구만 자기 색 위에 있다 */
+html.snowy:root .with .pals button,.snowy .crew button{background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:36px;box-shadow:none;overflow:hidden;transition:transform .16s var(--out),--c .8s}html.snowy:root .with .pals [aria-checked=true]{background:color-mix(in srgb,var(--c) 22%,#fff)}.snowy .crew button{padding-bottom:22px}.snowy .crew .bd{width:104%;margin:-2% -2% -6%}
+/* 표현장: 그 말투가 어울리는 친구가 옆에 앉는다 */
+.snowy .list{background:none;padding:0;display:grid;gap:10px}html.snowy .list li{border:0;border-radius:30px;padding:10px 22px 10px 10px;grid-template-columns:92px minmax(0,1.1fr) minmax(0,1.3fr) auto}
+.fr{display:none}.snowy .fr{display:block;position:relative;width:92px;height:92px;border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--c) 16%,#fff)}.snowy .fr .bd{width:132%;margin:0 -16%;translate:0 -4%}
+/* 성장: 지금까지 만난 친구들의 색이 내 발밑에 모인다 */
+.pool{display:none}.snowy .plate{position:relative;isolation:isolate}.snowy .pool{display:block;position:absolute;z-index:-1;left:-2%;right:-2%;bottom:14%;height:30%}.snowy .pool i{position:absolute;width:64%;height:62%;left:0;top:14%;border-radius:52% 48% 46% 54%/58% 52% 48% 42%;opacity:.34}.snowy .pool i:nth-child(2){left:36%;top:0}.snowy .pool i:nth-child(3){left:32%;top:38%}.snowy .pool i:nth-child(4){left:8%;top:34%;width:48%}
+/* 대화: 눈덩이 칸 하나 안에서 주고받는다 */
+@media(min-width:861px){.snowy .talk{background:#fff;border-radius:36px;padding:18px 20px 18px 24px;box-shadow:var(--ball)}.snowy .type{background-color:#edf3f9;box-shadow:none}.snowy .chat{gap:16px}}
+html.snowy:root .days div:not(:has(i))::before{background:#e3ecf5}
+@media(max-width:860px){.snowy .page .under>div,.snowy .then>div,.snowy .lately>div{border-radius:30px;padding:26px 22px}.snowy .two>div.big1{--at:50% 34%}.snowy .big2{--at:92% 0%}.snowy section.big{--at:50% 78%}html.snowy .who{background:none;box-shadow:none;border-radius:0}.snowy .who .hit::before{display:none}.snowy #nav{background:#fff;box-shadow:0 -1px #e4ecf4}
+html.snowy:root .with .pals{gap:6px;margin:0}.snowy .meet::before,.snowy .meet::after{height:52%;bottom:-6%}.snowy .join{border-radius:36px 36px 0 0}
+html.snowy .list li{grid-template-columns:64px minmax(0,1fr) auto;padding:12px;gap:4px 12px}html.snowy .list li>:nth-child(2){grid-column:2;grid-row:1}html.snowy .list li>:nth-child(3){grid-column:2/-1;grid-row:2}html.snowy .list li>:nth-child(4){grid-column:3;grid-row:1}.snowy .fr{width:64px;height:64px;border-radius:20px;grid-row:1/3;align-self:start}.snowy .crew>div{gap:6px}.snowy .crew button{border-radius:22px;padding-bottom:14px}}
+.snowy .picks,.snowy .solo{--c:var(--ice)}
+html.snowy:root .page .under,.snowy .lately{align-items:stretch!important}
+html.snowy:root .with .pals button:has(.cold:not(.chill)):not([aria-checked=true]),.snowy .crew button:has(.cold:not(.chill)){background:color-mix(in srgb,var(--c) 16%,#fff)}
+@media(max-width:640px){.snowy .list li{position:relative}.snowy .list .lv{position:absolute;right:20px;bottom:18px}.snowy .list li>:nth-child(3){padding-right:76px}}
+html.snowy:root .with .pals [aria-checked=true] small{color:var(--ink)}
+@media(min-width:861px){.snowy .pals5 [aria-checked=true]{background:color-mix(in srgb,var(--hue) 16%,#fff);box-shadow:none}}
+html.snowy:root .with .pals button,.snowy .crew button{box-shadow:0 0 0 1px #e4ecf4}
+
+/* 모서리는 네 가지: 큰 칸 --r1, 안쪽 칸 --r2, 작은 칸 --r3, 누르는 것은 알약 */
+.snowy:root{--r1:36px;--r2:24px;--r3:16px}@media(max-width:860px){.snowy:root{--r1:30px}}
+html.snowy:root :is(.two>div,.page .under>div,.then>div,.lately>div,.card,.panel,dialog,.type,.join.lvl,section.big),html.snowy:root dialog{border-radius:var(--r1)}
+@media(min-width:861px){html.snowy:root :is(.who,.talk,.with .pals button,.crew button){border-radius:var(--r1)}}
+@media(max-width:860px){html.snowy:root :is(.with .pals button,.crew button){border-radius:var(--r2)}html.snowy:root .join{border-radius:var(--r1) var(--r1) 0 0}}
+html.snowy:root :is(.say,.ne,.open,.help,.last,.list li,.err,.grade .btn,.every button,.opens button,.fix,.vs button,.opts button,.shut){border-radius:var(--r2)}
+html.snowy:root :is(.fr,.pals5 button,.phone select){border-radius:var(--r3)}
+
+/* 이름 짓기 */
+.snowy #who{width:100%;max-width:320px;height:54px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #cbd7e4;text-align:center;font:inherit;font-size:max(16px,var(--t3));font-weight:700;color:var(--ink)}
+.snowy #who::placeholder{color:var(--soft);font-weight:500}.snowy #who:focus{outline:0;box-shadow:inset 0 0 0 2px var(--ink)}
+/* 추천 첫머리도 다른 칸과 같은 선 */
+.snowy .opens button{background:#fff;box-shadow:var(--ball)}.snowy .opens [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* 복습 카드: 그 말투가 어울리는 친구가 옆에서 기다린다 */
+.cp{display:none}
+.snowy .card{--at:84% 82%;position:relative;overflow:hidden;grid-template-columns:minmax(0,1fr) min(34%,300px);place-content:stretch;align-items:center;text-align:left;padding:36px 36px 36px 48px;gap:24px}
+.snowy .ct{display:grid;gap:14px}.snowy .cp{display:block;position:relative;align-self:end}.snowy .cp .bd{position:relative;z-index:1;width:112%;margin:0 -6%}
+.go.snowy .yay .cp .in{animation:nod .5s var(--out)}@keyframes nod{35%{transform:translateY(-7%) scale(1.02,.99)}70%{transform:none}}
+@media(max-width:860px){.snowy .card{--at:50% 84%;grid-template-columns:minmax(0,1fr);text-align:center;padding:30px 22px 18px;gap:8px}.snowy .cp{width:min(52%,22dvh);justify-self:center}}
+
+/* 휴대폰: 첫 마디 전에는 친구가 크게 맞이하고, 말을 건네면 위로 올라가 자리를 내준다 */
+@media(max-width:860px){.snowy .fresh .who{grid-template-columns:minmax(0,1fr);justify-items:center;padding:0;background:radial-gradient(closest-side at 50% 42%,color-mix(in srgb,var(--c) 15%,#f5f8fc),#f5f8fc00)}
+.snowy .fresh .who .hit{grid-area:1/1;width:min(62vw,27dvh)}.snowy .fresh .who .hit::before{display:block}.snowy .fresh .who .warm{grid-area:2/1;margin-top:2px}.snowy .fresh .pals5{grid-area:3/1;margin:2px 0 0}
+.snowy .fresh .vibe>:first-child{display:none}.snowy .fresh .vibe{text-align:center;justify-content:center}}
+@media(max-width:860px){.snowy .fresh .who .hit{position:relative;left:auto;bottom:auto;width:clamp(84px,100dvh - 632px,250px)}.snowy .fresh .vibe b{display:none}.snowy .fresh .log{padding-top:14px}}
+@media(max-width:860px) and (max-height:800px){.snowy .fresh .vibe{font-size:0}.snowy .fresh .vibe small{margin:0}.snowy .fresh .log{padding-top:8px;gap:10px}}
+@media(max-width:860px){.snowy .fresh .w-momo .hit{width:clamp(84px,100dvh - 676px,250px)}}
