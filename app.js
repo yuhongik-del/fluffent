@@ -172,7 +172,7 @@ function wayBtns(m, i) { const w = ways(m)[wayAt(m)]; return `<div class="under"
 const useBar = () => { const l = (S.use || []); return l.length ? `<div class="use" id="use"><span class="s">연습한 말 써먹기</span>${l.map(t => `<button class="save" data-use="${esc(t)}" lang="en">${esc(t)}</button>`).join('')}</div>` : ''; };
 function vChat() {
   const b = buddy(), c = chat(); if (!c.log.length) c.log = [opener(c, b)];
-  main.innerHTML = `<div class="chat"><div class="who"><h1>${Brand.word(b.id)}</h1><p>${b.trait}</p><button class="hit look" aria-label="${b.name} 쓰다듬기"></button></div>
+  main.innerHTML = `<div class="chat"><div class="who w-${b.id}"><h1>${Brand.word(b.id)}</h1><p>${b.trait}</p><button class="hit look" aria-label="${b.name} 쓰다듬기"></button></div>
     <section class="talk" aria-label="${b.name}${ko(b)}의 대화"><div class="set"><span class="ava" aria-hidden="true"></span><select id="scene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === c.scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
     <div class="seg" role="radiogroup" aria-label="말투">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button role="radio" data-tone="${t[0]}" aria-checked="${c.tone === t[0]}">${t[1]}</button>`).join('')}</div><button class="link" id="opt">대화 설정</button></div>
     <div class="log" id="log"></div>${DEMO ? '' : useBar()}<form class="type"><button type="button" class="ico" id="mic" aria-label="말로 입력" hidden>${IC.mic}</button><textarea id="say" rows="1" maxlength="800" aria-label="영어로 말하기" placeholder="영어로 말해보세요. 막히면 한국어를 섞어도 돼요"></textarea><button class="btn" id="send" aria-label="보내기">${IC.send}</button></form></section></div>`;

@@ -11,14 +11,21 @@ const Buddy = (() => {
     earl: E(-14.2, 9.5) + E(21.800, 9.5) + mouth(4, 31),
     momo: E(-11.5) + E(18.5) + mouth(3.5, 25)
   };
-  const COLD = { zap: '', earl: '<circle cx="-14" cy="10" r="3.800"/><circle cx="22" cy="10" r="3.800"/>' }, DOTS = '<circle cx="-11.500" cy="10" r="3.800"/><circle cx="18.500" cy="10" r="3.800"/>';
+  // 언 얼굴: 녹을수록 물결 입이 풀려 웃는다. 얼음과 털은 절대 겹쳐 보이지 않는다
+  const D = (a, b) => `<circle cx="${a}" cy="10" r="3.800"/><circle cx="${b}" cy="10" r="3.800"/>`, DOT = { zap: '', earl: D(-14, 22) }, LIPS = ['M-8 28q4-5 8 0t8 0 8 0', 'M-3 28h13', 'M-5 26q8.500 7 17 0'];
+  const cold = b => (DOT[b.id] ?? D(-11.5, 18.5)) + LIPS.map((d, i) => `<path class="ln l${i}" d="${d}"/>`).join('');
+  const lv = ice => ice <= 0 ? '' : ice > .9 ? ' cold c0' : ice > .5 ? ' cold c1' : ' cold c2';
+  const CHIPS = [...Array(12)].map((_, i) => { const a = i / 12 * 2 * Math.PI + .2, r = i % 2 ? 92 : 76; return `<circle r="${i % 3 ? 5 : 8}" style="--x:${(r * Math.cos(a)).toFixed(0)}px;--y:${(r * Math.sin(a)).toFixed(0)}px"/>`; }).join('');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let box = null, cur = null, talkT = 0;
   // ice: 1 꽁꽁 ~ 0 다 녹음
   function html(b, ice = 0) {
-    return `<span class="bd${ice > .5 ? ' cold' : ''}" style="--ice:${ice};--fur:${ice >= 1 ? 0 : 1}"><img class="body fur" src="a/${b.id}.webp" alt=""><img class="body ice" src="a/${b.id}-ice.webp" alt=""><svg class="face" viewBox="-100 -100 200 200" aria-hidden="true"><g class="h">${FACE[b.id]}</g><g class="c">${COLD[b.id] ?? DOTS}<path class="ln" d="M-8 28q4-5 8 0t8 0 8 0"/></g></svg></span>`;
+    return `<span class="bd${lv(ice)}"><img class="body fur" src="a/${b.id}.webp" alt=""><img class="body ice" src="a/${b.id}-ice.webp" alt=""><svg class="face" viewBox="-100 -100 200 200" aria-hidden="true"><g class="chips">${CHIPS}</g><g class="h">${FACE[b.id]}</g><g class="c">${cold(b)}</g></svg></span>`;
   }
-  function melt(el, ice) { if (!el) return; el.style.setProperty('--ice', ice); el.style.setProperty('--fur', ice >= 1 ? 0 : 1); el.classList.toggle('cold', ice > .5); }
+  function melt(el, ice) {
+    if (!el) return; const was = el.classList.contains('cold'); el.classList.remove('cold', 'c0', 'c1', 'c2', 'pop'); lv(ice).trim().split(' ').filter(Boolean).forEach(c => el.classList.add(c));
+    if (was && ice <= 0) { void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
+  }
   function set(b, ice = 0) {
     const same = cur?.b.id === b.id; if (same && cur.ice === ice && box?.firstChild) return; cur = { b, ice }; if (!box) return;
     if (same && box.firstChild) melt(box.firstChild, ice); else box.innerHTML = html(b, ice);

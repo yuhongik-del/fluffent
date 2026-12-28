@@ -34,16 +34,17 @@ select,input[type=text],input[type=search],textarea{min-height:46px;border:0;bor
 
 /* 친구: 미리 렌더링한 털공과 얼음 + 움직이는 표정. 원의 지름은 상자의 절반 */
 .bd{position:relative;display:block;aspect-ratio:1}
-.bd .body{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none;transition:opacity .55s var(--out),transform .6s var(--out)}
-.bd .fur{opacity:var(--fur)}.bd .ice{opacity:var(--ice)}.bd.cold .fur{transform:scale(.96)}
+.bd .body{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.bd .ice,.bd.cold .fur{visibility:hidden}.bd.cold .ice{visibility:visible}
+.bd.pop .body.fur{animation:out .6s var(--out)}@keyframes out{from{transform:scale(.86)}45%{transform:scale(1.06)}}.chips{fill:#b9d8ee;display:none}.pop .chips{display:inline}.pop .chips circle{animation:chip .7s var(--out) forwards}@keyframes chip{from{transform:translate(calc(var(--x)*.55),calc(var(--y)*.55))}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 .bd::before{content:"";position:absolute;left:31%;right:31%;bottom:18.5%;height:5%;border-radius:50%;background:#111113;opacity:.2;filter:blur(10px)}
 .face{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;stroke:none;fill:#111113;transition:transform .25s var(--out)}
 .face .ln{fill:none;stroke:#111113;stroke-width:3.400}.face .sm{stroke-width:3}.face .c .ln{stroke-width:2.600}
-.face .c{display:none}.cold .face .c{display:inline;opacity:.75}.cold .face .h{display:none}
+.face .c{display:none}.cold .face .c{display:inline;opacity:.75}.cold .face .h{display:none}.face .c .ln{display:none}.c0 .l0,.c1 .l1,.c2 .l2{display:inline!important}
 .face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}.talk .mo,.hop .mo{animation:mo .42s var(--out)}@keyframes mo{30%,70%{opacity:1;transform:none}}
 .face .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.6s infinite}@keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 .alive{display:block;transform-origin:50% 78%;animation:sway 5s var(--io) infinite alternate}@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
-.alive .cold{animation:brr .16s linear infinite alternate}@keyframes brr{from{transform:translateX(-.18%)}to{transform:translateX(.18%)}}
+.alive .c0{animation:brr .16s linear infinite alternate}@keyframes brr{from{transform:translateX(-.18%)}to{transform:translateX(.18%)}}
 .bd.hop{animation:hop .55s var(--out)}@keyframes hop{0%{transform:none}25%{transform:scale(1.04,.95)}60%{transform:translateY(-6%) scale(.98,1.02)}100%{transform:none}}
 .bd.talk{animation:talk .4s var(--out)}@keyframes talk{40%{transform:scale(1.012,.98)}}
 .hit{display:block;border-radius:50%;outline-offset:-10px}.mark{width:44px;height:44px;stroke-linecap:round}
@@ -78,7 +79,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:700;font-size:
 
 /* 대화 */
 .chat{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr);gap:28px;height:100dvh;max-width:1520px;margin:auto;padding:84px 40px 28px}
-.who{position:relative;border-radius:36px;overflow:hidden;background:var(--paper);padding:32px}.who h1 .word{height:52px;margin-left:-2px}.who p{color:var(--soft);margin-top:12px;font-size:17px}.who .hit{position:absolute;left:50%;transform:translateX(-50%);width:min(122%,66dvh);bottom:4%}
+.who{position:relative;border-radius:36px;overflow:hidden;background:var(--paper);padding:32px}.who h1 .word{height:52px;margin-left:-2px}.who p{color:var(--soft);margin-top:12px;font-size:17px}.who .hit{position:absolute;left:50%;transform:translateX(-50%);width:min(122%,66dvh);bottom:4%}.w-momo .hit,.w-zap .hit{width:min(94%,66dvh)}
 .talk{display:flex;flex-direction:column;min-height:0}.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 10px}.set select{border-radius:99px;font-weight:650;font-size:15px}.set .link{margin-left:auto;font-size:15px}.ava{display:none}
 .log{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:8px 8px 24px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.log>:first-child{margin-top:auto}
 .m{max-width:min(600px,88%);align-self:flex-start}.m .tx{width:fit-content;font-size:18px;line-height:1.5;font-weight:550;white-space:pre-wrap;word-break:normal;padding:12px 19px 13px;border-radius:24px}.m.b .tx{background:var(--paper);border-bottom-left-radius:6px}.m.u{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(620px,96%);max-width:none}.m.u .tx{background:var(--ink);color:#fff;border-bottom-right-radius:6px}
@@ -144,4 +145,4 @@ dialog{border:0;border-radius:28px;background:var(--snow);color:var(--ink);paddi
 .gh{display:block;padding:8px 0 0}.gh h1{font-size:36px}.gh p{margin-top:10px;font-size:16px}.mine{grid-template-columns:minmax(0,1fr);gap:28px;margin:24px 0 48px}.said ol{max-height:400px}.crew>div{grid-template-columns:repeat(2,1fr);row-gap:26px}.crew .bd{width:124%}.side{grid-template-columns:minmax(0,1fr)}.facts{gap:12px 28px;margin-top:52px}.facts b{font-size:28px}}
 @media(max-width:860px){.tabs{overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}.tabs .chip{flex:none}#nav a{padding:6px 8px;min-width:56px}.drill{min-height:calc(100dvh - 290px)}.drill .to{font-size:18px}.slots{font-size:32px;min-height:0;line-height:1.3}.drill .pal{order:2;margin:auto auto -4%;width:min(64%,22dvh)}.drill .foot{margin-top:22px;padding:0}.steps{margin-bottom:16px}}
 @media(max-width:640px){.list li{grid-template-columns:minmax(0,1fr) auto}.list li>div:nth-child(2){grid-column:1/-1;grid-row:2}.days{gap:3px}.days div:nth-child(odd) span{visibility:hidden}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.btn,.ne,.swap,.body,.picks .bd,.plate [data-n],#toast div{transition-property:opacity,visibility!important}.bd.cold .fur{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.btn,.ne,.swap,.body,.picks .bd,.plate [data-n],#toast div{transition-property:opacity,visibility!important}.chips{display:none!important}}
