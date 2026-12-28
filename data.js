@@ -49,7 +49,7 @@ const DAILY = [
 ];
 const KINDS = { word: '단어', phrasal: '구동사', idiom: '관용어구', expression: '표현' };
 const TONES = { polite: '예의 있게', neutral: '무난하게', casual: '편하게', slang: '슬랭' };
-// 세 마디면 친구가 녹고, 쉰 마디면 동그라미 하나가 완성된다
+// 세 마디면 친구가 녹고, 쉰 마디면 내 캐릭터 한 명이 완성된다
 const THAW = 3, ROUND = 50;
 const BARS = ['질문', '텐션', '말 길이', '격식'];
 
