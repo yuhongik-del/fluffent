@@ -345,7 +345,7 @@ async function ask() {
     if (!reply) throw { code: 'empty' };
     finish(id, c, mine, reply, j);
   } catch (e) {
-    const code = e?.code || e?.name; fail = code === 'day_limit' ? '오늘은 이야기를 많이 나눴어요. 내일 다시 이어가요. 그동안 <a class="link" href="#practice">문장 잇기</a>는 계속할 수 있어요.' : code === 'site_limit' ? '오늘 준비된 대화를 모두가 다 썼어요. 내일 다시 열려요. <a class="link" href="#practice">문장 잇기</a>는 지금도 할 수 있어요.' : code === 'rate_limited' ? '지금은 이야기를 너무 많이 나눴어요. 조금 뒤에 다시 시도해주세요.' : code === 'not_granted' ? 'AI 사용을 허락해야 친구가 대답할 수 있어요.' : ctl.signal.aborted ? '대답을 멈췄어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요.';
+    const code = e?.code || e?.name; fail = code === 'day_limit' ? '오늘은 이야기를 많이 나눴어요. 아침 9시부터 다시 이어갈 수 있어요. 그동안 <a class="link" href="#practice">문장 잇기</a>는 계속할 수 있어요.' : code === 'site_limit' ? '오늘 준비된 대화를 모두가 다 썼어요. 아침 9시에 다시 열려요. <a class="link" href="#practice">문장 잇기</a>는 지금도 할 수 있어요.' : code === 'rate_limited' ? '지금은 이야기를 너무 많이 나눴어요. 조금 뒤에 다시 시도해주세요.' : code === 'not_granted' ? 'AI 사용을 허락해야 친구가 대답할 수 있어요.' : ctl.signal.aborted ? '대답을 멈췄어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요.';
   }
   pending = null; if (live()) { log(fail ? `<div class="err" role="alert">${fail} <button class="link" id="redo">다시 받기</button></div>` : ''); $('#send').innerHTML = IC.send; $('#send').setAttribute('aria-label', '보내기'); }
 }

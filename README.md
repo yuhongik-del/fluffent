@@ -17,7 +17,7 @@
 | `buddy.js` | 원 친구들: 미리 렌더링한 털공과 얼음 위에 표정을 얹는 부분 |
 | `data.js` | 캐릭터, 상황, 말의 온도(말투 비교), 오늘의 표현, 문장 잇기 문장, 성장 기준 |
 | `demo.js` | 체험판 대사 |
-| `server/` | 공개 사이트용 대화 서버(AI 키 보관, 하루 한도) |
+| `server/` | 공개 사이트용 대화 서버(무료 AI 연결, 하루 한도) |
 | `a/` | 친구 그림(`<이름>.webp`는 털, `<이름>-ice.webp`는 얼음), 공유 이미지, 글꼴 |
 
 글꼴은 [Wanted Sans](https://github.com/wanteddev/wanted-sans)이고 SIL Open Font License(`a/OFL.txt`)를 따릅니다.
