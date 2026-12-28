@@ -11,6 +11,9 @@
 | 파일 | 내용 |
 |---|---|
 | `app.js` | 화면, 성장 규칙, 대화, 복습 |
-| `buddy.js` | 3D 털 캐릭터와 의상 |
+| `buddy.js` | 문장부호 친구들: 미리 렌더링한 몸 위에 표정과 옷을 얹는 부분 |
 | `data.js` | 캐릭터, 상황, 말의 온도(말투 비교), 오늘의 표현, 온도 단계, 아이템 |
 | `demo.js` | 체험판 대사 |
+| `a/` | 친구별 온도 6단계 그림(`<이름>-0`은 얼음, `-1`~`-5`는 털), 옷, 글꼴 |
+
+글꼴은 [Wanted Sans](https://github.com/wanteddev/wanted-sans)이고 SIL Open Font License(`a/OFL.txt`)를 따릅니다.
