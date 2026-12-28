@@ -183,7 +183,7 @@ const todayScene = () => SCENES[1 + nth % (SCENES.length - 1)], todayDrill = () 
 document.addEventListener('click', e => { const a = e.target.closest('[data-meet]'); if (a) { S.buddy = a.dataset.meet; saveS(); if (view === 'chat') { e.preventDefault(); vChat(); } } });
 function blank(x) { // 익힐 표현만 비워 보여준다
   const at = x.s.toLowerCase().indexOf(x.en.toLowerCase()), w = at >= 0 ? x.s.substr(at, x.en.length) : x.s.replace(/[^A-Za-z' ]/g, '').split(' ').sort((p, q) => q.length - p.length)[0], i = x.s.indexOf(w);
-  return `${esc(x.s.slice(0, i))}<i aria-label="빈칸">${esc(w)}</i>${esc(x.s.slice(i + w.length))}`;
+  return `${esc(x.s.slice(0, i))}<i role="img" aria-label="빈칸" style="width:${(w.length * .54).toFixed(1)}em">\u200b</i>${esc(x.s.slice(i + w.length))}`;
 }
 function vHome() {
   const b = buddy(), ice = iceOf(b.id), met = S.met[b.id] || 0, d = DAILY[Math.floor(Date.now() / 864e5) % DAILY.length], n = due().length, w = { en: d[0], ko: d[1], kind: d[2], tone: d[3], ex: d[4], tip: d[5] }, now = S.dots.length % ROUND, st = streak();
@@ -476,18 +476,24 @@ function vPractice() {
   stage(null); if (!run || run.ended || !run.set.length) begin(dcat); const cats = [...Object.entries(DRILLS).map(([k, d]) => [k, d.name]), ['mine', '내 표현']];
   main.innerHTML = `<div class="wrap"><div class="head"><h1>문장 잇기</h1><div class="seg" role="radiogroup" aria-label="연습 방법">${[['type', '직접 치기'], ['pick', '골라 넣기']].map(x => `<button role="radio" data-how="${x[0]}" aria-checked="${how() === x[0]}">${x[1]}</button>`).join('')}</div></div>
   <div class="tabs">${cats.map(c => `<button class="chip" data-cat="${c[0]}" aria-pressed="${c[0] === dcat}">${c[1]}</button>`).join('')}</div><section class="big drill" id="drill"></section></div>`;
-  drawDrill(true);
+  drawDrill(matchMedia('(pointer:fine)').matches); // 휴대폰은 직접 눌러야 자판이 열린다
   main.onclick = e => { const q = s => e.target.closest(s); let x;
     if (x = q('[data-cat]')) { runs[dcat] = run; const old = runs[x.dataset.cat]; if (old && !old.ended && old.set.length && x.dataset.cat !== 'mine') { dcat = x.dataset.cat; run = old; } else begin(x.dataset.cat); $$('[data-cat]').forEach(y => y.setAttribute('aria-pressed', y === x)); drawDrill(true); }
     else if (x = q('[data-how]')) { S.how = x.dataset.how; saveS(); $$('[data-how]').forEach(y => y.setAttribute('aria-checked', y === x)); drawDrill(true); }
-    else if (q('#hint')) { const s = cur().s, [, b] = wordAt(s, run.pos); while (run.pos < b) { if (letter(s[run.pos])) $(`[data-l="${run.pos}"]`).classList.add('shown'); run.pos++; } run.miss++; moved(); }
+    else if (q('#hint')) { const s = cur().s, [, b] = wordAt(s, run.pos); while (run.pos < b) { if (letter(s[run.pos])) reveal(run.pos).classList.add('shown'); run.pos++; } run.miss++; moved(); }
     else if (x = q('[data-next]')) { if (norm(x.textContent) === norm(cur().s.slice(...wordAt(cur().s, run.pos)))) { run.pos = wordAt(cur().s, run.pos)[1]; moved(); } else { run.miss++; x.classList.add('no'); x.disabled = true; } }
     else if (q('#nexts')) { run.at++; if (run.at >= run.set.length) run.ended = true; else load1(); drawDrill(true); }
     else if (q('#more')) { begin(dcat); drawDrill(true); }
     else if (q('#allin')) { let n = 0; run.set.forEach(w => n += addWord({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: w.s, tip: w.tip }) ? 1 : 0); drawDrill(); toast(n ? `표현 ${n}개를 담았어요.` : '이미 모두 담겨 있어요.'); }
-    else if (q('.sent')) $('#keys')?.focus();
+    else if (q('.sent') || q('#tap')) $('#keys')?.focus();
   };
+  main.onmousedown = e => { if (e.target.closest('.sent') && $('#keys')) e.preventDefault(); }; // 문장을 눌러도 입력이 끊기지 않는다
 }
+// 아직 안 친 글자는 화면에 자리만 있고 글자는 없다: 긁거나 찾아도 정답이 나오지 않게
+function reveal(k) { const l = $(`[data-l="${k}"]`); if (!l.dataset.o) { l.dataset.o = 1; l.textContent = cur().s[k]; l.style.width = ''; } return l; }
+function hide() { const L = $$('.slots i'), em = parseFloat(getComputedStyle($('.slots')).fontSize), w = L.map(l => l.getBoundingClientRect().width / em); L.forEach((l, k) => { l.style.width = w[k].toFixed(3) + 'em'; l.textContent = '\u200b'; }); }
+// 입력칸을 벗어나 있어도 영어를 치면 바로 이어진다
+addEventListener('keydown', e => { const k = $('#keys'), a = document.activeElement; if (k && a !== k && !pop.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(a?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && letter(e.key)) k.focus({ preventScroll: true }); });
 const how = () => S.how || (S.level === 'a' || innerWidth < 861 ? 'pick' : 'type');
 const steps = () => `<div class="steps" role="img" aria-label="${run.set.length}문장 중 ${Math.min(run.at + 1, run.set.length)}번째">${run.set.map((_, i) => `<i class="${i < run.at || run.done && i === run.at || run.ended ? 'on' : i === run.at ? 'now' : ''}"></i>`).join('')}</div>`;
 function drawDrill(focus) {
@@ -498,25 +504,26 @@ function drawDrill(focus) {
   const w = cur(); let i = 0;
   const sent = w.s.split(' ').map(t => { const h = [...t].map(ch => { const k = i++; return letter(ch) ? `<i data-l="${k}">${esc(ch)}</i>` : `<u>${esc(ch)}</u>`; }).join(''); i++; return `<span>${h}</span>`; }).join(' ');
   el.innerHTML = `${steps()}<p class="to"><b>${esc(w.sk)}</b></p><div class="sent slots" aria-hidden="true">${sent}</div><p class="sr" role="status" id="heard"></p><div class="foot" id="dfoot"></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
-  if (how() === 'type') { const k = document.createElement('input'); k.id = 'keys'; k.type = 'text'; k.autocomplete = 'off'; k.setAttribute('autocapitalize', 'off'); k.setAttribute('autocorrect', 'off'); k.spellcheck = false; k.setAttribute('aria-label', `${w.sk}. 영어 문장을 한 글자씩 입력하세요`); $('.slots').after(k); k.oninput = typed; }
-  moved(true); if (focus) $('#keys')?.focus({ preventScroll: true });
+  if (how() === 'type') { const k = document.createElement('input'); k.id = 'keys'; k.type = 'text'; k.autocomplete = 'off'; k.setAttribute('autocapitalize', 'off'); k.setAttribute('autocorrect', 'off'); k.spellcheck = false; k.setAttribute('aria-label', `${w.sk}. 영어 문장을 한 글자씩 입력하세요`); $('.slots').after(k); k.oninput = typed; k.insertAdjacentHTML('afterend', `<p class="ready"><span>깜빡이는 자리부터 바로 치면 돼요</span><button class="btn" id="tap">눌러서 치기 시작</button></p>`); }
+  el.classList.toggle('byword', how() === 'pick'); hide(); moved(true); if (focus) $('#keys')?.focus({ preventScroll: true });
 }
 function typed(e) {
   const k = e.target, v = k.value; if (e.isComposing || /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)) { if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)) { k.blur(); k.value = ''; k.focus(); toast('한/영 키를 눌러 영어로 바꿔주세요.'); } return; }
   k.value = ''; if (run.done) return; const s = cur().s;
-  for (const ch of v) { if (!letter(ch) || run.pos >= s.length) continue; if (ch.toLowerCase() === s[run.pos].toLowerCase()) { run.pos++; run.slip = 0; skip(); } else { run.miss++; run.slip++; const l = $(`[data-l="${run.pos}"]`); l.classList.remove('no'); void l.offsetWidth; l.classList.add('no'); if (run.slip > 1) l.classList.add('peek'); break; } }
+  for (const ch of v) { if (!letter(ch) || run.pos >= s.length) continue; if (ch.toLowerCase() === s[run.pos].toLowerCase()) { run.pos++; run.slip = 0; skip(); } else { run.miss++; run.slip++; const l = $(`[data-l="${run.pos}"]`); l.classList.remove('no'); void l.offsetWidth; l.classList.add('no'); if (run.slip > 1) reveal(run.pos).classList.add('peek'); break; } }
   moved();
 }
 function moved(first) {
-  skip(); const w = cur(), s = w.s; $$('[data-l]').forEach(l => { l.classList.toggle('in', +l.dataset.l < run.pos); l.classList.toggle('at', +l.dataset.l === run.pos); });
+  skip(); const w = cur(), s = w.s; $$('[data-l]').forEach(l => { const k = +l.dataset.l; if (k < run.pos) reveal(k); l.classList.toggle('in', k < run.pos); l.classList.toggle('at', k === run.pos); });
+  $$('.slots span').forEach(x => x.classList.toggle('aw', !!$('.at', x))); $('#drill').classList.toggle('going', run.pos > 0); if (run.pos && $('#tap')) $('#tap').textContent = '눌러서 이어 치기';
   if (run.pos >= s.length && !run.done) { run.done = true; S.prac[s] = (S.prac[s] || 0) + 1; S.total.typed = (S.total.typed || 0) + 1; grow(2, 'type'); }
   const f = $('#dfoot');
-  if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); f.innerHTML = `<p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p><p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>`; $('#nexts').focus({ preventScroll: true }); return; }
+  if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); $('.ready')?.remove(); $('.slots').classList.add('done'); f.innerHTML = `<p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p><p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>${how() === 'type' ? '<p class="s enter">엔터를 눌러도 넘어가요.</p>' : ''}`; $('#nexts').focus({ preventScroll: true }); return; }
   if (how() === 'pick') {
     const [a, b] = wordAt(s, run.pos), clean = t => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''), right = clean(s.slice(a, b)), pool = [...new Set([...s.slice(b).split(' '), ...run.set.filter(x => x !== w).flatMap(x => x.s.split(' '))].map(clean).filter(t => t && t.toLowerCase() !== right.toLowerCase()).map(t => t === 'I' ? t : t.toLowerCase()))].slice(0, 2);
     const opts = [right === 'I' ? right : right.toLowerCase(), ...pool].map((t, i) => [(t.charCodeAt(0) * 7 + t.length * 13 + run.pos * 5 + i) % 11, t]).sort((x, y) => x[0] - y[0]);
     const had = document.activeElement?.closest?.('.nexts'); f.innerHTML = `<p class="tip">다음에 올 말은?</p><div class="nexts" lang="en">${opts.map(o => `<button class="save" data-next>${esc(o[1])}</button>`).join('')}</div>`; if (had) $('.nexts button').focus({ preventScroll: true });
-  } else if (first) f.innerHTML = `<p class="tip">뜻을 보고 영어로 쳐보세요. 띄어쓰기는 저절로 넘어가요.</p><div class="row"><button class="btn q" id="hint">다음 단어 보기</button></div>`;
+  } else if (first) f.innerHTML = `<p class="tip">띄어쓰기는 저절로 넘어가요.</p><div class="row"><button class="btn q" id="hint">다음 단어 보기</button></div>`;
   else $('#keys')?.focus({ preventScroll: true });
 }
 
@@ -528,7 +535,7 @@ function route() {
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  main.oninput = null; document.body.className = 'v-' + view; paintCount(); V[view](); scrollTo(0, 0);
+  main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; paintCount(); V[view](); scrollTo(0, 0);
 }
 let wide = innerWidth > 860; addEventListener('resize', () => { const w = innerWidth > 860; if (w !== wide) { wide = w; if (view === 'chat') stage(w ? $('.hit') : $('.ava')); } });
 function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화는 문장째로, 나머지는 횟수만큼
