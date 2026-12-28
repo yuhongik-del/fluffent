@@ -1,6 +1,6 @@
 // Everything written by hand: buddies, situations, tone pairs, daily expressions, items.
 const BUDDIES = [
-  { id: 'pico', name: 'Pico', shape: 'star', icon: '별', fur: '#ff6b7c', limb: '#d81e3a', ground: '#f0b8a2', night: '#3b171b', ui: '#ab1230', trait: '호기심 많은 단짝', about: '일상 이야기를 신나게 물어봐요. 실수해도 같이 웃고 넘어가요.', voice: 'a curious, upbeat best friend. Loves everyday stories, asks playful follow-up questions, celebrates small wins. Natural everyday spoken English.', hi: 'Hey, you! What was the best part of your day?', poke: ['간지러워!', '오늘은 무슨 얘기 할까?', '한마디만 더 하면 털이 자랄 것 같아.'] },
+  { id: 'pico', name: 'Pico', shape: 'star', icon: '별', fur: '#ff6b7c', limb: '#d81e3a', ground: '#f0b8a2', night: '#3b171b', ui: '#ab1230', trait: '호기심 많은 단짝', about: '일상 이야기를 신나게 물어봐요. 실수해도 같이 웃고 넘어가요.', voice: 'a curious, upbeat best friend. Loves everyday stories, asks playful follow-up questions, celebrates small wins. Natural everyday spoken English.', hi: 'Hey, you! What was the best part of your day?', poke: ['간지러워!', '오늘은 무슨 얘기 할까?', '한마디만 더 하면 포근해질 것 같아.'] },
   { id: 'puff', name: 'Puff', shape: 'cloud', icon: '구름', fur: '#5aa2f2', limb: '#1f5fd0', ground: '#a6cbf3', night: '#11243f', ui: '#1449a5', trait: '느긋한 위로 담당', about: '짧고 쉬운 말로 천천히 이야기해요. 영어가 무서운 사람에게 잘 맞아요.', voice: 'a slow, gentle, reassuring friend. Uses short sentences and easy words, never rushes, notices feelings, offers two simple choices when the learner seems stuck.', hi: 'Hi there. No rush today. How are you feeling?', poke: ['천천히 해도 괜찮아.', '둥실둥실.', '틀려도 비 안 내려.'] },
   { id: 'zap', name: 'Zap', shape: 'bolt', icon: '번개', fur: '#ffc62b', limb: '#e58a00', ground: '#f7dc86', night: '#33250b', ui: '#7c4700', trait: '장난꾸러기 슬랭 선생', about: '친구끼리 쓰는 말과 요즘 표현을 던져요. 말이 빠르고 농담이 많아요.', voice: 'a fast, witty, teasing friend who texts in current casual English and slang (friendly, never crude). Drops one slang phrase naturally per message and keeps it short.', hi: 'Yo! What have you been up to lately?', poke: ['찌릿!', 'You good?', '오늘 텐션 뭐야, 좋은데?'] },
   { id: 'earl', name: 'Earl', shape: 'drop', icon: '물방울', fur: '#35b8a2', limb: '#0b7567', ground: '#a5dacb', night: '#0c2d28', ui: '#07594e', trait: '품격 있는 비즈니스 멘토', about: '회의, 면접, 이메일처럼 예의를 갖춰야 하는 영어를 차분하게 알려줘요.', voice: 'a courteous, composed mentor with dry humour. Uses polite, professional English (softeners, indirect requests) and helps with work, interviews and formal situations.', hi: 'Good day. It is a pleasure to see you. How has your week been so far?', poke: ['차 한잔하시겠어요?', '예의는 최고의 옷이지요.', '서두르지 않으셔도 됩니다.'] },
@@ -49,7 +49,9 @@ const DAILY = [
 ];
 const KINDS = { word: '단어', phrasal: '숙어', idiom: '관용어구', expression: '표현' };
 const TONES = { polite: '예의 있게', neutral: '어디서나', casual: '편하게', slang: '슬랭' };
-const STAGES = [[0, '민둥이', .025], [60, '솜털', .06], [200, '보송이', .11], [500, '복슬이', .17], [1000, '북실이', .24], [2000, '털산', .33]];
+// [필요한 점수, 이름, 3D 털 길이, 온도, 이 온도가 되면]
+const STAGES = [[0, '꽁꽁', .025, -10, ''], [60, '사르르', .06, 0, '0도가 되면 사르르 녹아요'], [200, '보송', .11, 10, '10도가 되면 보송해져요'], [500, '포근', .17, 20, '20도가 되면 포근해져요'], [1000, '북실', .24, 30, '30도가 되면 북실북실해져요'], [2000, '체온', .33, 36.5, '36.5도, 사람의 체온까지 가볼까요?']];
+const COLD = ['Brr… h-hi. It\'s f-freezing in here.', '으으, 입이 얼어서…', '한마디만 건네줄래?', '어, 방금 조금 따뜻했어!'];
 // need(m) → [현재, 목표]
 const ITEMS = [
   { id: 'sprout', name: '새싹', why: '첫 마디 건네기', need: m => [m.msg, 1] },

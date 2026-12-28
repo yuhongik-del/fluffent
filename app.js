@@ -65,7 +65,9 @@ async function load() {
 const today = () => S.days[day()] ||= { xp: 0, msg: 0, save: 0, rev: 0 };
 const stageOf = xp => { let i = 0; STAGES.forEach((s, k) => { if (xp >= s[0]) i = k; }); return i; };
 function furLen(xp) { const i = stageOf(xp), a = STAGES[i], b = STAGES[i + 1]; return b ? a[2] + (b[2] - a[2]) * (xp - a[0]) / (b[0] - a[0]) : a[2]; }
-const mm = xp => (xp / 20).toFixed(1) + 'mm';
+function temp(xp) { const i = stageOf(xp), a = STAGES[i], b = STAGES[i + 1]; return Math.floor((b ? a[3] + (b[3] - a[3]) * (xp - a[0]) / (b[0] - a[0]) : a[3]) * 10) / 10; }
+const deg = t => (t < 0 ? '영하 ' : '') + +Math.abs(t).toFixed(1) + '도';
+const gain = (xp, n) => +(temp(xp) - temp(Math.max(0, xp - n))).toFixed(1);
 function streak() { let n = 0, i = S.days[day()]?.xp ? 0 : -1; while (S.days[day(i)]?.xp) { n++; i--; } return n; }
 function metrics() {
   const w = Object.values(words), t = S.total;
@@ -74,10 +76,10 @@ function metrics() {
 const QUESTS = [['msg', '영어로 5마디 나누기', 5, '#chat'], ['save', '표현 3개 모으기', 3, '#words'], ['rev', '표현 3개 복습하기', 3, '#review']];
 function grow(n, key) {
   const t = today(), before = stageOf(S.xp); S.xp += n; t.xp += n; if (key) t[key] = (t[key] || 0) + 1;
-  if (!t.all && QUESTS.every(q => (t[q[0]] || 0) >= q[2])) { t.all = 1; S.total.quest++; S.xp += 10; t.xp += 10; toast('오늘 목표를 모두 해냈어요. 털 10올이 더 자랐어요!'); }
+  if (!t.all && QUESTS.every(q => (t[q[0]] || 0) >= q[2])) { t.all = 1; S.total.quest++; S.xp += 10; t.xp += 10; toast('오늘 목표를 모두 해냈어요. 덕분에 훨씬 포근해졌어요!'); }
   S.best = Math.max(S.best, streak());
   const old = Object.keys(S.days).sort(); while (old.length > 150) delete S.days[old.shift()];
-  if (stageOf(S.xp) > before) toast(`${buddy().name}의 털이 자라 ‘${STAGES[stageOf(S.xp)][1]}’가 됐어요!`);
+  if (stageOf(S.xp) > before) toast(`${buddy().name}의 온도가 ${deg(STAGES[stageOf(S.xp)][3])}! 이제 ‘${STAGES[stageOf(S.xp)][1]}’ 단계예요.`);
   const m = metrics(); ITEMS.forEach(it => { const [a, b] = it.need(m); if (a >= b && !S.got.includes(it.id)) { S.got.push(it.id); toast(`새 아이템, ${it.name}!`, '입혀보기', () => { wear(it.id, true); location.hash = 'closet'; }); } });
   saveS(); show3D(); Buddy3D.hop();
 }
@@ -105,7 +107,7 @@ const toneTag = t => t && t !== 'neutral' ? `<span class="tag ${esc(t)}">${TONES
 document.addEventListener('click', async e => {
   const s = e.target.closest('[data-say]'), v = e.target.closest('[data-save]');
   if (s && tts) { try { Buddy3D.talk(); await tts.speak(s.dataset.say.slice(0, 1900), { rate: S.level === 'a' ? .85 : 1 }); } catch (x) { if (x?.code === 'not_granted') { tts = null; $$('[data-say]').forEach(b => b.hidden = true); } else if (x?.code === 'rate_limited') toast('잠깐 쉬었다가 다시 들어주세요.'); } }
-  if (v && !v.disabled) { const w = JSON.parse(v.dataset.save); addWord(w); $$('[data-save]').filter(b => JSON.parse(b.dataset.save).en === w.en).forEach(b => { b.disabled = true; $('svg', b).outerHTML = IC.ok; const l = $('span', b); if (l && !$('b', l)) l.textContent = '담았어요'; }); toast('표현장에 담았어요. 털 1올!'); }
+  if (v && !v.disabled) { const w = JSON.parse(v.dataset.save); addWord(w); $$('[data-save]').filter(b => JSON.parse(b.dataset.save).en === w.en).forEach(b => { b.disabled = true; $('svg', b).outerHTML = IC.ok; const l = $('span', b); if (l && !$('b', l)) l.textContent = '담았어요'; }); toast('표현장에 담았어요. 조금 따뜻해졌어요!'); }
 });
 pop.addEventListener('click', e => { if (e.target === pop) pop.close(); });
 
@@ -114,11 +116,11 @@ let pick = null;
 function vMeet() {
   pick ||= { buddy: 'pico', level: 'b', coach: 'mid' };
   main.innerHTML = `<div class="meet"><div class="stage"></div><form>
-    <div><h1>말이 늘면 털이 자라요</h1><p class="lead">여기 다섯 친구는 영어 한마디를 들을 때마다 털이 한 올씩 자라요. 누구를 북실북실하게 키워볼까요?</p></div>
+    <div><h1>얼어붙은 영어, 포근하게 녹이기</h1><p class="lead">영어 앞에만 서면 입이 얼어붙죠. 여기, 똑같이 꽁꽁 언 다섯 친구가 있어요. 말 한마디를 건넬 때마다 조금씩 녹고, 포근해져요. 누구를 먼저 녹여줄까요?</p></div>
     <div><div class="picks" role="radiogroup" aria-label="친구 고르기">${BUDDIES.map(b => `<button type="button" role="radio" data-b="${b.id}"><img alt="${b.icon} 모양" src="${thumb(b)}">${b.name}</button>`).join('')}</div><p id="about" style="margin-top:10px;min-height:4.8em"></p></div>
     <fieldset><legend>내 영어는</legend><div class="row" role="radiogroup" aria-label="내 영어 수준">${LEVELS.map(l => `<button type="button" class="chip" role="radio" data-l="${l[0]}">${l[2]}</button>`).join('')}</div></fieldset>
     <div class="row"><button class="btn" id="go"></button><small>친구는 언제든 바꿀 수 있어요.</small></div></form></div>`;
-  const paint = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $$('[data-l]').forEach(x => x.setAttribute('aria-checked', x.dataset.l === pick.level)); $('#about').innerHTML = `<b>${b.trait}</b><br>${b.about}`; $('#go').textContent = b.name + ko(b) + ' 시작하기'; show3D(b, .15, {}); };
+  const paint = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $$('[data-l]').forEach(x => x.setAttribute('aria-checked', x.dataset.l === pick.level)); $('#about').innerHTML = `<b>${b.trait}</b><br>${b.about}`; $('#go').textContent = b.name + ko(b) + ' 시작하기'; show3D(b, .025, {}); clearTimeout(vMeet.t); vMeet.t = setTimeout(() => { if (view === 'meet') Buddy3D.set(b, .2, {}); }, 1100); };
   stage($('.stage')); paint();
   main.onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('[data-l]'); if (b) pick.buddy = b.dataset.b; if (l) pick.level = l.dataset.l; if (b || l) paint(); };
   $('form', main).onsubmit = e => { e.preventDefault(); Object.assign(S, pick); saveS(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
@@ -128,16 +130,17 @@ function vMeet() {
 function questList() { const t = S.days[day()] || {}; return QUESTS.map(q => { const n = Math.min(t[q[0]] || 0, q[2]); return `<li class="${n >= q[2] ? 'done' : ''}"><span class="tick">${IC.ok}</span><a href="${q[3]}">${q[1]}</a><span class="num">${n}/${q[2]}</span></li>`; }).join(''); }
 function vHome() {
   const b = buddy(), i = stageOf(S.xp), nx = STAGES[i + 1], t = S.days[day()]?.xp || 0, st = streak(), d = DAILY[Math.floor(Date.now() / 864e5) % DAILY.length], n = due().length, w = { en: d[0], ko: d[1], kind: d[2], tone: d[3], ex: d[4], tip: d[5] };
-  const title = !S.xp ? `${b.name}, 아직 민둥민둥해요` : t ? `오늘 ${t}올 자랐어요` : '오늘의 첫 올을 심어볼까요?';
+  const g = gain(S.xp, t), cold = !S.xp;
+  const title = !S.xp ? `${b.name}, 아직 꽁꽁 얼어 있어요` : t ? (g ? `오늘 ${g}도 ${i ? '포근해졌어요' : '녹았어요'}` : '오늘도 포근해지는 중이에요') : '오늘의 첫 온기를 건네볼까요?';
   main.innerHTML = `<div class="home"><div><h1>${title}</h1>
-    <p class="lead" style="margin-top:12px">${!S.xp ? '영어로 한마디만 건네보세요. 바로 털이 나기 시작해요.' : `${b.trait} ${b.name}${st > 1 ? `, ${st}일째 함께 자라는 중` : ko(b) + ' 함께 자라는 중'}`}</p>
-    <div class="fur"><b>${STAGES[i][1]}</b> <span class="num">털 길이 ${mm(S.xp)}</span><div class="bar"><i style="width:${nx ? Math.max(2, (S.xp - STAGES[i][0]) / (nx[0] - STAGES[i][0]) * 100) : 100}%"></i></div><small>${nx ? `${nx[0] - S.xp}올 더 자라면 ${nx[1]}` : '가장 북실북실한 단계예요'}</small></div>
+    <p class="lead" style="margin-top:12px">${!S.xp ? '영어로 한마디만 건네보세요. 틀려도 온기는 전해져요.' : `${b.trait} ${b.name}${st > 1 ? `, ${st}일째 함께 녹는 중` : ko(b) + ' 함께 녹는 중'}`}</p>
+    <div class="fur"><b>${STAGES[i][1]}</b> <span class="num">지금 ${deg(temp(S.xp))}</span><div class="bar"><i style="width:${nx ? Math.max(2, (S.xp - STAGES[i][0]) / (nx[0] - STAGES[i][0]) * 100) : 100}%"></i></div><small>${nx ? nx[4] : '사람의 체온만큼 따뜻해졌어요'}</small></div>
     <div class="row"><a class="btn" href="#chat">${b.name}${ko(b)} 이야기하기</a>${n ? `<a class="btn q" href="#review">복습 ${n}개</a>` : ''}</div></div>
-    <div class="stage"><p class="say">${esc(b.hi)}</p><button class="hit" aria-label="${b.name} 쓰다듬기"></button></div>
+    <div class="stage"><p class="say">${esc(cold ? COLD[0] : b.hi)}</p><button class="hit" aria-label="${b.name} 쓰다듬기"></button></div>
     <div class="side"><section class="panel"><h2>오늘 목표</h2><ul class="quest">${questList()}</ul></section>
     <section class="panel"><small>오늘의 표현</small><p class="en">${esc(d[0])} ${toneTag(d[3])}</p><p>${d[1]}</p><p class="s" style="margin:6px 0 10px">${esc(d[4])}<br>${d[5]}</p><div class="row">${saveBtn(w, '표현장에 담기')}${sayBtn(d[4])}</div></section></div></div>`;
   stage($('.stage')); show3D(); let k = 0;
-  $('.hit').onclick = () => { const s = $('.say'); s.textContent = b.poke[k++ % b.poke.length]; s.classList.remove('new'); void s.offsetWidth; s.classList.add('new'); Buddy3D.hop(); };
+  $('.hit').onclick = () => { const s = $('.say'); s.textContent = cold ? COLD[1 + k++ % 3] : b.poke[k++ % b.poke.length]; s.classList.remove('new'); void s.offsetWidth; s.classList.add('new'); Buddy3D.hop(); };
 }
 
 // ---------- 대화
@@ -178,13 +181,13 @@ function vChat() {
 }
 function swap(i) { const el = $(`[data-i="${i}"]`); if (el) el.outerHTML = msgHTML(chat().log[i], i); }
 function log(extra = '') { const l = $('#log'); if (!l) return; l.innerHTML = chat().log.map(msgHTML).join('') + extra + (DEMO && !extra ? demoPick() : ''); l.scrollTop = l.scrollHeight; }
-function paintAI() { const s = $('#send'); if (!s) return; $('#noai')?.remove(); if (aiState === 'none' && !DEMO) { $('#log').insertAdjacentHTML('beforeend', '<p class="err" id="noai">AI 대화는 claude.ai에서 로그인하고 열었을 때 할 수 있어요. 표현장과 말투 비교는 지금도 쓸 수 있어요.</p>'); } }
+function paintAI() { const s = $('#send'); if (!s) return; $('#noai')?.remove(); if (aiState === 'none' && !DEMO) { $('#log').insertAdjacentHTML('beforeend', '<p class="err" id="noai">AI 대화는 claude.ai에서 로그인하고 열었을 때 할 수 있어요. 표현장과 말의 온도는 지금도 쓸 수 있어요.</p>'); } }
 const norm = s => s.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function send() {
   const ta = $('#say'), t = ta.value.trim(); if (!t || pending) return; const c = chat();
   if (retryOf !== null) {
     const m = c.log[retryOf], want = m?.c?.better || '', a = norm(t).split(' '), z = norm(want).split(' '), hit = z.filter(x => a.includes(x)).length / z.length; const was = retryOf; retryOf = null; if (DEMO && hit <= .75) { retryOf = was; toast('조금 달라요. 위 문장을 보고 다시 해볼까요?'); return; } if (DEMO) $('.type').hidden = true; ta.placeholder = '영어로 말해보세요. 막히면 한국어를 섞어도 돼요';
-    if (hit > .75) { ta.value = draft = ''; ta.oninput(); m.again = 1; swap(c.log.indexOf(m)); saveC(S.buddy); S.total.retry++; grow(3); toast('좋아요, 입에 붙었어요. 털 3올!'); return; }
+    if (hit > .75) { ta.value = draft = ''; ta.oninput(); m.again = 1; swap(c.log.indexOf(m)); saveC(S.buddy); S.total.retry++; grow(3); toast('좋아요, 입에 붙었어요. 한결 따뜻해졌어요!'); return; }
   }
   if (!sample) { toast(aiState === 'wait' ? '친구가 아직 준비 중이에요. 잠시 후 다시 보내주세요.' : 'AI 대화는 claude.ai에 로그인하면 할 수 있어요.'); return; }
   ta.value = draft = ''; ta.oninput(); c.log.push({ r: 'u', t }); ask();
@@ -194,7 +197,7 @@ const FORMAT = `Write the character's reply in English only, then a line contain
 function prompt(c, b) {
   const lv = { a: 'beginner (CEFR A1-A2): very simple words, 1-2 short sentences', b: 'intermediate (B1-B2): natural but clear, 2-3 sentences', c: 'advanced (C1): fully natural native phrasing, 2-4 sentences' }[S.level], co = { soft: 'Coach gently: set good=true unless the meaning is unclear or clearly wrong.', mid: 'Coach the single most useful improvement.', full: 'Coach thoroughly: note every grammar and naturalness issue, briefly.' }[S.coach];
   const know = Object.values(words).filter(w => w.box < 4).sort((a, z) => z.at - a.at).slice(0, 12).map(w => w.en);
-  return `You are ${b.name}, a small furry ${b.shape}-shaped creature and English conversation partner for a Korean adult learner. You are openly an AI character, never a human.
+  return `You are ${b.name}, a small furry ${b.shape}-shaped creature and English conversation partner for a Korean adult learner. You are openly an AI character, never a human. Backstory: you were frozen stiff, and every word the learner shares warms you up; mention it only now and then, lightly.
 Personality: ${b.voice}
 Situation: ${scene(c).set} Stay in this situation but keep your personality.
 Register to practise: ${c.tone === 'polite' ? 'polite, for work and strangers' : 'relaxed, as between friends'}. Your reply uses it, and "better" must fit it.
@@ -215,7 +218,7 @@ function finish(id, c, mine, reply, j) {
     c.log = c.log.slice(-60); chats[id] = c; saveC(id); S.total.msg++; S.met[id] = (S.met[id] || 0) + 1; if (mine.c?.good) S.total.good++;
     const rec = { t: mine.t, d: day(), better: mine.c && !mine.c.good ? mine.c.better : '' }; if (/[a-z]/i.test(mine.t) && !/[가-힣]/.test(mine.t)) { S.first ||= rec; if (mine.t.split(' ').length > 3) S.last = rec; }
     let bonus = 0; const said = ' ' + norm(mine.t) + ' ';
-    Object.entries(words).forEach(([wid, w]) => { if (w.used !== day() && said.includes(' ' + norm(w.en) + ' ') && norm(w.en)) { w.used = day(); w.box = Math.min(4, w.box + 1); w.due = day([1, 2, 4, 8, 20][w.box]); saveW(wid); S.total.used++; bonus += 5; toast(`외우던 ‘${w.en}’, 직접 써봤네요! 털 5올!`); } });
+    Object.entries(words).forEach(([wid, w]) => { if (w.used !== day() && said.includes(' ' + norm(w.en) + ' ') && norm(w.en)) { w.used = day(); w.box = Math.min(4, w.box + 1); w.due = day([1, 2, 4, 8, 20][w.box]); saveW(wid); S.total.used++; bonus += 5; toast(`외우던 ‘${w.en}’, 직접 써봤네요! 확 따뜻해졌어요!`); } });
     grow(2 + (mine.c?.good ? 1 : 0) + bonus, 'msg');
 }
 const demoTurn = () => chat().log.filter(m => m.r === 'u').length;
@@ -275,8 +278,8 @@ let tab = 'mine', filt = 'all', find = '';
 const FIL = [['all', '전체', () => 1], ['new', '몰랐던 것', w => w.box < 1], ['learn', '외우는 중', w => w.box > 0 && w.box < 4], ['done', '외운 것', w => w.box >= 4], ['word', '단어', w => w.kind === 'word'], ['phrasal', '숙어', w => w.kind === 'phrasal'], ['idiom', '관용어구', w => w.kind === 'idiom'], ['polite', '예의 있게', w => w.tone === 'polite'], ['slang', '편하게·슬랭', w => w.tone === 'slang' || w.tone === 'casual']];
 function vWords() {
   stage(null); theme(buddy()); const n = due().length;
-  main.innerHTML = `<div class="wrap"><div class="head"><h1>${tab === 'mine' ? `모은 표현 ${Object.keys(words).length}개` : '같은 말, 다른 말투'}</h1>${n ? `<a class="btn" href="#review">오늘 복습 ${n}개</a>` : ''}</div>
-  <div class="tabs"><button class="chip" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현장</button><button class="chip" data-tab="pair" aria-pressed="${tab === 'pair'}">말투 비교</button></div><div id="body"></div></div>`;
+  main.innerHTML = `<div class="wrap"><div class="head"><h1>${tab === 'mine' ? `모은 표현 ${Object.keys(words).length}개` : '같은 뜻, 다른 온도'}</h1>${n ? `<a class="btn" href="#review">오늘 복습 ${n}개</a>` : ''}</div>
+  <div class="tabs"><button class="chip" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현장</button><button class="chip" data-tab="pair" aria-pressed="${tab === 'pair'}">말의 온도</button></div><div id="body"></div></div>`;
   tab === 'mine' ? mine() : pairs();
   main.onclick = e => { const q = s => e.target.closest(s); let x; if (x = q('[data-tab]')) { tab = x.dataset.tab; vWords(); } else if (x = q('[data-f]')) { filt = x.dataset.f; mine(); $(`[data-f="${filt}"]`).focus(); } else if (x = q('[data-e]')) edit(x.dataset.e); };
 }
@@ -291,14 +294,14 @@ function mine() {
 function rows() {
   const f = FIL.find(x => x[0] === filt)[2], q = find.toLowerCase(), all = Object.entries(words), r = all.filter(([, w]) => f(w) && (!q || (w.en + w.ko).toLowerCase().includes(q))).sort((a, b) => b[1].at - a[1].at);
   $('#ls').innerHTML = r.length ? `<ul class="list">${r.slice(0, 300).map(([id, w]) => `<li><div><p class="en" lang="en">${esc(w.en)}</p><p class="row" style="gap:5px;margin-top:3px"><span class="tag">${KINDS[KW(w.kind)]}</span>${toneTag(TW(w.tone))}</p></div><div><p>${esc(w.ko) || '<span class="s">뜻을 적어주세요</span>'}</p>${w.ex ? `<p class="s" lang="en">${esc(w.ex)}</p>` : ''}</div><div class="row" style="flex-wrap:nowrap;gap:2px"><span class="lv" role="img" aria-label="외운 정도 4단계 중 ${+w.box}">${[1, 2, 3, 4].map(k => `<i class="${w.box >= k ? 'on' : ''}"></i>`).join('')}</span>${sayBtn(w.en)}<button class="ico" data-e="${esc(id)}" aria-label="고치기">${IC.more}</button></div></li>`).join('')}</ul>`
-    : `<div class="panel empty"><h2>${all.length ? '여기에 맞는 표현이 없어요' : '아직 비어 있어요'}</h2><p>${all.length ? '다른 분류를 고르거나 검색어를 바꿔보세요.' : '대화하다 모르는 단어를 누르거나, 위에 직접 적어보세요. 말투 비교에서 골라 담아도 좋아요.'}</p>${all.length ? '' : '<button class="btn" data-tab="pair">말투 비교 보기</button>'}</div>`;
+    : `<div class="panel empty"><h2>${all.length ? '여기에 맞는 표현이 없어요' : '아직 비어 있어요'}</h2><p>${all.length ? '다른 분류를 고르거나 검색어를 바꿔보세요.' : '대화하다 모르는 단어를 누르거나, 위에 직접 적어보세요. ‘말의 온도’에서 골라 담아도 좋아요.'}</p>${all.length ? '' : '<button class="btn" data-tab="pair">말의 온도 보기</button>'}</div>`;
 }
-function pairs() { $('#body').innerHTML = `<div class="pairs">${PAIRS.map(p => `<article class="pair"><div><h3>${p.ko}</h3><p class="s" style="margin-top:4px">${esc(p.tip)}</p></div>${[['polite', 'p', '예의 있게'], ['slang', 'c', '친구끼리']].map(([t, c, n]) => `<div class="${c}"><small>${n}</small><p class="en" lang="en">${esc(p[t])}</p>${saveBtn({ en: p[t].split(' / ')[0], ko: p.ko, kind: 'expression', tone: t, ex: '', tip: p.tip }, '담기')}</div>`).join('')}</article>`).join('')}</div>`; }
+function pairs() { $('#body').innerHTML = `<p class="lead" style="margin:0 0 16px">정중한 말이 차가운 말은 아니에요. 상대에 어울리는 온기를 골라보세요.</p><div class="pairs">${PAIRS.map(p => `<article class="pair"><div><h3>${p.ko}</h3><p class="s" style="margin-top:4px">${esc(p.tip)}</p></div>${[['polite', 'p', '예의 있게, 단정한 온기'], ['slang', 'c', '친구끼리, 편한 온기']].map(([t, c, n]) => `<div class="${c}"><small>${n}</small><p class="en" lang="en">${esc(p[t])}</p>${saveBtn({ en: p[t].split(' / ')[0], ko: p.ko, kind: 'expression', tone: t, ex: '', tip: p.tip }, '담기')}</div>`).join('')}</article>`).join('')}</div>`; }
 function edit(id, d) {
   const w = id ? words[id] : { en: '', ko: '', kind: 'expression', tone: 'neutral', ex: '', tip: '', ...d }; if (!w) return; const sel = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
   pop.innerHTML = `<form><h2 id="popt">${id ? '표현 고치기' : '이렇게 담을까요?'}</h2><label>영어<input type="text" id="e-en" required maxlength="160" value="${esc(w.en)}" ${id ? 'readonly' : ''}></label><label>뜻<input type="text" id="e-ko" maxlength="200" value="${esc(w.ko)}"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>종류<select id="e-kind">${sel(KINDS, w.kind)}</select></label><label>말투<select id="e-tone">${sel(TONES, w.tone)}</select></label></div><label>예문<textarea id="e-ex" rows="2" maxlength="300">${esc(w.ex)}</textarea></label>${w.tip ? `<p class="s" style="margin-top:10px">${esc(w.tip)}</p>` : ''}<div class="row"><button class="btn">${id ? '저장' : '담기'}</button><button type="button" class="btn q" data-x>취소</button>${id ? '<button type="button" class="link" data-del>지우기</button>' : ''}</div></form>`;
   const v = k => $('#e-' + k).value.trim(), after = () => { pop.close(); if (view === 'words') vWords(); };
-  $('form', pop).onsubmit = e => { e.preventDefault(); const n = { ko: v('ko'), kind: v('kind'), tone: v('tone'), ex: v('ex') }; if (id) { Object.assign(words[id], n); saveW(id); } else toast(addWord({ ...n, en: v('en'), tip: w.tip }) ? '표현장에 담았어요. 털 1올!' : '이미 표현장에 있어요.'); after(); };
+  $('form', pop).onsubmit = e => { e.preventDefault(); const n = { ko: v('ko'), kind: v('kind'), tone: v('tone'), ex: v('ex') }; if (id) { Object.assign(words[id], n); saveW(id); } else toast(addWord({ ...n, en: v('en'), tip: w.tip }) ? '표현장에 담았어요. 조금 따뜻해졌어요!' : '이미 표현장에 있어요.'); after(); };
   pop.onclick = e => { if (e.target.closest('[data-x]')) pop.close(); else if (e.target.closest('[data-del]')) { const old = words[id]; delete words[id]; saveW(id); after(); toast(`‘${old.en}’을(를) 지웠어요.`, '되돌리기', () => { words[id] = old; saveW(id); if (view === 'words') vWords(); }); } };
   if (!pop.open) pop.showModal();
 }
@@ -325,19 +328,19 @@ function vCloset() {
 }
 function items() {
   const m = metrics(), b = buddy(), fit = S.outfits[b.id] || {}, Y = { head: '6%', face: '48%', neck: '62%', feet: '100%' };
-  $('#its').innerHTML = `<h1>모은 아이템 ${S.got.length}개</h1><p class="lead" style="margin:8px 0 20px">영어로 해낸 일마다 하나씩 열려요. 털이 자라면 모든 친구가 함께 자라요.</p>` + Object.entries(SLOTS).map(([s, n]) => `<h3>${n}</h3><div class="items">${ITEMS.filter(i => Buddy3D.SLOT[i.id] === s).map(i => { const [a, z] = i.need(m), on = S.got.includes(i.id), t = `<img alt="" style="--y:${Y[s]}" src="${thumb(b, .11, { [s]: i.id }, 240)}"><span>${i.name}</span>`; return on ? `<button class="item" data-it="${i.id}" aria-pressed="${fit[s] === i.id}">${t}<small>${fit[s] === i.id ? '입고 있어요' : '입어보기'}</small></button>` : `<div class="item lock">${t}<small>${i.why}</small><div class="bar"><i style="width:${Math.min(100, a / z * 100)}%"></i></div><small class="num">${Math.min(a, z)}/${z}</small></div>`; }).join('')}</div>`).join('');
+  $('#its').innerHTML = `<h1>모은 아이템 ${S.got.length}개</h1><p class="lead" style="margin:8px 0 20px">영어로 해낸 일마다 하나씩 열려요. 한 친구가 포근해지면 다른 친구들도 함께 포근해져요.</p>` + Object.entries(SLOTS).map(([s, n]) => `<h3>${n}</h3><div class="items">${ITEMS.filter(i => Buddy3D.SLOT[i.id] === s).map(i => { const [a, z] = i.need(m), on = S.got.includes(i.id), t = `<img alt="" style="--y:${Y[s]}" src="${thumb(b, .11, { [s]: i.id }, 240)}"><span>${i.name}</span>`; return on ? `<button class="item" data-it="${i.id}" aria-pressed="${fit[s] === i.id}">${t}<small>${fit[s] === i.id ? '입고 있어요' : '입어보기'}</small></button>` : `<div class="item lock">${t}<small>${i.why}</small><div class="bar"><i style="width:${Math.min(100, a / z * 100)}%"></i></div><small class="num">${Math.min(a, z)}/${z}</small></div>`; }).join('')}</div>`).join('');
 }
 
 // ---------- 성장
 function vGrowth() {
-  const m = metrics(), b = buddy(), i = stageOf(S.xp), ds = Array.from({ length: 14 }, (_, k) => day(k - 13)), v = ds.map(d => S.days[d]?.xp || 0), top = Math.max(10, ...v);
+  const m = metrics(), b = buddy(), i = stageOf(S.xp), ds = Array.from({ length: 14 }, (_, k) => day(k - 13)), v = ds.map(() => 0); let left = S.xp; for (let k = 13; k >= 0; k--) { const n = S.days[ds[k]]?.xp || 0; v[k] = gain(left, n); left -= n; } const top = Math.max(3, ...v);
   const SK = [['어휘', m.words], ['숙어·관용어', m.idiom * 2], ['예의 있는 말', m.polite * 3], ['편한 말', m.slang * 3], ['자연스러움', m.good * 2 + m.retry * 2 + m.used * 3]];
   const lv = n => { let l = 1, need = 5; while (n >= need) { n -= need; l++; need += 5; } return [l, n / need]; }, qt = (r, n) => r ? `<div><small>${n}, ${r.d.slice(5).replace('-', '월 ').replace(/^0/, '')}일</small><p class="en" lang="en">${esc(r.t)}</p>${r.better ? `<p class="s" lang="en">→ ${esc(r.better)}</p>` : ''}</div>` : '';
-  main.innerHTML = `<div class="wrap"><h1>${S.xp ? `지금까지 ${S.xp}올, ${mm(S.xp)} 자랐어요` : '이제 막 태어났어요'}</h1><div class="facts"><span><b>${m.best}일</b>가장 길게 이어간 날</span><span><b>${m.msg}마디</b>나눈 대화</span><span><b>${m.mastered}개</b>완전히 외운 표현</span></div>
-  <div class="grow"><section><div class="stage"></div><label for="peek" class="s">밀어서 앞으로의 모습을 미리 보세요</label><input type="range" id="peek" min="0" max="5" step=".01" value="${i + (STAGES[i + 1] ? (S.xp - STAGES[i][0]) / (STAGES[i + 1][0] - STAGES[i][0]) : 0)}"><div class="steps">${STAGES.map((s, k) => `<span class="${k === i ? 'now' : ''}">${s[1]}</span>`).join('')}</div></section>
+  main.innerHTML = `<div class="wrap"><h1>${S.xp ? `영하 10도에서 ${deg(temp(S.xp))}까지 왔어요` : '아직 꽁꽁, 영하 10도예요'}</h1><div class="facts"><span><b>${m.best}일</b>가장 길게 이어간 날</span><span><b>${m.msg}마디</b>나눈 대화</span><span><b>${m.mastered}개</b>완전히 외운 표현</span></div>
+  <div class="grow"><section><div class="stage"></div><label for="peek" class="s">밀어서 앞으로 얼마나 포근해질지 미리 보세요</label><input type="range" id="peek" min="0" max="5" step=".01" value="${i + (STAGES[i + 1] ? (S.xp - STAGES[i][0]) / (STAGES[i + 1][0] - STAGES[i][0]) : 0)}"><div class="steps">${STAGES.map((s, k) => `<span class="${k === i ? 'now' : ''}">${s[1]}</span>`).join('')}</div></section>
   <div class="side"><section class="panel"><h2>영어 스킬</h2><div style="margin-top:8px">${SK.map(([n, x]) => { const [l, p] = lv(x); return `<div class="skill"><span>${n}</span><div class="bar"><i style="width:${p * 100}%"></i></div><span class="num">Lv. ${l}</span></div>`; }).join('')}</div></section>
-  <section class="panel"><h2>최근 2주 동안 자란 털</h2><div class="days" role="img" aria-label="최근 14일 동안 하루에 자란 올 수: ${v.join(', ')}">${ds.map((d, k) => `<div class="${v[k] ? '' : 'z'} ${k === 13 ? 't' : ''}">${v[k] ? `<b class="num">${v[k]}</b>` : ''}<i style="height:${v[k] / top * 72}%"></i><span>${+d.slice(8)}</span></div>`).join('')}</div></section>
-  <section class="panel"><h2>처음의 나, 지금의 나</h2>${S.first ? `<div class="then">${qt(S.first, '처음 건넨 말')}${S.last && S.last.t !== S.first.t ? qt(S.last, '요즘 건넨 말') : ''}</div>` : '<p style="margin-top:8px">첫 영어 한마디를 여기 보관해둘게요. 나중에 보면 얼마나 늘었는지 보여요.</p>'}</section></div></div></div>`;
+  <section class="panel"><h2>최근 2주 동안 오른 온도</h2><div class="days" role="img" aria-label="최근 14일 동안 하루에 오른 온도: ${v.join(', ')}">${ds.map((d, k) => `<div class="${v[k] ? '' : 'z'} ${k === 13 ? 't' : ''}">${v[k] ? `<b class="num">${v[k]}</b>` : ''}<i style="height:${v[k] / top * 72}%"></i><span>${+d.slice(8)}</span></div>`).join('')}</div></section>
+  <section class="panel"><h2>처음의 나, 지금의 나</h2>${S.first ? `<div class="then">${qt(S.first, '처음 건넨 말')}${S.last && S.last.t !== S.first.t ? qt(S.last, '요즘 건넨 말') : ''}</div>` : '<p style="margin-top:8px">첫 영어 한마디를 여기 보관해둘게요. 나중에 보면 얼마나 풀렸는지 보여요.</p>'}</section></div></div></div>`;
   stage($('.stage')); show3D(); main.onclick = null;
   $('#peek').oninput = e => { const x = +e.target.value, k = Math.min(4, Math.floor(x)), len = STAGES[k][2] + (STAGES[k + 1][2] - STAGES[k][2]) * (x - k); Buddy3D.set(b, len, S.outfits[b.id]); $$('.steps span').forEach((s, n) => s.classList.toggle('now', n === Math.floor(x))); };
 }
