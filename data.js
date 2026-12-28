@@ -10,12 +10,12 @@ const LEVELS = [['a', '초급', '짧은 문장도 어려워요'], ['b', '중급'
 const COACH = [['soft', '살살', '뜻이 안 통할 때만'], ['mid', '보통', '어색한 곳을 하나씩'], ['full', '꼼꼼히', '작은 것까지 전부']];
 const SCENES = [
   { id: 'free', name: '자유 대화', tone: 'casual', set: 'Open conversation about the learner\'s day and interests.' },
-  { id: 'cafe', name: '카페 주문', tone: 'polite', set: 'You are the barista at a busy cafe; the learner is ordering.', hi: 'Hi, welcome in! What can I get started for you?' },
-  { id: 'plans', name: '친구와 약속', tone: 'casual', set: 'You are a friend making weekend plans by text with the learner.', hi: 'Heyy, you free this weekend? We should do something!' },
-  { id: 'meeting', name: '회의에서 의견 내기', tone: 'polite', set: 'You are a colleague leading a project meeting; the learner must share and defend opinions politely.', hi: 'Thanks for joining. Before we decide on the schedule, I would love to hear your thoughts. Is two weeks realistic?' },
-  { id: 'interview', name: '영어 면접', tone: 'polite', set: 'You are a friendly job interviewer. Ask one interview question at a time.', hi: 'Thank you for coming in today. To start, could you tell me a little about yourself?' },
-  { id: 'travel', name: '여행 중 문제 해결', tone: 'polite', set: 'You are a hotel receptionist; the learner has a problem with the booking or the room.', hi: 'Good evening, and welcome. I am afraid I cannot find a booking under that name. Do you have a confirmation number?' },
-  { id: 'smalltalk', name: '처음 만난 사람과 스몰토크', tone: 'casual', set: 'You just met the learner at a mutual friend\'s party.', hi: 'Hey, I don\'t think we\'ve met! How do you know Sam?' }
+  { id: 'cafe', name: '카페 주문', go: '카페에서<br>주문하기', ko: '어서 오세요! 뭐로 드릴까요?', tone: 'polite', set: 'You are the barista at a busy cafe; the learner is ordering.', hi: 'Hi, welcome in! What can I get started for you?' },
+  { id: 'plans', name: '친구와 약속', go: '친구와<br>약속 잡기', ko: '이번 주말에 시간 돼? 우리 뭐라도 하자!', tone: 'casual', set: 'You are a friend making weekend plans by text with the learner.', hi: 'Heyy, you free this weekend? We should do something!' },
+  { id: 'meeting', name: '회의에서 의견 내기', go: '회의에서<br>의견 내기', ko: '일정을 정하기 전에 의견을 듣고 싶어요. 2주면 될까요?', ask: 'Before we decide on the schedule, is two weeks realistic?', tone: 'polite', set: 'You are a colleague leading a project meeting; the learner must share and defend opinions politely.', hi: 'Thanks for joining. Before we decide on the schedule, I would love to hear your thoughts. Is two weeks realistic?' },
+  { id: 'interview', name: '영어 면접', go: '면접에서<br>나를 소개하기', ko: '간단히 자기소개를 해주시겠어요?', ask: 'To start, could you tell me a little about yourself?', tone: 'polite', set: 'You are a friendly job interviewer. Ask one interview question at a time.', hi: 'Thank you for coming in today. To start, could you tell me a little about yourself?' },
+  { id: 'travel', name: '여행 중 문제 해결', go: '호텔에서<br>문제 해결하기', ko: '그 이름으로 된 예약이 없네요. 예약 번호가 있으신가요?', ask: 'I cannot find a booking under that name. Do you have a confirmation number?', tone: 'polite', set: 'You are a hotel receptionist; the learner has a problem with the booking or the room.', hi: 'Good evening, and welcome. I am afraid I cannot find a booking under that name. Do you have a confirmation number?' },
+  { id: 'smalltalk', name: '처음 만난 사람과 스몰토크', go: '처음 만난 사람과<br>말 트기', ko: '우리 처음 보는 것 같은데! Sam은 어떻게 알아?', tone: 'casual', set: 'You just met the learner at a mutual friend\'s party.', hi: 'Hey, I don\'t think we\'ve met! How do you know Sam?' }
 ];
 const PAIRS = [
   { ko: '도와달라고 할 때', polite: 'Would you mind giving me a hand with this?', slang: 'Can you help me out real quick?', mid: 'Could you help me with this?', tips: ['괜찮다고 답할 땐 No, not at all.이라고 해요.', '가장 두루 쓰는 부탁이에요.', 'real quick은 “잠깐이면 돼”라는 느낌이에요.'] },
@@ -51,6 +51,8 @@ const KINDS = { word: '단어', phrasal: '구동사', idiom: '관용어구', exp
 const TONES = { polite: '예의 있게', neutral: '무난하게', casual: '편하게', slang: '슬랭' };
 // 세 마디면 친구가 녹고, 쉰 마디면 내 캐릭터 한 명이 완성된다
 const THAW = 3, ROUND = 50;
+// 공개 사이트의 AI 대화 서버 주소(server/README.md). 비어 있으면 준비된 대사로 체험한다
+const AI_URL = '';
 const BARS = ['질문', '텐션', '말 길이', '격식'];
 
 // 문장 잇기 연습. [표현, 뜻, 문장, 문장 뜻, 쓰임]

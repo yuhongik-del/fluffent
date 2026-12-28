@@ -1,0 +1,13 @@
+{
+  "name": "fluffent-talk",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE": "https://yuhongik-del.github.io", // 이 주소에서 온 말만 받는다
+    "PER_VISITOR": "40", // 한 사람이 하루에 할 수 있는 말
+    "PER_DAY": "300" // 모두 합쳐 하루에 받는 말
+  },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
+}

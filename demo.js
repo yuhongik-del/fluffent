@@ -2,6 +2,8 @@
 // 한 차례 = [이어지는 질문, 질문 해석, 선택지 2개]
 // 선택지 = [내 문장, 원어민 문장('' = 이미 자연스러움), 뜻, 이유, 예의 있게, 편하게, 친구의 답, 답 해석, [표현들]]
 const it = (en, ko, kind, tone, ex, tip = '') => ({ en, ko, kind, tone, ex, tip });
+// 체험판에서 친구마다 나누는 이야기
+const DEMO_GO = { pico: '오늘 있었던 일<br>들려주기', puff: '하루가 어땠는지<br>말하기', zap: '친구와<br>수다 떨기', earl: '요즘 하는 일<br>소개하기', momo: '뜻밖의 일<br>이야기하기' };
 const DEMO_TALK = {
   pico: [
     ['Wait, who were you with? Anyone fun?', '잠깐, 누구랑 있었어? 재밌는 사람?', [

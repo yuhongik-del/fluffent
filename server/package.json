@@ -1,0 +1,14 @@
+{
+  "name": "fluffent-talk",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" },
+  "devDependencies": { "wrangler": "^4.177.0" },
+  "cloudflare": {
+    "bindings": {
+      "ANTHROPIC_API_KEY": { "description": "Claude Console에서 만든 API 키" },
+      "MODEL": { "description": "대화에 쓸 Claude 모델 ID" }
+    }
+  }
+}
