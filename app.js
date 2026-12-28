@@ -167,12 +167,15 @@ document.addEventListener('click', e => { if (e.target.closest('[data-dress]')) 
 const HUE = d => Brand.HEX[BUDDIES[d[0]]?.id] || '#111', big = d => Math.min(1, Math.max(.25, (d[1] || 'xxxxxxxxxxxxxxxxxxxx').length / 70));
 function ringSVG(ds) { let o = ''; for (let i = 0; i < ROUND; i++) { const a = i / ROUND * 2 * Math.PI - Math.PI / 2, x = (91 * Math.cos(a)).toFixed(2), y = (91 * Math.sin(a)).toFixed(2), d = ds[i]; o += `<circle cx="${x}" cy="${y}" r="${d ? (3 + 2 * big(d)).toFixed(2) : DEMO ? 2.6 : 1.5}" fill="${d ? HUE(d) : '#cfcfd6'}"${d && i === ds.length - 1 ? ' class="last"' : ''}/>`; } return `<svg class="ring" viewBox="-100 -100 200 200" aria-hidden="true">${o}</svg>`; }
 const bars = b => `<div class="bars" style="--c:${Brand.HEX[b.id]}">${BARS.map((n, i) => `<div><span>${n}</span><b role="img" aria-label="5단계 중 ${b.bars[i]}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= b.bars[i] ? 'on' : ''}"></i>`).join('')}</b></div>`).join('')}</div>`;
-function compare() { // 같은 말에 다섯 친구가 어떻게 답하는지
-  pop.innerHTML = `<h2 id="popt">“I’m tired.”라고 하면?</h2><p class="s">같은 말에도 이렇게 달라요. 마음에 드는 친구를 골라보세요.</p><ul class="vs">${BUDDIES.map(b => `<li><button data-to="${b.id}" ${b.id === S.buddy ? 'aria-current="true"' : ''}>${sym(b.id)}<span><b>${b.name}, ${b.tag}</b><q lang="en">${esc(b.tired[0].replace(/[“”]/g, ''))}</q><small>${b.want}</small></span></button></li>`).join('')}</ul><div class="row"><button class="btn q" data-x>닫기</button></div>`;
-  pop.onclick = e => { const x = e.target.closest('[data-to]'); if (x) { ctl?.abort(); S.buddy = x.dataset.to; saveS(); } if (x || e.target.closest('[data-x]')) pop.close(); if (x) { route(); } };
-  if (!pop.open) pop.showModal();
+// 친구 성격: 마우스를 올리거나 초점이 간 친구를 보여주고, 떠나면 고른 친구로 돌아온다. 다섯 장을 겹쳐 두어 높이가 흔들리지 않는다
+const plain = t => esc(t.replace(/[“”]/g, ''));
+const traits = () => `<div class="traits">${BUDDIES.map(b => `<div class="trait" data-t="${b.id}"><p class="ty"><b>${b.type}</b><span>${b.want} 잘 맞아요.</span></p><p class="ti"><small>“I’m tired.”라고 하면</small><q lang="en">${plain(b.tired[0])}</q><small>${plain(b.tired[1])}</small></p>${bars(b)}</div>`).join('')}</div>`;
+function preview(box, show) {
+  const at = e => e.target.closest('[data-b]')?.dataset.b, back = () => show($('[data-b]:focus-visible', box)?.dataset.b || S.buddy);
+  box.addEventListener('pointerover', e => { const id = e.pointerType === 'mouse' && at(e); if (id) show(id); });
+  box.addEventListener('pointerleave', back); box.addEventListener('focusin', back); box.addEventListener('focusout', () => setTimeout(back));
+  back();
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-vs]')) compare(); });
 const stage = el => Buddy.mount(el);
 const sayBtn = t => `<button class="ico" data-say="${esc(t)}" aria-label="소리로 듣기" ${tts ? '' : 'hidden'}>${IC.say}</button>`;
 const saveBtn = (w, label) => `<button class="save" data-save="${esc(JSON.stringify(w))}" ${has(w.en) ? 'disabled' : ''}>${has(w.en) ? IC.ok : IC.plus}<span>${label ? (has(w.en) ? '담았어요' : label) : `<b>${esc(w.en)}</b> ${esc(w.ko)}`}</span></button>`;
@@ -244,10 +247,11 @@ function vHome(picked) {
       <p class="did num ${said[2] ? 'ok' : ''}">${said[2] ? IC.ok : ''}오늘 ${said[0]}/${said[1]}마디</p>`}</div>
       <div class="orb">${ringSVG(S.dots.slice(S.dots.length - now))}<button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p><a class="tally num" href="#growth" aria-label="${now} /${ROUND}마디, 내 캐릭터 자세히 보기"><canvas data-me aria-hidden="true"></canvas>${now}<span>/${ROUND}</span></a></div></div>
     <div class="big2"><p class="kick">오늘의 문장 잇기</p><h2>${dr.name}, 다섯 문장</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p><div class="row"><button class="btn xl" data-drill>${run && !run.ended && dcat === cat && (run.at || run.pos) ? '이어서 하기' : '문장 잇기 시작'}</button></div><p class="did num ${typed[2] ? 'ok' : ''}">${typed[2] ? IC.ok : ''}오늘 ${typed[0]}/${typed[1]}문장</p><div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></section>
-    <section class="with"><h2>누구와 이야기할까요?</h2>${pals()}<button class="link vsgo" data-vs>친구 성격 비교하기</button></section>
+    <section class="with"><h2>누구와 이야기할까요?</h2>${pals()}${traits()}</section>
     <section class="under"><div><h2>표현장</h2><p>${n ? `오늘 복습할 표현이 ${n}개 있어요.` : Object.keys(words).length ? '오늘 복습할 표현은 없어요.' : '대화하다 만난 표현을 담아두면 여기서 복습해요.'}</p><div class="row">${n ? `<a class="btn q" href="#review">복습 ${n}개</a>` : '<a class="btn q" href="#words">표현장 보기</a>'}<span class="did num ${got[2] ? 'ok' : ''}">${got[2] ? IC.ok : ''}오늘 ${got[0]}/${got[1]}개 모음</span></div></div>
     <div class="today"><h2>오늘의 표현</h2><p class="phrase" lang="en">${esc(d[0])}</p><p><b>${d[1]}.</b> ${d[5]}</p><div class="row">${sayBtn(d[4])}${saveBtn(w, '표현장에 담기')}</div></div></section></div>`;
   stage($('.hit')); show3D(); paintMe(); let k = 0; const cold = !met;
+  preview($('.pals'), id => { $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); $('.traits')?.style.setProperty('--at', BUDDIES.findIndex(x => x.id === id)); });
   $('.hit').onclick = () => { if (zz) return Buddy.hop(); const x = $('.say'); x.lang = 'ko'; x.textContent = cold ? b.cold[2 + k++ % 3] : b.poke[k++ % b.poke.length]; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); Buddy.hop(); };
   main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { S.buddy = x.dataset.b; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); $(`[data-b="${S.buddy}"]`).focus({ preventScroll: true }); if (cool()) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
     if (e.target.closest('#peek')) { peek++; const v = $('#first').value; $('.big1 .hd').innerHTML = coldHd(b); $('#first').value = v; ($('#peek') || $('#first')).focus({ preventScroll: true }); }
@@ -317,11 +321,12 @@ const calm = () => { started = -1; help = null; note = ''; retryOf = null; };
 function vChat() {
   calm(); openAt = -1;
   const b = buddy(), c = chat(); if (!c.log.length) c.log = [opener(c, b)];
-  main.innerHTML = `<div class="chat" style="--hue:${Brand.HEX[b.id]}"><div class="who w-${b.id}"><h1>${Brand.word(b.id)}</h1><p class="kind"><b>${b.type}</b></p><p class="warm"></p>${DEMO ? '' : `<button id="nowset" title="상황과 말투 바꾸기"><span>${nowSet(c)}</span>${IC.down}</button>`}<div class="pals5" role="radiogroup" aria-label="친구 고르기">${BUDDIES.map(x => `<button role="radio" aria-checked="${x.id === b.id}" aria-label="${x.name}, ${x.tag}" data-b="${x.id}"></button>`).join('')}</div><button class="link" data-vs>친구 성격 비교하기</button><button class="hit look" aria-label="${b.name} 쓰다듬기"></button></div>
+  main.innerHTML = `<div class="chat" style="--hue:${Brand.HEX[b.id]}"><div class="who w-${b.id}"><h1>${Brand.word(b.id)}</h1><p class="kind"><b>${b.type}</b></p><p class="warm"></p>${DEMO ? '' : `<button id="nowset" title="상황과 말투 바꾸기"><span>${nowSet(c)}</span>${IC.down}</button>`}<div class="pals5" role="radiogroup" aria-label="친구 고르기">${BUDDIES.map(x => `<button role="radio" aria-checked="${x.id === b.id}" aria-label="${x.name}, ${x.tag}" data-b="${x.id}"></button>`).join('')}</div><p class="fit"></p><button class="hit look" aria-label="${b.name} 쓰다듬기"></button></div>
     <section class="talk" aria-label="${b.name}${ko(b)}의 대화">${DEMO ? '' : `<div class="set"><select id="scene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === c.scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
     <div class="seg" role="radiogroup" aria-label="말투">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button role="radio" data-tone="${t[0]}" aria-checked="${c.tone === t[0]}">${t[1]}</button>`).join('')}</div><button class="link" id="opt">대화 설정</button></div>`}
     <div class="logbox"><div class="log" id="log"></div><button type="button" class="step down" id="down" aria-label="가장 최근 말로 내려가기" hidden>${IC.down}</button></div><div id="aid"></div><form class="type"><button type="button" class="ico" id="mic" aria-label="말로 입력" hidden>${IC.mic}</button><textarea id="say" rows="1" maxlength="800" aria-label="영어로 말하기" placeholder="막히면 한국어로 써도 돼요"></textarea><button class="btn" id="send" aria-label="보내기">${IC.send}</button></form></section></div>`;
   stage($('.hit')); show3D(); $('.hit').onclick = () => Buddy.hop();
+  preview($('.pals5'), id => { const x = buddy(id), el = $('.fit'); if (el) el.innerHTML = `<b>${x.name}, ${x.tag}</b><span>${x.want} 잘 맞아요</span>`; });
   main.oninput = e => { const i = e.target.dataset?.dial; if (i === undefined) return; const m = c.log[i]; m.v = turn(e.target, wayNames(m)); const el = $(`[data-i="${i}"] .var`), w = ways(m)[m.v]; $('.en', el).innerHTML = marked(m.t, w[1]); $('.why', el).textContent = whyOf(m); $('.under', el).outerHTML = wayBtns(m, i); saveC(S.buddy); };
   const ta = $('#say'); ta.value = draft; const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }; fit();
   ta.oninput = () => { draft = ta.value; fit(); sendLook(); if (help) ghost(); else if (note) { note = ''; aid(); } }; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
