@@ -12,8 +12,16 @@ const Buddy = (() => {
     momo: E(-11.5) + E(18.5) + mouth(3.5, 25)
   };
   // 언 얼굴: 녹을수록 물결 입이 풀려 웃는다. 얼음과 털은 절대 겹쳐 보이지 않는다
-  const D = (a, b) => `<circle cx="${a}" cy="10" r="3.800"/><circle cx="${b}" cy="10" r="3.800"/>`, DOT = { zap: '', earl: D(-14, 22) }, LIPS = ['M-8 28q4-5 8 0t8 0 8 0', 'M-3 28h13', 'M-5 26q8.500 7 17 0'];
-  const cold = b => (DOT[b.id] ?? D(-11.5, 18.5)) + LIPS.map((d, i) => `<path class="ln l${i}" d="${d}"/>`).join('');
+  const D = (a, b, y = 10) => `<circle cx="${a}" cy="${y}" r="3.800"/><circle cx="${b}" cy="${y}" r="3.800"/>`;
+  // 얼어 있어도 성격은 보인다: [눈, 꽁꽁 언 입, 조금 녹은 입, 거의 녹은 입]
+  const COLDS = {
+    pico: [D(-11.5, 18.5, 8), 'M3.500 21a5 6 0 1 0 .01 0', 'M3.500 22a4 4.500 0 1 0 .01 0', 'M-5 24q8.500 10 17 0'],
+    puff: ['<path class="ln" d="M-20 9q8 8 16 0M11 9q8 8 16 0"/>', 'M-3 26q6.500 4 13 0', 'M-4 26q7.500 5 15 0', 'M-5 26q8.500 7 17 0'],
+    zap: ['', 'M-6 30q9 1 18-6', 'M-5 28q9 3 17-4', 'M-3 26q8 6 15-2'],
+    earl: [D(-14, 22), 'M-3 31h14', 'M-2 31q6 1.500 12 0', 'M-3 30q7 4 14 0'],
+    momo: [D(-11.5, 18.5, 7), 'M-8 27q4-5 8 0t8 0 8 0', 'M-4 27q4-4 8 0t8 0', 'M-5 25q8.500 7 17 0']
+  };
+  const cold = b => COLDS[b.id][0] + COLDS[b.id].slice(1).map((d, i) => `<path class="ln l${i}" d="${d}"/>`).join('');
   const lv = ice => ice <= 0 ? '' : ice > .9 ? ' cold c0' : ice > .5 ? ' cold c1' : ' cold c2';
   const CHIPS = [...Array(12)].map((_, i) => { const a = i / 12 * 2 * Math.PI + .2, r = i % 2 ? 92 : 76; return `<circle r="${i % 3 ? 5 : 8}" style="--x:${(r * Math.cos(a)).toFixed(0)}px;--y:${(r * Math.sin(a)).toFixed(0)}px"/>`; }).join('');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
