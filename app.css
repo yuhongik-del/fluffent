@@ -255,3 +255,38 @@ html:root .lately{grid-template-columns:minmax(0,1fr)}html:root .days{gap:3px;mi
 .rules ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.rules b{display:block;font-weight:700;color:var(--ink)}.rules li{color:var(--soft)}
 @media(max-width:860px){.rules ul{grid-template-columns:1fr;gap:16px}.zz .held{margin-top:10px}.word0{margin-top:4px}.gave{margin-top:12px}.puffs{scale:.6}}
 @media(prefers-reduced-motion:reduce){.puffs i:first-child{opacity:.9;transform:translate(26px,-8px)}}
+/* 움직임: 얼면 멈추고, 녹으면 움직인다. 친구들은 공이라서 굴러다닌다. html.go 일 때만 */
+:root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+.bd .in{position:absolute;inset:0;transform-origin:50% 76%}
+/* 친구마다 다르게 산다 */
+.go .alive{animation:none}
+.go .f-pico:not(.cold) .in{animation:i-pico 3.4s infinite}
+.go .f-puff:not(.cold) .in{animation:i-puff 5.2s ease-in-out infinite}
+.go .f-zap:not(.cold) .in{animation:i-zap 3.8s infinite}
+.go .f-earl:not(.cold) .in{animation:i-earl 5.4s infinite}
+.go .f-momo:not(.cold) .in{animation:i-momo 6.4s ease-in-out infinite}
+.go .f-pico:not(.cold)::before{animation:sh 3.4s infinite}
+@keyframes i-pico{0%,46%,100%{transform:none}4%{transform:scale(1.07,.9);animation-timing-function:cubic-bezier(.2,.8,.4,1)}12%{transform:translateY(-11%) scale(.96,1.05);animation-timing-function:cubic-bezier(.6,0,.8,.4)}20%{transform:scale(1.07,.91);animation-timing-function:cubic-bezier(.2,.8,.4,1)}28%{transform:translateY(-8%) rotate(5deg) scale(.97,1.04);animation-timing-function:cubic-bezier(.6,0,.8,.4)}36%{transform:scale(1.05,.94)}}
+@keyframes sh{0%,4%,20%,36%,100%{opacity:.2;transform:none}12%,28%{opacity:.1;transform:scaleX(.72)}}
+@keyframes i-puff{0%,100%{transform:scale(1.035,.965)}50%{transform:scale(.975,1.045)}}
+@keyframes i-zap{0%,100%{transform:rotate(-7deg)}8%,42%{transform:rotate(8deg);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}50%,92%{transform:rotate(-7deg);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}}
+@keyframes i-earl{0%,52%,100%{transform:none}62%,74%{transform:rotate(13deg) translateY(2.5%);animation-timing-function:cubic-bezier(.6,0,.2,1)}86%{transform:rotate(-1.5deg)}}
+@keyframes i-momo{0%,100%{transform:translate(-2.5%,0) rotate(-5deg)}25%{transform:translate(0,-5.5%) rotate(0)}50%{transform:translate(2.5%,-1%) rotate(5deg)}75%{transform:translate(0,-6.5%) rotate(0)}}
+/* 언 친구는 멈춰 있다가 가끔 나오려고 들썩인다. 고른 친구는 더 자주 */
+.go .c0 .in{animation:jolt 5.5s infinite}.go .f-puff.c0 .in{animation-delay:-1.3s}.go .f-zap.c0 .in{animation-delay:-2.6s}.go .f-earl.c0 .in{animation-delay:-3.7s}.go .f-momo.c0 .in{animation-delay:-4.6s}
+.go .picks [aria-checked=true] .c0 .in,.go .solo .c0 .in,.go .alive .c0 .in{animation:jolt 2.6s infinite}
+.go .alive .c0{animation:none}
+@keyframes jolt{0%,74%,100%{transform:none}77%{transform:rotate(-5deg)}80%{transform:rotate(5.5deg)}83%{transform:rotate(-5deg)}86%{transform:translateY(-3%) rotate(3.5deg)}90%{transform:rotate(-2deg)}}
+.go .soon .in,.go .solo .bd{animation-duration:2.6s}.go .soon .bd{animation:in1 .6s var(--spring)}@keyframes in1{from{transform:scale(.55) rotate(-60deg)}}
+/* 가리키면 인사한다 */
+@media(hover:hover) and (pointer:fine){.go .pals button:hover .rn,.go .crew button:hover .bd{animation:hey .55s var(--out)}.go .btn.xl:hover{animation:squish .5s var(--spring)}.go .logo:hover .word g>g path,.go .logo:hover .word g>g circle{animation:bob .5s var(--out) backwards}}
+@keyframes hey{35%{transform:translateY(-14%) rotate(-7deg) scale(.97,1.04)}70%{transform:scale(1.04,.95)}}@keyframes squish{from{transform:scale(1.05,.9)}}@keyframes bob{45%{transform:translateY(-13px)}}
+.logo .word g>g:nth-child(2) *{animation-delay:.035s!important}.logo .word g>g:nth-child(3) *{animation-delay:.07s!important}.logo .word g>g:nth-child(4) *{animation-delay:.105s!important}.logo .word g>g:nth-child(5) *{animation-delay:.14s!important}.logo .word g>g:nth-child(6) *{animation-delay:.175s!important}.logo .word g>g:nth-child(7) *{animation-delay:.21s!important}.logo .word g>g:nth-child(8) *{animation-delay:.245s!important}
+/* 문장 잇기: 친 글자가 튀어나오고, 다 이으면 물결친다 */
+.go .slots i.in{animation:tick .3s var(--spring)}@keyframes tick{from{transform:translateY(-.16em) scale(1.22)}}
+.go .slots.done i{animation:ripple .6s var(--out) backwards;animation-delay:calc(var(--n,0)*24ms)}@keyframes ripple{35%{transform:translateY(-.26em)}}
+.h1ch{display:inline-block;white-space:pre}.phrase .h1ch{will-change:auto}
+.bit{position:fixed;z-index:70;left:0;top:0;border-radius:50%;pointer-events:none}
+.ghosted{position:absolute;inset:0;pointer-events:none}.alive{position:relative}
+.halo{position:absolute;z-index:-1;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;pointer-events:none;translate:-50% -50%}
+html:not(.go) .alive .bd .in{transform:none}

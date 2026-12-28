@@ -196,6 +196,7 @@ function vMeet() {
   const show = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $('.solo').innerHTML = line(b) + face(b, 1); $('.soon span').innerHTML = face(b); };
   text(); show(); // 고를 때는 모두 얼어 있고, 녹은 모습은 작게만 보여준다
   main.onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('[data-l]'); if (b) { pick.buddy = b.dataset.b; show(); } if (l) pick.level = l.dataset.l; if (b || l) text(); };
+  Motion.lap(BUDDIES.map(b => b.id), id => { pick.buddy = id; show(); text(); });
   $('.join').onsubmit = e => { e.preventDefault(); Object.assign(S, pick); saveS(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
 }
 
@@ -351,7 +352,7 @@ function log(extra = '') {
   l.innerHTML = (new1 ? `<p class="vibe">${sym(b.id)}<span><b>${b.name}, ${b.tag}</b>${b.how}${DEMO ? '<small>지금은 AI 없이, 정해진 이야기로 연습해요.</small>' : OPEN_WEB ? '<small>대답은 AI가 써요. 개인 정보는 적지 말아주세요.</small>' : ''}</span></p>` : '') + g.map(msgHTML).join('') + extra + (DEMO && !extra && !pending && over(b.id) ? `<div class="last"><p>${asleep(b.id) ? `${ga(b)} ${coldWord(b.id)}.<br>홈에서 한 마디만 건네주세요.` : `${b.name}에게 세 마디를<br>모두 직접 써서 건넸어요!`}</p><div class="row">${asleep(b.id) ? `<a class="btn" href="#home">${b.name} ${temp(b.id) === 'ice' ? '녹이러' : '만나러'} 가기</a>` : nx ? `<a class="btn" href="#chat" data-meet="${nx.id}">${nx.name} 만나기</a>` : '<a class="btn" href="#growth">내 캐릭터 보기</a>'}<button class="btn q" id="demore">처음부터 다시</button></div></div>` : '');
   $$('.pals5 button').forEach(x => x.innerHTML = badge(x.dataset.b));
   $('.warm').textContent = asleep(b.id) ? `${coldWord(b.id)}. 한 마디면 ${temp(b.id) === 'ice' ? '녹아요' : '따뜻해져요'}` : met < THAW ? `${['세', '두', '한'][met]} 마디만 더 하면 녹아요` : `${b.name}에게 ${met}마디 건넸어요`; aid(); paintMe(); l.scrollTop = l.scrollHeight;
-  const u = g.at(-1)?.r === 'b' && g.at(-2)?.r === 'u' && $(`[data-i="${g.length - 2}"]`, l); if (u) l.scrollTop += Math.min(0, u.getBoundingClientRect().top - l.getBoundingClientRect().top - 8); below(); }
+  const u = g.at(-1)?.r === 'b' && g.at(-2)?.r === 'u' && $(`[data-i="${g.length - 2}"]`, l); if (u) l.scrollTop += Math.min(0, u.getBoundingClientRect().top - l.getBoundingClientRect().top - 8); below(); Motion.said(l); }
 const below = () => { const l = $('#log'); if (l) $('#down').hidden = l.scrollHeight - l.scrollTop - l.clientHeight < 130; };
 function paintAI() { const s = $('#send'); if (!s) return; $('#noai')?.remove(); if (aiState === 'none' && !DEMO) { $('#log').insertAdjacentHTML('beforeend', '<p class="err" id="noai">AI 대화는 claude.ai에서 로그인하고 열었을 때 할 수 있어요. 표현장은 지금도 쓸 수 있어요.</p>'); } }
 const norm = s => s.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -414,7 +415,7 @@ function finish(id, c, mine, reply, j) {
     reward(id, mine);
 }
 function reward(id, mine) {
-    const th = thaw(id, mine.t), dull = !th.shine;
+    const th = thaw(id, mine.t), dull = !th.shine; Motion.gift(Brand.HEX[id]);
     S.total.msg++; S.met[id] = (S.met[id] || 0) + 1; drop(id, mine.t, th.held || Object.values(words).some(w => norm(w.en) && (' ' + norm(mine.t) + ' ').includes(' ' + norm(w.en) + ' ')), dull); if (mine.c?.good) S.total.good++;
     const fresh1 = (S.use || []).filter(u => u.split(', ').some(p => said1(p, mine.t))); if (fresh1.length) { S.use = S.use.filter(u => !fresh1.includes(u)); S.dots[S.dots.length - 1][3] = 1; toast(`연습한 ‘${fresh1[0]}’, 대화에서 써먹었어요!`); }
     const rec = { t: mine.t, d: day(), better: mine.c && !mine.c.good ? mine.c.better : '' }; if (/[a-z]/i.test(mine.t) && !/[가-힣]/.test(mine.t)) { S.first ||= rec; if (mine.t.split(' ').length > 3) S.last = rec; }
@@ -607,23 +608,24 @@ function drawDrill(focus) {
   const el = $('#drill'), d = DRILLS[dcat], host = buddy(d ? d.who : S.buddy), who = DEMO && run.ended && over(host.id) ? fresher() || host : host, spent = DEMO && over(who.id);
   if (!run.set.length) { el.innerHTML = `<div class="none"><h2>아직 연습할 표현이 없어요</h2><p>표현장에 예문과 함께 담은 말이 여기로 와요.</p><a class="btn" href="#words">표현장 가기</a></div>`; return; }
   if (run.ended) { el.innerHTML = `${steps()}<h2 class="fin">${run.miss ? `${run.set.length}문장을 이었어요` : `한 번도 막히지 않고 ${run.set.length}문장!`}</h2><ul class="got">${run.set.map(w => `<li><b lang="en">${esc(w.en)}</b><span>${esc(w.ko)}</span></li>`).join('')}</ul><div class="foot"><p class="tip">${DEMO ? spent ? '담아두면 표현장에서 다시 볼 수 있어요.' : `${who.name}${ko(who)} 준비된 대사로 짧게 이야기해볼 수 있어요.` : `이제 진짜 대화에서 써볼 차례예요. ${who.name}에게 써먹으면 테를 두른 무늬가 남아요.`}</p><div class="row">${spent ? '' : `<a class="btn" href="#chat" id="usego">${who.name}${ko(who)} 이야기하기</a>`}<button class="btn ${spent ? '' : 'q'}" id="more">다음 다섯 문장</button><button class="btn q" id="allin">모두 담기</button></div></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
-    if (!spent) $('#usego').onclick = () => { S.buddy = who.id; S.use = run.set.map(w => w.en).slice(0, 5); saveS(); }; if (focus) $(spent ? '#more' : '#usego').focus({ preventScroll: true }); return; }
+    if (!spent) $('#usego').onclick = () => { S.buddy = who.id; S.use = run.set.map(w => w.en).slice(0, 5); saveS(); }; if (focus) $(spent ? '#more' : '#usego').focus({ preventScroll: true }); Motion.drill(); setTimeout(() => Motion.kick($('.drill .pal .bd'), 'jump'), 900); return; }
   const w = cur(); let i = 0;
   const sent = w.s.split(' ').map(t => { const h = [...t].map(ch => { const k = i++; return letter(ch) ? `<i data-l="${k}">${esc(ch)}</i>` : `<u>${esc(ch)}</u>`; }).join(''); i++; return `<span>${h}</span>`; }).join(' ');
   el.innerHTML = `${steps()}<p class="to"><b>${esc(w.sk)}</b></p><div class="sent slots" aria-hidden="true">${sent}</div><p class="sr" role="status" id="heard"></p><div class="foot" id="dfoot"></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
   if (how() === 'type') { const k = document.createElement('input'); k.id = 'keys'; k.type = 'text'; k.autocomplete = 'off'; k.setAttribute('autocapitalize', 'off'); k.setAttribute('autocorrect', 'off'); k.spellcheck = false; k.setAttribute('aria-label', `${w.sk}. 영어 문장을 한 글자씩 입력하세요`); $('.slots').after(k); k.oninput = typed; k.insertAdjacentHTML('afterend', `<p class="ready"><span>깜빡이는 자리부터 바로 치면 돼요</span><button class="btn" id="tap">눌러서 치기 시작</button></p>`); }
-  el.classList.toggle('byword', how() === 'pick'); hide(); moved(true); if (focus) $('#keys')?.focus({ preventScroll: true });
+  el.classList.toggle('byword', how() === 'pick'); hide(); moved(true); Motion.drill(); if (focus) $('#keys')?.focus({ preventScroll: true });
 }
 function typed(e) {
   const k = e.target, v = k.value; if (e.isComposing || /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)) { if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)) { k.blur(); k.value = ''; k.focus(); toast('한/영 키를 눌러 영어로 바꿔주세요.'); } return; }
   k.value = ''; if (run.done) return; const s = cur().s;
-  for (const ch of v) { if (!letter(ch) || run.pos >= s.length) continue; if (ch.toLowerCase() === s[run.pos].toLowerCase()) { run.pos++; run.slip = 0; skip(); } else { run.miss++; run.slip++; const l = $(`[data-l="${run.pos}"]`); l.classList.remove('no'); void l.offsetWidth; l.classList.add('no'); if (run.slip > 1) reveal(run.pos).classList.add('peek'); break; } }
+  for (const ch of v) { if (!letter(ch) || run.pos >= s.length) continue; if (ch.toLowerCase() === s[run.pos].toLowerCase()) { run.pos++; run.slip = 0; skip(); } else { run.miss++; run.slip++; Motion.kick($('.drill .pal .bd'), 'no'); const l = $(`[data-l="${run.pos}"]`); l.classList.remove('no'); void l.offsetWidth; l.classList.add('no'); if (run.slip > 1) reveal(run.pos).classList.add('peek'); break; } }
   moved();
 }
 function moved(first) {
   skip(); const w = cur(), s = w.s; $$('[data-l]').forEach(l => { const k = +l.dataset.l; if (k < run.pos) reveal(k); l.classList.toggle('in', k < run.pos); l.classList.toggle('at', k === run.pos); });
   $$('.slots span').forEach(x => x.classList.toggle('aw', !!$('.at', x))); $('#drill').classList.toggle('going', run.pos > 0); if (run.pos && $('#tap')) $('#tap').textContent = '눌러서 이어 치기';
-  if (run.pos >= s.length && !run.done) { run.done = true; S.prac[s] = (S.prac[s] || 0) + 1; S.total.typed = (S.total.typed || 0) + 1; grow(2, 'type'); }
+  const wi = s.slice(0, run.pos).split(' ').length; if (!first && wi > (run.wi || 1) && run.pos < s.length) Motion.kick($('.drill .pal .bd'), 'hop'); run.wi = wi;
+  if (run.pos >= s.length && !run.done) { Motion.kick($('.drill .pal .bd'), 'jump'); run.done = true; S.prac[s] = (S.prac[s] || 0) + 1; S.total.typed = (S.total.typed || 0) + 1; grow(2, 'type'); }
   const f = $('#dfoot');
   if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); $('.ready')?.remove(); $('.slots').classList.add('done'); f.innerHTML = `<p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p><p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>${how() === 'type' ? '<p class="s enter">엔터를 눌러도 넘어가요.</p>' : ''}`; $('#nexts').focus({ preventScroll: true }); return; }
   if (how() === 'pick') {
@@ -639,10 +641,10 @@ let view = '';
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
 function route() {
   if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
-  if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); return; }
+  if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; paintCount(); V[view](); scrollTo(0, 0);
+  main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
 }
 function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화는 문장째로, 나머지는 횟수만큼
   if (S.dots) return casts(); S.dots = []; const kept = [];
