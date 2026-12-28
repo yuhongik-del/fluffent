@@ -52,3 +52,51 @@ const TONES = { polite: '예의 있게', neutral: '어디서나', casual: '편�
 // 세 마디면 친구가 녹고, 쉰 마디면 동그라미 하나가 완성된다
 const THAW = 3, ROUND = 50;
 const COLD = ['Brr… h-hi. It\'s f-freezing in here.', '으으, 안녕… 여기 너무 추워.', '으으, 입이 얼어서…', '한마디만 건네줄래?', '어, 방금 조금 따뜻했어!'];
+
+// 이어 말하기 연습. [표현, 뜻, 문장, 문장 뜻, 쓰임]
+const DRILLS = {
+  phrasal: { name: '구동사', who: 'pico', kind: 'phrasal', tone: 'neutral', list: [
+    ['hang out', '같이 놀다', 'Do you want to hang out after class?', '수업 끝나고 같이 놀래?', 'play는 아이들이 노는 느낌이라, 친구끼리는 hang out을 써요.'],
+    ['run out of', '다 떨어지다', 'We ran out of coffee this morning.', '오늘 아침에 커피가 다 떨어졌어.', '과거에는 ran out of로 바뀌어요.'],
+    ['put off', '미루다', 'I keep putting off my homework.', '과제를 자꾸 미루게 돼.', 'keep과 만나면 자꾸 그런다는 뜻이 살아나요.'],
+    ['figure out', '알아내다', 'I finally figured out how to use it.', '드디어 어떻게 쓰는지 알아냈어.', '고민 끝에 답을 찾았을 때 써요.'],
+    ['show up', '나타나다', 'He showed up an hour late.', '걔 한 시간이나 늦게 나타났어.', '약속한 자리에 오는 걸 말해요.'],
+    ['get along with', '사이좋게 지내다', 'I get along with my roommate.', '나는 룸메이트랑 잘 지내.', '사람 앞에 with를 붙여요.'],
+    ['look forward to', '기대하다', 'I am looking forward to the concert.', '콘서트가 정말 기대돼.', 'to 뒤에는 명사나 -ing가 와요.'],
+    ['end up', '결국 ~하게 되다', 'We ended up staying home all day.', '우리는 결국 하루 종일 집에 있었어.', '계획과 다르게 됐을 때 딱이에요. 뒤에는 -ing.'],
+    ['call off', '취소하다', 'They called off the game because of the rain.', '비 때문에 경기를 취소했어.', 'cancel보다 말할 때 편하게 써요.'],
+    ['catch up', '밀린 얘기를 나누다', 'Let us grab dinner and catch up soon.', '조만간 저녁 먹으면서 밀린 얘기 하자.', '오랜만에 만난 친구에게 써요.']] },
+  text: { name: '채팅 약자', who: 'momo', kind: 'expression', tone: 'casual', list: [
+    ['omw', '가는 중 (on my way)', 'omw, save me a seat', '가는 중이야, 내 자리 맡아줘', 'I am을 빼고 이것만 보내도 돼요.'],
+    ['brb', '금방 올게 (be right back)', 'brb, my food just got here', '금방 올게, 배달 음식 왔어', '채팅 중에 잠깐 자리를 비울 때 써요.'],
+    ['idk', '몰라 (I don’t know)', 'idk what to wear tonight', '오늘 밤에 뭐 입을지 모르겠어', '뒤에 what, if, how가 자주 이어져요.'],
+    ['ngl', '솔직히 (not gonna lie)', 'ngl that movie made me cry', '솔직히 그 영화 보고 울었어', '속마음을 털어놓기 전에 붙여요.'],
+    ['tbh', '솔직히 말하면 (to be honest)', 'tbh I liked the first one better', '솔직히 첫 번째 게 더 좋았어', '문장 맨 앞이나 맨 뒤에 붙여요.'],
+    ['lmk', '알려줘 (let me know)', 'lmk when you get home', '집에 도착하면 알려줘', '뒤에 when이나 if를 이어 써요.'],
+    ['rn', '지금 당장 (right now)', 'I am so hungry rn', '나 지금 진짜 배고파', '문장 끝에 붙여요.'],
+    ['hbu', '너는? (how about you)', 'I am free on Friday, hbu', '나는 금요일에 시간 돼, 너는?', '내 얘기를 하고 되물을 때 써요.'],
+    ['nvm', '아니야, 됐어 (never mind)', 'nvm, I found my keys', '아니야, 열쇠 찾았어', '방금 한 말을 거둘 때 써요.'],
+    ['ttyl', '나중에 얘기해 (talk to you later)', 'I have to go to work, ttyl', '나 일하러 가야 해, 나중에 얘기해', '대화를 끝낼 때 인사로 써요.']] },
+  slang: { name: '슬랭', who: 'zap', kind: 'expression', tone: 'slang', list: [
+    ['lowkey', '은근히', 'I lowkey want to stay in tonight.', '나 오늘 은근히 집에 있고 싶어.', '크게 말하긴 그렇지만 속으론 그럴 때 써요.'],
+    ['no cap', '진짜로', 'That was the best burger ever, no cap.', '진짜 인생 버거였어, 거짓말 아니고.', 'cap이 거짓말이라는 뜻이에요.'],
+    ['slay', '끝내주게 해내다', 'You are going to slay that interview.', '너 그 면접 완전 찢을 거야.', '친한 친구를 응원할 때 좋아요.'],
+    ['I’m down', '나도 할래', 'I am down for pizza tonight.', '오늘 저녁 피자 좋아.', 'down인데 신난다는 뜻이에요. for 뒤에 하고 싶은 걸 붙여요.'],
+    ['vibe', '분위기', 'This cafe has such a good vibe.', '이 카페 분위기 진짜 좋다.', 'mood보다 vibe를 훨씬 자주 써요.'],
+    ['ghost', '잠수 타다', 'She ghosted me after two dates.', '걔 두 번 만나고 잠수 탔어.', '말없이 연락을 끊는 걸 말해요.'],
+    ['bet', '좋아, 콜', 'Bet, I will be there at seven.', '콜, 일곱 시까지 갈게.', '제안을 받아들일 때 한 단어로 써요.'],
+    ['mid', '그저 그런', 'Honestly, the new season was kind of mid.', '솔직히 새 시즌은 좀 그저 그랬어.', '기대보다 별로였을 때 써요.'],
+    ['hits different', '느낌이 다르다', 'Iced coffee hits different in the winter.', '겨울에 마시는 아이스커피는 느낌이 달라.', '유난히 더 좋을 때 써요.'],
+    ['obsessed with', '푹 빠진', 'I am obsessed with this song.', '나 이 노래에 푹 빠졌어.', '좋아한다는 말을 세게 할 때 써요.']] },
+  link: { name: '이어 붙인 문장', who: 'earl', kind: 'expression', tone: 'neutral', list: [
+    ['run late, end up', '늦어지다 + 결국 ~하다', 'I was running late, so I ended up taking a taxi.', '늦어져서 결국 택시를 탔어요.', 'so로 이유와 결과를 이어요.'],
+    ['would love to, have plans', '정말 가고 싶다 + 약속이 있다', 'I would love to come, but I already have plans.', '정말 가고 싶은데, 이미 약속이 있어요.', '좋은 말을 먼저 하고 but으로 거절해요.'],
+    ['now that, get used to', '이제 ~하니 + 익숙해지다', 'Now that I live alone, I am getting used to cooking.', '이제 혼자 사니까 요리에 익숙해지고 있어요.', 'get used to 뒤에는 -ing가 와요.'],
+    ['as soon as, get back to', '~하자마자 + 다시 연락하다', 'I will get back to you as soon as I find out.', '알게 되는 대로 다시 연락드릴게요.', '업무 메일에도 그대로 쓸 수 있어요.'],
+    ['even though, turn out', '비록 ~지만 + 결국 ~로 드러나다', 'Even though I was nervous, it turned out great.', '긴장했는데도 결과는 아주 좋았어요.', '반전이 있는 이야기에 써요.'],
+    ['in case, bring along', '혹시 몰라 + 챙겨 오다', 'I brought along an umbrella in case it rains.', '혹시 비가 올까 봐 우산을 챙겨 왔어요.', 'in case 뒤에는 현재형을 써요.'],
+    ['the more, look into', '~할수록 + 알아보다', 'The more I look into it, the more I like it.', '알아볼수록 더 마음에 들어요.', 'the more를 두 번 써서 이어요.'],
+    ['if you don’t mind, sit down', '괜찮으시다면 + 앉다', 'If you do not mind, I would like to sit down.', '괜찮으시다면 앉고 싶어요.', '부탁을 부드럽게 여는 말이에요.'],
+    ['not only, save time', '~뿐만 아니라 + 시간을 아끼다', 'It is not only cheaper, but it also saves time.', '더 쌀 뿐만 아니라 시간도 아껴줘요.', '장점 두 개를 이어 말할 때 써요.'],
+    ['by the time, sell out', '~했을 때는 이미 + 매진되다', 'By the time we got there, the tickets had sold out.', '우리가 도착했을 때는 표가 이미 매진됐어요.', '먼저 일어난 일에 had를 붙여요.']] }
+};
