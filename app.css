@@ -1,5 +1,5 @@
 /* 화면은 흰색과 검정뿐. 색은 친구들과, 친구에게 한 말(원)에만 쓴다
-   검은 바탕: 그 화면에서 할 일 하나와 내가 한 말. 지금 있는 곳은 밑줄, 고른 것은 옅은 바탕 */
+   검은 바탕: 그 화면에서 할 일 하나와 내가 한 말. 홈만 대화와 문장 잇기, 둘이다. 지금 있는 곳은 밑줄, 고른 것은 옅은 바탕 */
 @font-face{font-family:"Wanted Sans";src:url(a/wanted.woff2) format("woff2");font-weight:400 1000;font-display:swap}
 :root{color-scheme:light;--snow:#fff;--deep:#e9e9ed;--paper:#f5f5f7;--ink:#111113;--soft:#5d5d66;--line:#dedee3;--ember:#111113;--ember-t:#111113;--glow:#f5f5f7;
 /* 글자 여섯 단계: 화면의 주인공, 제목, 작은 제목, 본문, 보조, 꼬리표 */
@@ -200,10 +200,14 @@ dialog:has(.dress){width:min(560px,94vw)}.dress{display:grid;justify-items:cente
 @media(max-width:860px){.orb{margin-top:112px}}
 
 /* 덩어리 사이는 넓게, 덩어리 안은 좁게 */
-.two .xl.q{background:#fff}.under .row{margin-top:14px}.under h2+p{margin-top:4px}.who p{margin-top:6px}.big .mean{margin-bottom:4px}.grade .btn{font-weight:700}
+.under .row{margin-top:14px}.under h2+p{margin-top:4px}.who p{margin-top:6px}.big .mean{margin-bottom:4px}.grade .btn{font-weight:700}
 @media(min-width:861px){.big1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tabs{margin-left:-17px}.head{margin-bottom:8px}}
 @media(min-width:861px) and (max-width:1100px){:root{--t1:36px}}
 @media(max-width:860px){.tab[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:9px;background:var(--ink)}.tabs .tab{padding:6px 14px}.tabs{gap:0;margin:0 -16px 12px;padding:0 2px}.head{margin-bottom:6px}}
 .flash .nth{font-size:var(--t4);color:var(--soft)}.card .big.short{font-size:var(--t1)}
 @media(max-width:860px){.slots{font-size:calc(var(--t1)*.89)}}
 @media(min-width:861px){.hd h1{font-size:calc(var(--t1)*.88)}}
+/* 홈의 두 주인공: 대화가 먼저, 문장 잇기도 나란히 */
+.big2 .gap{font-size:var(--t2);line-height:1.35}
+@media(min-width:861px){.two{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}.big2 h2{font-size:calc(var(--t1)*.7)}.big2 .gap{margin-top:22px}.big2 .xl{min-height:62px}}
+@media(max-width:860px){.orb{width:min(66%,22dvh);margin-top:104px}.big2 h2{font-size:calc(var(--t1)*.8)}.big2 .xl{width:100%;min-height:62px;margin-top:18px}.big2 .host{bottom:auto;top:-3%;right:-7%;width:30%}}
