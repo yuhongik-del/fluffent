@@ -51,6 +51,16 @@ const KINDS = { word: '단어', phrasal: '구동사', idiom: '관용어구', exp
 const TONES = { polite: '예의 있게', neutral: '무난하게', casual: '편하게', slang: '슬랭' };
 // 세 마디면 친구가 녹는다
 const THAW = 3;
+// 다 녹은 친구가 추워하기까지, 다시 얼기까지 걸리는 날
+const CHILLY = 3, FREEZE = 7;
+// 친구마다 기다리는 말과, 얼음 속에 품은 말. ok: 써도 되는 여러 꼴
+const WAIT = {
+  pico: { chill: ["Brr… you got so quiet! Where were you? Are you okay?", '으… 왜 이렇게 조용했어! 어디 갔었어? 괜찮아?'], ice: ["I saved 27 questions for you!", '너 주려고 질문 27개 모아놨어!'], back: ["You're back! Question one: did you miss me?", '왔구나! 첫 번째 질문, 나 보고 싶었어?'], en: 'hit the spot', ko: '딱 원하던 맛이다', do: '최근에 먹은 것 중 딱 좋았던 걸 말해보세요', ok: /\bhit(s|ting)? the spot\b/i },
+  puff: { chill: ["It's a bit chilly… no rush, though.", '조금 쌀쌀하네… 그래도 서두르진 마~'], ice: ["Zzz… oh. You came. Nice.", '쿨쿨… 어, 왔네. 좋다~'], back: ["Mm… warm. Let's just sit here.", '음… 따뜻하다. 그냥 같이 있자.'], en: 'take it easy', ko: '무리하지 않고 쉬다', do: '이번 주말에 푹 쉬겠다고 말해보세요', ok: /\bt(ake|akes|ook|aking|aken) it easy\b/i },
+  zap: { chill: ["Kinda cold in here. Just saying.", '여기 좀 춥다? 그냥 그렇다고.'], ice: ["ur late lol", '늦었네 ㅋㅋ'], back: ["Took you long enough. So, what's up?", '참 빨리도 온다. 그래서, 요즘 어때?'], en: 'no cap', ko: '진짜로, 거짓말 아니고', do: '진짜 재밌게 본 걸 자랑해보세요', ok: /\bno cap\b/i },
+  earl: { chill: ["Pardon my shivering. It is rather cold today.", '떨어서 죄송합니다. 오늘은 꽤 춥군요.'], ice: ["Dear friend, I hope you are well. I am slightly frozen.", '친애하는 벗에게. 잘 지내시지요? 저는 조금 얼었습니다.'], back: ["I am most grateful. Shall we continue?", '깊이 감사드립니다. 이어서 이야기할까요?'], en: 'touch base', ko: '잠깐 연락해서 확인하다', do: '다음 주에 잠깐 연락하자고 제안해보세요', ok: /\btouch(ed|es|ing)? base\b/i },
+  momo: { chill: ["“Snow began to fall, and still she waited…”", '“눈이 내리기 시작했지만, 그 애는 계속 기다렸어…”'], ice: ["“A hundred winters passed inside the ice…”", '“얼음 속에서 백 번의 겨울이 지났어…”'], back: ["“Then one warm voice melted it all.”", '“그때 따뜻한 목소리 하나가 모두 녹였어.”'], en: 'once in a blue moon', ko: '아주 가끔', do: '아주 가끔만 하는 일을 말해보세요', ok: /\bonce in a blue moon\b/i }
+};
 // 공개 사이트의 AI 대화 서버 주소(server/README.md). 비어 있으면 준비된 이야기로 체험한다
 const AI_URL = '';
 const BARS = ['질문', '텐션', '말 길이', '격식'];

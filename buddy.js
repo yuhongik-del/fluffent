@@ -22,16 +22,16 @@ const Buddy = (() => {
     momo: [D(-11.5, 18.5, 7), 'M-8 27q4-5 8 0t8 0 8 0', 'M-4 27q4-4 8 0t8 0', 'M-5 25q8.500 7 17 0']
   };
   const cold = b => COLDS[b.id][0] + COLDS[b.id].slice(1).map((d, i) => `<path class="ln l${i}" d="${d}"/>`).join('');
-  const lv = ice => ice <= 0 ? '' : ice > .9 ? ' cold c0' : ice > .5 ? ' cold c1' : ' cold c2';
+  const lv = ice => ice === 'chill' ? ' cold c1 chill' : ice <= 0 ? '' : ice > .9 ? ' cold c0' : ice > .5 ? ' cold c1' : ' cold c2';
   const CHIPS = [...Array(12)].map((_, i) => { const a = i / 12 * 2 * Math.PI + .2, r = i % 2 ? 92 : 76; return `<circle r="${i % 3 ? 5 : 8}" style="--x:${(r * Math.cos(a)).toFixed(0)}px;--y:${(r * Math.sin(a)).toFixed(0)}px"/>`; }).join('');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let box = null, cur = null, talkT = 0;
-  // ice: 1 꽁꽁 ~ 0 다 녹음
+  // ice: 1 꽁꽁 ~ 0 다 녹음, 'chill' 털은 그대로인데 추워함
   function html(b, ice = 0) {
-    return `<span class="bd${lv(ice)}"><img class="body fur" src="a/${b.id}.webp" alt=""><img class="body ice" src="a/${b.id}-ice.webp" alt=""><svg class="face" viewBox="-100 -100 200 200" aria-hidden="true"><g class="chips">${CHIPS}</g><g class="h">${FACE[b.id]}</g><g class="c">${cold(b)}</g></svg></span>`;
+    return `<span class="bd${lv(ice)}"><img class="body fur" src="a/${b.id}.webp" alt=""><img class="body ice" src="a/${b.id}-ice.webp" alt=""><svg class="face" viewBox="-100 -100 200 200" aria-hidden="true"><g class="chips">${CHIPS}</g><g class="h">${FACE[b.id]}</g><g class="c">${cold(b)}</g></svg><span class="puffs" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
   }
   function melt(el, ice) {
-    if (!el) return; const was = el.classList.contains('cold'); el.classList.remove('cold', 'c0', 'c1', 'c2', 'pop'); lv(ice).trim().split(' ').filter(Boolean).forEach(c => el.classList.add(c));
+    if (!el) return; const was = el.classList.contains('cold') && !el.classList.contains('chill'); el.classList.remove('cold', 'chill', 'c0', 'c1', 'c2', 'pop'); lv(ice).trim().split(' ').filter(Boolean).forEach(c => el.classList.add(c));
     if (was && ice <= 0) { void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
   }
   function set(b, ice = 0) {

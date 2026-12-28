@@ -39,6 +39,6 @@ const Me = (() => {
     g.drawImage(fur, 0, 0, F, F); if (dots.length) g.drawImage(spots(Math.round(F), dots, white, dark), 0, 0, F, F); eyes(g, F, o.eyes, dark); if (prop) g.drawImage(prop, 0, 0, F, F); return true;
   }
   // 무늬를 눌러 그때 한 말을 찾는 자리
-  const hits = (dots, hue) => `<svg viewBox="${X * 200} ${Y * 200} ${CUT * 200} ${CUT * 200}" aria-hidden="true">${dots.map((d, i) => { const p = SPOT[i], r = 200 * FUR; return `<g transform="translate(${(100 + p[0] * r).toFixed(1)} ${(100 + p[1] * r).toFixed(1)}) rotate(${(Math.atan2(p[1], p[0]) * 57.296).toFixed(0)}) scale(${flat(p).toFixed(2)} 1)"><circle data-n="${i}" r="${(size(d) * r + .8).toFixed(1)}" fill="${hue(d)}"/></g>`; }).join('')}</svg>`;
+  const hits = (dots, hue) => `<svg viewBox="${X * 200} ${Y * 200} ${CUT * 200} ${CUT * 200}" aria-hidden="true">${dots.map((d, i) => { const p = SPOT[i], r = 200 * FUR; return `<g transform="translate(${(100 + p[0] * r).toFixed(1)} ${(100 + p[1] * r).toFixed(1)}) rotate(${(Math.atan2(p[1], p[0]) * 57.296).toFixed(0)}) scale(${flat(p).toFixed(2)} 1)"><circle data-n="${i}" r="${(size(d) * r + .8).toFixed(1)}" fill="${hue(d)}"/></g>${d[3] ? `<circle class="gl" cx="${(100 + p[0] * r - size(d) * r * .28).toFixed(1)}" cy="${(100 + p[1] * r - size(d) * r * .34).toFixed(1)}" r="${(size(d) * r * .4).toFixed(1)}" fill="#fff"/>` : ''}`; }).join('')}</svg>`;
   return { draw, hits, PICK, PLAIN };
 })();
