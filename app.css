@@ -1,7 +1,7 @@
 /* 화면은 흰색과 검정뿐. 색은 친구들과, 친구에게 한 말(원)에만 쓴다
    검은 바탕: 그 화면에서 할 일 하나와 내가 한 말. 홈만 대화와 문장 잇기, 둘이다. 지금 있는 곳은 밑줄, 고른 것은 옅은 바탕 */
 @font-face{font-family:"Wanted Sans";src:url(a/wanted.woff2) format("woff2");font-weight:400 1000;font-display:swap}
-:root{color-scheme:light;--snow:#fff;--deep:#e9e9ed;--paper:#f5f5f7;--ink:#111113;--soft:#5d5d66;--line:#dedee3;--ember:#111113;--ember-t:#111113;--glow:#f5f5f7;
+:root{color-scheme:light;--snow:#fff;--deep:#dcdce4;--paper:#eeeef3;--ink:#111113;--soft:#4c4c56;--line:#c9c9d3;--ember:#111113;--ember-t:#111113;--glow:#f5f5f7;
 /* 글자 여섯 단계: 화면의 주인공, 제목, 작은 제목, 본문, 보조, 꼬리표 */
 --t1:clamp(36px,4.2vw,64px);--t2:clamp(26px,2.4vw,34px);--t3:21px;--t4:17px;--t5:15px;--t6:13px;
 --out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1)}
@@ -78,7 +78,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:700;font-size:
 .tally{position:absolute;left:50%;bottom:9%;translate:-50% 0;min-height:44px;padding:0 12px;display:flex;align-items:center;font-size:var(--t3);font-weight:800;letter-spacing:-.03em;text-decoration:none}.tally canvas{width:64px;margin:-12px 2px -12px -14px}.tally span{color:var(--soft);font-size:var(--t4);font-weight:650;letter-spacing:0}
 .ask{margin-top:24px;max-width:520px;display:flex;gap:6px;padding:8px;border-radius:99px;background:#fff}.ask:focus-within,.type:focus-within{outline:2px solid var(--ember);outline-offset:0}.ask input{flex:1;height:48px;border:0;background:none;padding:0 0 0 20px;font-size:var(--t4);outline:0}
 .ask .btn,.type .btn{width:48px;height:48px;min-height:48px;padding:0;flex:none}.xl{margin-top:30px;min-height:62px;padding:0 34px;font-size:var(--t4)}
-.pals{display:flex;gap:2px;margin:34px 0 0 -12px}.pals button{width:84px;padding:6px 0 10px;border-radius:24px;font-size:var(--t6);font-weight:650;color:var(--soft);display:grid;justify-items:center;gap:2px;transition:transform .16s var(--out),background-color .16s ease}.pals .mark{width:62px;height:62px}.pals button[aria-checked=true]{background:var(--deep);color:var(--ink);--cut:#e9e9ed}
+.pals{display:flex;gap:2px;margin:34px 0 0 -12px}.pals button{width:84px;padding:6px 0 10px;border-radius:24px;font-size:var(--t6);font-weight:650;color:var(--soft);display:grid;justify-items:center;gap:2px;transition:transform .16s var(--out),background-color .16s ease}.pals .mark{width:62px;height:62px}.pals button[aria-checked=true]{background:var(--deep);color:var(--ink);--cut:var(--deep)}
 .under{display:grid;grid-template-columns:1fr 1.25fr;gap:72px;padding:56px 0 0}.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
 .phrase{font-size:var(--t2);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 10px}.today .row{margin-top:14px}.today p+p.s{font-size:var(--t4);margin-top:4px}
 
@@ -147,7 +147,7 @@ dialog{border:0;border-radius:28px;background:var(--snow);color:var(--ink);paddi
 .ne .if{margin:0 0 3px}.picks .ne{white-space:normal;width:max-content;max-width:390px;text-wrap:balance;font-size:var(--t3)}.join [hidden]{display:none}.join{grid-template-columns:auto auto 1fr auto auto}.join.lvl{border-radius:52px;row-gap:12px}.join.lvl fieldset{grid-column:3/5;grid-row:2}.join.lvl h2,.join.lvl .soon,.join.lvl .btn{grid-row:1/3}.join.lvl .btn{grid-column:5}
 .pals small{font-size:var(--t6);font-weight:650;color:var(--soft);white-space:nowrap}.pals .mark{margin-bottom:0}.vsgo{margin-top:14px}.who{display:flex;flex-direction:column;align-items:flex-start}.who p b{color:var(--ink);font-weight:700}.who .bars{margin:16px 0 8px}.who .link{position:relative;z-index:2;font-size:var(--t5)}.who .hit{width:min(112%,52dvh);bottom:1%}.w-momo .hit,.w-zap .hit{width:min(92%,52dvh)}
 .vibe{display:flex;gap:12px;align-items:center;align-self:center;max-width:460px;color:var(--soft);font-size:var(--t5);line-height:1.45;padding:4px 8px 10px;margin-top:auto}.vibe b{display:block;color:var(--ink)}.vibe .mark{width:54px;height:54px;flex:none}
-.vs{list-style:none;margin:12px -10px 0;padding:0;max-height:calc(100dvh - 270px);overflow-y:auto}.vs button{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:22px}.vs button[aria-current]{background:var(--paper);--cut:#f5f5f7}.vs .mark{width:56px;height:56px}.vs b{font-size:var(--t6);color:var(--soft);font-weight:700}.vs q{display:block;quotes:none;font-weight:700;font-size:var(--t4);line-height:1.3;word-break:normal}.vs small{color:var(--soft)}
+.vs{list-style:none;margin:12px -10px 0;padding:0;max-height:calc(100dvh - 270px);overflow-y:auto}.vs button{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:22px}.vs button[aria-current]{background:var(--paper);--cut:var(--paper)}.vs .mark{width:56px;height:56px}.vs b{font-size:var(--t6);color:var(--soft);font-weight:700}.vs q{display:block;quotes:none;font-weight:700;font-size:var(--t4);line-height:1.3;word-break:normal}.vs small{color:var(--soft)}
 @media(hover:hover) and (pointer:fine){.vs button:hover{background:var(--paper)}}
 @media(max-width:1180px){.join{grid-template-columns:auto auto 1fr auto;gap:12px 28px;border-radius:40px;padding:22px 26px}.join p{grid-column:3/-1}.join fieldset{grid-column:1/4}.pals button{width:72px}}
 @media(max-width:860px){
@@ -211,3 +211,36 @@ dialog:has(.dress){width:min(560px,94vw)}.dress{display:grid;justify-items:cente
 .big2 .gap{font-size:var(--t2);line-height:1.35}
 @media(min-width:861px){.two{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}.big2 h2{font-size:calc(var(--t1)*.7)}.big2 .gap{margin-top:22px}.big2 .xl{min-height:62px}}
 @media(max-width:860px){.orb{width:min(66%,22dvh);margin-top:104px}.big2 h2{font-size:calc(var(--t1)*.8)}.big2 .xl{width:100%;min-height:62px;margin-top:18px}.big2 .host{bottom:auto;top:-3%;right:-7%;width:30%}}
+
+/* 눈에 띄는 구역: 옅어서 지나치던 구역을 크기와 진하기로 살린다 */
+.rn{display:block}
+/* 얼음: 옅은 하늘색에서 또렷한 얼음색으로 */
+html:root .bd .ice{filter:saturate(1.4) contrast(1.24) brightness(.93)}html:root .bd.cold .face .c{opacity:1}
+html:root .cap{font-weight:800}html:root .intro p{font-size:var(--t3);font-weight:500;color:var(--ink);line-height:1.5;max-width:20em}html:root .bars{font-size:var(--t5);gap:8px 26px}html:root .bars i{width:14px;height:14px}html:root .bars i:not(.on){background:#c4c4cf}html:root .bars span{color:var(--ink)}
+/* 구역 제목은 한 단계씩 크게 */
+html:root .with h2,html:root .page .under h2,html:root .grown section:not(.mine):not(.then) h2{font-size:var(--t2);letter-spacing:-.035em}html:root .kick{font-size:var(--t4);font-weight:800;color:var(--ink)}html:root .did{font-size:var(--t4);color:var(--ink)}html:root .tag{color:var(--soft)}
+html:root .ring [fill="#cfcfd6"]{fill:#a0a0ad}
+/* 홈: 친구 고르기를 화면 폭 가득, 진짜 얼굴로 */
+html:root .with{display:grid;grid-template-columns:1fr auto;gap:14px 24px;margin-top:64px}html:root .with .link{grid-column:2;grid-row:1;margin:0}html:root .with .pals{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+html:root .with .pals button{width:auto;border-radius:36px;padding:4px 8px 20px;gap:0;color:var(--ink)}html:root .with .pals .mark{display:none}html:root .with .rn{display:block;width:min(100%,196px);margin-bottom:-4px}html:root .with .pals span:not(.bd){font-size:var(--t3);font-weight:800;letter-spacing:-.02em}html:root .with .pals small{font-size:var(--t5)}html:root .with .pals [aria-checked=true]{background:var(--paper)}
+html:root .page .under{grid-template-columns:1fr 1.5fr;padding-top:72px;align-items:start}html:root .page .under h2+p:not(.phrase){font-size:var(--t3);line-height:1.45;margin-top:8px}html:root .phrase{font-size:calc(var(--t1)*1.25);letter-spacing:-.045em;line-height:1.05;margin:8px 0 14px}html:root .today p:not(.phrase){font-size:var(--t3);line-height:1.45}
+/* 문장 잇기: 가장 중요한 칸이 가장 흐렸다 */
+html:root .slots i::before{background:#8d8d9a;width:min(.36em,88%)}html:root .slots u{color:#6f6f7c}html:root .slots .at::before{scale:1.3}html:root .drill:has(#keys:focus) .at::before,html:root .byword .aw i::before{background:var(--ink)}html:root .drill .to{font-size:var(--t2);letter-spacing:-.03em;line-height:1.3}html:root .steps i{width:18px;height:18px;box-shadow:inset 0 0 0 3px #8d8d9a}html:root .steps .now{box-shadow:inset 0 0 0 5px var(--ink)}html:root .steps .on{box-shadow:none}html:root .ready span{font-weight:700}
+/* 대화: 고쳐준 문장이 대화만큼 잘 보이게 */
+html:root .fix{background:none;font-size:var(--t3);font-weight:700;line-height:1.4;letter-spacing:-.015em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 6px;max-width:min(620px,100%)}html:root .fix small:not(:nth-last-child(2)){grid-column:1/-1}html:root .fix small{text-align:right;font-weight:700;color:var(--ink)}html:root .fix span{text-align:right}html:root .fix u{text-decoration-thickness:4px;text-underline-offset:5px}
+html:root .lv i{width:14px;height:14px;background:none;box-shadow:inset 0 0 0 2px #9a9aa8}html:root .lv i.on{background:var(--ink);box-shadow:none}
+/* 복습: 카드가 화면의 주인공 */
+html:root .flash:has(.card){max-width:920px}html:root .card{min-height:min(440px,50dvh);border-radius:44px}html:root .card .big.short{font-size:calc(var(--t1)*1.35);letter-spacing:-.045em}html:root .card .ans{font-size:var(--t3)}html:root .card .ans b{font-size:var(--t2)!important}html:root .grade .btn{min-height:84px;font-size:var(--t3);border-radius:28px}html:root .grade small{font-size:var(--t5)}
+/* 성장: 빈 날도 자리를 보여주고, 숫자는 크게 */
+html:root .then h2{font-size:var(--t4)}html:root .then div:first-child:not(:last-child) p{color:#6f6f7c}html:root .lately{grid-template-columns:1.7fr 1fr}html:root .days{gap:8px;min-height:140px}html:root .days div{gap:5px}html:root .days i{width:min(100%,38px)}html:root .days span{font-size:var(--t5)}html:root .days div:not(:has(i))::before{content:"";width:min(100%,38px);aspect-ratio:1;border-radius:50%;background:var(--paper)}html:root .tell{color:var(--ink);font-weight:500}html:root .crew small{font-size:var(--t4);color:var(--ink)}
+html:root .page .under .did{margin:0 0 0 6px}
+@media(max-width:860px){
+html:root .intro p{font-size:var(--t4);max-width:none}html:root .bars i{width:11px;height:11px}html:root .bars{gap:6px 18px}
+html:root .with{margin-top:44px;grid-template-columns:minmax(0,1fr)}html:root .with .link{grid-column:1;grid-row:auto;justify-self:start}html:root .with .pals{gap:0;margin:0 -10px;width:auto}html:root .with .pals button{border-radius:22px;padding:0 0 12px}html:root .with .rn{width:112%;margin:0 -6% -2px}html:root .with .pals span:not(.bd){font-size:var(--t4)}html:root .with .pals small{font-size:var(--t6);letter-spacing:-.03em}
+html:root .page .under{grid-template-columns:minmax(0,1fr);padding-top:52px;gap:52px}html:root .kick{font-size:var(--t4)}html:root .fix{font-size:var(--t4)}html:root .drill .to{font-size:calc(var(--t2)*.92)}html:root .steps i{width:16px;height:16px}
+html:root .lately{grid-template-columns:minmax(0,1fr)}html:root .days{gap:3px;min-height:130px}html:root .days span{font-size:var(--t6)}html:root .lv i{width:11px;height:11px}html:root .crew small{font-size:var(--t5)}html:root .grade .btn{font-size:var(--t4);min-height:76px}
+}
+/* 첫 화면: 창이 낮으면 친구를 줄여서 말풍선이 제목을 가리지 않게. AI 버전은 수준 고르는 칸만큼 더 줄인다 */
+@media(min-width:861px){html:root .intro p{max-width:27em;font-size:calc(var(--t3)*.92)}html:root .picks button{--w:min(26.2vw,54dvh,100dvh - 446px)}html:root .meet:has(.join.lvl) .picks button{--w:min(26.2vw,54dvh,100dvh - 500px)}html:root .join.lvl{padding-block:16px}}
+@media(min-width:861px) and (max-height:860px){html:root .line{align-self:end;margin-bottom:14px}html:root .join{margin-bottom:18px}html:root .picks .ne{padding:9px 20px 10px}}
+@media(min-width:861px) and (max-height:760px){html:root .picks .ne{font-size:var(--t4)}html:root .ne .if{display:none}}

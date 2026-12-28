@@ -182,7 +182,7 @@ function vMeet() {
 
 // ---------- 홈
 const quest = k => { const q = QUESTS.find(x => x[0] === k), n = Math.min(S.days[day()]?.[k] || 0, q[2]); return [n, q[2], n >= q[2]]; };
-const pals = () => `<div class="pals" role="radiogroup" aria-label="친구 바꾸기">${BUDDIES.map(x => `<button role="radio" data-b="${x.id}" aria-label="${x.name}, ${x.tag}${iceOf(x.id) ? ', 아직 얼어 있어요' : ''}" aria-checked="${x.id === S.buddy}">${sym(x.id, iceOf(x.id) < 1)}<span>${x.name}</span><small>${x.tag}</small></button>`).join('')}</div>`;
+const pals = () => `<div class="pals" role="radiogroup" aria-label="친구 바꾸기">${BUDDIES.map(x => `<button role="radio" data-b="${x.id}" aria-label="${x.name}, ${x.tag}${iceOf(x.id) ? ', 아직 얼어 있어요' : ''}" aria-checked="${x.id === S.buddy}"><em class="rn look" aria-hidden="true">${face(x, iceOf(x.id))}</em><span>${x.name}</span><small>${x.tag}</small></button>`).join('')}</div>`;
 const nth = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); // 오늘이 며칠째인지. 오늘의 상황과 문장을 고른다
 const todayScene = () => SCENES[1 + nth % (SCENES.length - 1)], todayDrill = () => ['phrasal', 'slang', 'link', 'text'][nth % 4];
 document.addEventListener('click', e => { const a = e.target.closest('[data-meet]'); if (a) { S.buddy = a.dataset.meet; saveS(); if (view === 'chat') { e.preventDefault(); vChat(); } } });
