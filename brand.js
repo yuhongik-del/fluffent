@@ -1,32 +1,27 @@
-// Fluffent 아이덴티티: 지름 100짜리 원 하나에서 시작하는 글자와 심볼.
-// 규칙: 원(지름 100), 기둥(너비 34), 틈(12), 구멍(지름 24). 이 네 가지로만 그린다.
+// Fluffent 아이덴티티: 동그란 친구들과 같은 원에서 나온 글자와 심볼.
+// 글자 규칙: 굵기 W인 둥근 선 하나, 중심선 반지름 R인 원 하나. 소문자 높이는 늘 100.
 const Brand = (() => {
-  const O = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
-  const P = (x, y, w, h, r = Math.min(w, h) / 2) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
-  const G = 12, H = 12; // 틈, 구멍 반지름
-  // [너비, 채우기, 덜어내기]
+  const W = 30, R = 35, a = W / 2, b = a + 2 * R, m = a + R, k = R * Math.SQRT1_2;
+  const ring = x => `M${x} ${m}a${R} ${R} 0 1 1 ${2 * R} 0a${R} ${R} 0 1 1 ${-2 * R} 0`, q = 26;
   const A = {
-    o: [100, O(50, 50, 50), O(50, 50, H)],
-    c: [92, O(50, 50, 50), O(50, 50, H) + `M50 38H110V62H50z`],
-    e: [100, O(50, 50, 50), O(50, 31, 8) + `M28 60a6 6 0 0 1 6 -6H102v${G}H34a6 6 0 0 1 -6 -6z`],
-    u: [100, O(50, 50, 50), `M${50 - G / 2} -10V52a${G / 2} ${G / 2} 0 0 0 ${G} 0V-10z`],
-    n: [100, O(50, 50, 50), `M${50 - G / 2} 110V48a${G / 2} ${G / 2} 0 0 1 ${G} 0V110z`],
-    a: [104, O(50, 50, 50) + P(70, 0, 34, 100), O(46, 50, H)],
-    p: [104, O(54, 50, 50) + P(0, 0, 34, 144), O(58, 50, H)],
-    l: [34, P(0, -44, 34, 144), ''],
-    i: [36, P(1, 0, 34, 100) + O(18, -26, 18), ''],
-    f: [66, P(10, -44, 34, 144) + O(47, -26, 19) + P(0, 4, 64, 26), ''],
-    t: [64, P(15, -34, 34, 134) + P(0, 4, 64, 26), ''],
-    r: [68, P(0, 0, 34, 100) + O(46, 22, 22), ''],
-    m: [162, O(50, 50, 50) + O(112, 50, 50), `M44 110V48a6 6 0 0 1 12 0V110zM106 110V48a6 6 0 0 1 12 0V110z`],
-    z: [88, P(0, 0, 88, 28) + P(0, 72, 88, 28) + `M50 8H84L38 92H4z`, '']
+    o: [100, ring(a)], a: [100, ring(a) + `M${b} ${m}V${b}`], p: [100, ring(a) + `M${a} ${m}V${b + 38}`],
+    c: [90, `M${m + k} ${m - k}A${R} ${R} 0 1 0 ${m + k} ${m + k}`],
+    e: [100, '', `<path d="M${b} ${m + 1}V${m}A${R} ${R} 0 1 0 ${m + k * .86} ${m + k * 1.11}" fill="none" stroke="currentColor" stroke-width="${W}"/><circle cx="${m + k * .86}" cy="${m + k * 1.11}" r="${W / 2}"/><path d="M${a} ${m - 8.5}H${b}V${m}H100V${m + .5}a8.5 8.5 0 0 1 -8.5 8.5H${a}z"/>`],
+    u: [100, `M${a} ${a}V${m}a${R} ${R} 0 0 0 ${2 * R} 0V${a}`], n: [100, `M${a} ${b}V${m}a${R} ${R} 0 0 1 ${2 * R} 0V${b}`],
+    m: [148, `M${a} ${b}V${a + 29.5}a29.500 29.500 0 0 1 59 0V${b}M${a + 59} ${a + 29.5}a29.500 29.500 0 0 1 59 0V${b}`],
+    l: [W, `M${a} ${a - 40}V${b}`], i: [32, `M16 ${a}V${b}`, `<circle cx="16" cy="-24" r="16"/>`],
+    f: [66, `M28 ${b}V${a - 40 + q}a${q} ${q} 0 0 1 ${q - 3} ${-q}M${a} ${a + 5}H51`], t: [66, `M28 ${a - 30}V${b - q}a${q} ${q} 0 0 0 ${q - 3} ${q}M${a} ${a + 5}H51`],
+    r: [66, `M${a} ${b}V${m}a${R} ${R} 0 0 1 ${R} ${-R}`], z: [90, `M${a} ${a}H72L${a} ${b}H75`]
   };
-  let k = 0;
+  const GAP = 9, KERN = { ff: -11, fe: -10, fl: -3, nt: -5, rl: -6, za: -4 };
+  // p의 꼬리는 상자 아래로 내려간다. 그래야 모든 이름이 같은 크기로 나온다
   function word(t, cls = '') {
-    let x = 0, on = '', off = ''; const gap = 9;
-    for (const ch of t.toLowerCase()) { const g = A[ch]; if (!g) continue; on += `<path transform="translate(${x})" d="${g[1]}"/>`; if (g[2]) off += `<path transform="translate(${x})" d="${g[2]}"/>`; x += g[0] + gap; }
-    x -= gap; const id = 'bw' + k++, dip = /p/.test(t) ? 44 : 0;
-    return `<svg class="word ${cls}" viewBox="0 -45 ${x} ${146 + dip}" role="img" aria-label="${t}"><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-60" width="${x + 20}" height="220"><rect x="-10" y="-60" width="${x + 20}" height="220" fill="#fff"/><g fill="#000">${off}</g></mask><g fill="currentColor" stroke="none" mask="url(#${id})">${on}</g></svg>`;
+    let x = 0, out = ''; t = t.toLowerCase();
+    [...t].forEach((c, i) => { const g = A[c]; if (!g) return;
+      out += `<g transform="translate(${x} 0)">${g[1] ? `<path d="${g[1]}" fill="none" stroke="currentColor" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${g[2] || ''}</g>`;
+      x += g[0] + GAP + (KERN[c + (t[i + 1] || '')] || 0);
+    });
+    return `<svg class="word ${cls}" viewBox="0 -40 ${x - GAP} 140" role="img" aria-label="${t}"><g fill="currentColor" stroke="none">${out}</g></svg>`;
   }
   // 심볼: 200칸 격자, 원 중심 (100,104) 반지름 50
   const eye = (y = 114, c = '#fff') => `<rect x="86.500" y="${y - 8.500}" width="10" height="17" rx="5" fill="${c}"/><rect x="117" y="${y - 8.500}" width="10" height="17" rx="5" fill="${c}"/>`;
