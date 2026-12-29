@@ -10,12 +10,12 @@ const LEVELS = [['a', '초급', '짧은 문장도 어려워요'], ['b', '중급'
 const COACH = [['soft', '살살', '뜻이 안 통할 때만'], ['mid', '보통', '어색한 곳을 하나씩'], ['full', '꼼꼼히', '작은 것까지 전부']];
 const SCENES = [
   { id: 'free', name: '자유 대화', tone: 'casual', set: 'Open conversation about the learner\'s day and interests.' },
-  { id: 'cafe', starts: [{ en: "Can I", ko: '아이스 라테 한 잔 주세요' }, { en: "What do you", ko: '뭐가 제일 맛있어요?' }], name: '카페 주문', go: '카페에서<br>주문하기', ko: '어서 오세요! 뭐로 드릴까요?', tone: 'polite', set: 'You are the barista at a busy cafe; the learner is ordering.', hi: 'Hi, welcome in! What can I get started for you?' },
-  { id: 'plans', starts: [{ en: "I'm free", ko: '토요일에 시간 돼' }, { en: "Sorry, I", ko: '미안, 이번 주말은 바빠' }], name: '친구와 약속', go: '친구와<br>약속 잡기', ko: '이번 주말에 시간 돼? 우리 뭐라도 하자!', tone: 'casual', set: 'You are a friend making weekend plans by text with the learner.', hi: 'Heyy, you free this weekend? We should do something!' },
-  { id: 'meeting', starts: [{ en: "I think", ko: '2주면 될 것 같아요' }, { en: "Two weeks is", ko: '2주는 조금 빠듯해요' }], name: '회의에서 의견 내기', go: '회의에서<br>의견 내기', ko: '일정을 정하기 전에 의견을 듣고 싶어요. 2주면 될까요?', ask: 'Before we decide on the schedule, is two weeks realistic?', tone: 'polite', set: 'You are a colleague leading a project meeting; the learner must share and defend opinions politely.', hi: 'Thanks for joining. Before we decide on the schedule, I would love to hear your thoughts. Is two weeks realistic?' },
-  { id: 'interview', starts: [{ en: "I'm currently", ko: '지금 하는 일을 말해요' }, { en: "I studied", ko: '전공을 말해요' }], name: '영어 면접', go: '면접에서<br>나를 소개하기', ko: '간단히 자기소개를 해주시겠어요?', ask: 'To start, could you tell me a little about yourself?', tone: 'polite', set: 'You are a friendly job interviewer. Ask one interview question at a time.', hi: 'Thank you for coming in today. To start, could you tell me a little about yourself?' },
-  { id: 'travel', starts: [{ en: "Yes, it's", ko: '네, 번호 여기 있어요' }, { en: "I booked", ko: '지난주에 온라인으로 예약했어요' }], name: '여행 중 문제 해결', go: '호텔에서<br>문제 해결하기', ko: '그 이름으로 된 예약이 없네요. 예약 번호가 있으신가요?', ask: 'I cannot find a booking under that name. Do you have a confirmation number?', tone: 'polite', set: 'You are a hotel receptionist; the learner has a problem with the booking or the room.', hi: 'Good evening, and welcome. I am afraid I cannot find a booking under that name. Do you have a confirmation number?' },
-  { id: 'smalltalk', starts: [{ en: "We went", ko: 'Sam이랑 같은 학교를 다녔어' }, { en: "We work", ko: 'Sam이랑 같이 일해' }], name: '처음 만난 사람과 스몰토크', go: '처음 만난 사람과<br>말 트기', ko: '우리 처음 보는 것 같은데! Sam은 어떻게 알아?', tone: 'casual', set: 'You just met the learner at a mutual friend\'s party.', hi: 'Hey, I don\'t think we\'ve met! How do you know Sam?' }
+  { id: 'cafe', starts: [{ en: "Can I get", ko: '아이스 라테 한 잔 주세요' }, { en: "What's your most", ko: '제일 인기 있는 게 뭐예요?' }], name: '카페 주문', go: '카페에서<br>주문하기', ko: '어서 오세요! 뭐로 드릴까요?', tone: 'polite', set: 'You are the barista at a busy cafe; the learner is ordering.', hi: 'Hi, welcome in! What can I get started for you?' },
+  { id: 'plans', starts: [{ en: "I'm free on", ko: '토요일에 시간 돼' }, { en: "Sorry, I'm", ko: '미안, 이번 주말은 바빠' }], name: '친구와 약속', go: '친구와<br>약속 잡기', ko: '이번 주말에 시간 돼? 우리 뭐라도 하자!', tone: 'casual', set: 'You are a friend making weekend plans by text with the learner.', hi: 'Heyy, you free this weekend? We should do something!' },
+  { id: 'meeting', starts: [{ en: "I think two weeks", ko: '2주면 될 것 같아요' }, { en: "Two weeks is a little", ko: '2주는 조금 빠듯해요' }], name: '회의에서 의견 내기', go: '회의에서<br>의견 내기', ko: '일정을 정하기 전에 의견을 듣고 싶어요. 2주면 될까요?', ask: 'Before we decide on the schedule, is two weeks realistic?', tone: 'polite', set: 'You are a colleague leading a project meeting; the learner must share and defend opinions politely.', hi: 'Thanks for joining. Before we decide on the schedule, I would love to hear your thoughts. Is two weeks realistic?' },
+  { id: 'interview', starts: [{ en: "I'm currently working", ko: '지금 하는 일을 말해요' }, { en: "I studied", ko: '전공을 말해요' }], name: '영어 면접', go: '면접에서<br>나를 소개하기', ko: '간단히 자기소개를 해주시겠어요?', ask: 'To start, could you tell me a little about yourself?', tone: 'polite', set: 'You are a friendly job interviewer. Ask one interview question at a time.', hi: 'Thank you for coming in today. To start, could you tell me a little about yourself?' },
+  { id: 'travel', starts: [{ en: "Yes, here's my", ko: '네, 번호 여기 있어요' }, { en: "I booked it online", ko: '지난주에 온라인으로 예약했어요' }], name: '여행 중 문제 해결', go: '호텔에서<br>문제 해결하기', ko: '그 이름으로 된 예약이 없네요. 예약 번호가 있으신가요?', ask: 'I cannot find a booking under that name. Do you have a confirmation number?', tone: 'polite', set: 'You are a hotel receptionist; the learner has a problem with the booking or the room.', hi: 'Good evening, and welcome. I am afraid I cannot find a booking under that name. Do you have a confirmation number?' },
+  { id: 'smalltalk', starts: [{ en: "We went to the", ko: 'Sam이랑 같은 학교를 다녔어' }, { en: "We work at the", ko: 'Sam이랑 같이 일해' }], name: '처음 만난 사람과 스몰토크', go: '처음 만난 사람과<br>말 트기', ko: '우리 처음 보는 것 같은데! Sam은 어떻게 알아?', tone: 'casual', set: 'You just met the learner at a mutual friend\'s party.', hi: 'Hey, I don\'t think we\'ve met! How do you know Sam?' }
 ];
 const PAIRS = [
   { ko: '도와달라고 할 때', polite: 'Would you mind giving me a hand with this?', slang: 'Can you help me out real quick?', mid: 'Could you help me with this?', tips: ['괜찮다고 답할 땐 No, not at all.이라고 해요.', '가장 두루 쓰는 부탁이에요.', 'real quick은 “잠깐이면 돼”라는 느낌이에요.'] },
@@ -74,10 +74,10 @@ const DRILLS = {
     ['figure out', '알아내다', 'I finally figured out how to use it.', '드디어 어떻게 쓰는지 알아냈어.', '고민 끝에 답을 찾았을 때 써요.'],
     ['show up', '나타나다', 'He showed up an hour late.', '걔 한 시간이나 늦게 나타났어.', '약속한 자리에 오는 걸 말해요.'],
     ['get along with', '사이좋게 지내다', 'I get along with my roommate.', '나는 룸메이트랑 잘 지내.', '사람 앞에 with를 붙여요.'],
-    ['look forward to', '기대하다', 'I am looking forward to the concert.', '콘서트가 정말 기대돼.', 'to 뒤에는 명사나 -ing가 와요.'],
+    ['look forward to', '기대하다', "I'm really looking forward to the concert.", '콘서트가 정말 기대돼.', 'to 뒤에는 명사나 -ing가 와요.'],
     ['end up', '결국 ~하게 되다', 'We ended up staying home all day.', '우리는 결국 하루 종일 집에 있었어.', '계획과 다르게 됐을 때 딱이에요. 뒤에는 -ing.'],
     ['call off', '취소하다', 'They called off the game because of the rain.', '비 때문에 경기를 취소했어.', 'cancel보다 말할 때 편하게 써요.'],
-    ['catch up', '밀린 얘기를 나누다', 'Let us grab dinner and catch up soon.', '조만간 저녁 먹으면서 밀린 얘기 하자.', '오랜만에 만난 친구에게 써요.']] },
+    ['catch up', '밀린 얘기를 나누다', "Let's grab dinner and catch up soon.", '조만간 저녁 먹으면서 밀린 얘기 하자.', '오랜만에 만난 친구에게 써요.']] },
   text: { name: '채팅 약자', who: 'momo', kind: 'expression', tone: 'casual', list: [
     ['omw', '가는 중 (on my way)', 'omw, save me a seat', '가는 중이야, 내 자리 맡아줘', 'I am을 빼고 이것만 보내도 돼요.'],
     ['brb', '금방 올게 (be right back)', 'brb, my food just got here', '금방 올게, 배달 음식 왔어', '채팅 중에 잠깐 자리를 비울 때 써요.'],
@@ -85,30 +85,30 @@ const DRILLS = {
     ['ngl', '솔직히 (not gonna lie)', 'ngl that movie made me cry', '솔직히 그 영화 보고 울었어', '속마음을 털어놓기 전에 붙여요.'],
     ['tbh', '솔직히 말하면 (to be honest)', 'tbh I liked the first one better', '솔직히 첫 번째 게 더 좋았어', '문장 맨 앞이나 맨 뒤에 붙여요.'],
     ['lmk', '알려줘 (let me know)', 'lmk when you get home', '집에 도착하면 알려줘', '뒤에 when이나 if를 이어 써요.'],
-    ['rn', '지금 당장 (right now)', 'I am so hungry rn', '나 지금 진짜 배고파', '문장 끝에 붙여요.'],
-    ['hbu', '너는? (how about you)', 'I am free on Friday, hbu', '나는 금요일에 시간 돼, 너는?', '내 얘기를 하고 되물을 때 써요.'],
+    ['rn', '지금 당장 (right now)', "I'm so hungry rn", '나 지금 진짜 배고파', '문장 끝에 붙여요.'],
+    ['hbu', '너는? (how about you)', "I'm free on Friday, hbu", '나는 금요일에 시간 돼, 너는?', '내 얘기를 하고 되물을 때 써요.'],
     ['nvm', '아니야, 됐어 (never mind)', 'nvm, I found my keys', '아니야, 열쇠 찾았어', '방금 한 말을 거둘 때 써요.'],
-    ['ttyl', '나중에 얘기해 (talk to you later)', 'I have to go to work, ttyl', '나 일하러 가야 해, 나중에 얘기해', '대화를 끝낼 때 인사로 써요.']] },
+    ['ttyl', '나중에 얘기해 (talk to you later)', 'gotta go to work, ttyl', '나 일하러 가야 해, 나중에 얘기해', '대화를 끝낼 때 인사로 써요.']] },
   slang: { name: '슬랭', who: 'zap', kind: 'expression', tone: 'slang', list: [
     ['lowkey', '은근히', 'I lowkey want to stay in tonight.', '나 오늘 은근히 집에 있고 싶어.', '크게 말하긴 그렇지만 속으론 그럴 때 써요.'],
     ['no cap', '진짜로', 'That was the best burger ever, no cap.', '진짜 인생 버거였어, 거짓말 아니고.', 'cap이 거짓말이라는 뜻이에요.'],
-    ['slay', '끝내주게 해내다', 'You are going to slay that interview.', '너 그 면접 완전 찢을 거야.', '친한 친구를 응원할 때 좋아요.'],
-    ['I’m down', '나도 할래', 'I am down for pizza tonight.', '오늘 저녁 피자 좋아.', 'down인데 신난다는 뜻이에요. for 뒤에 하고 싶은 걸 붙여요.'],
+    ['slay', '끝내주게 해내다', "You're going to slay that interview.", '너 그 면접 완전 찢을 거야.', '친한 친구를 응원할 때 좋아요.'],
+    ['I’m down', '나도 할래', "I'm down for pizza tonight.", '오늘 저녁 피자 좋아.', 'down인데 신난다는 뜻이에요. for 뒤에 하고 싶은 걸 붙여요.'],
     ['vibe', '분위기', 'This cafe has such a good vibe.', '이 카페 분위기 진짜 좋다.', 'mood보다 vibe를 훨씬 자주 써요.'],
     ['ghost', '잠수 타다', 'She ghosted me after two dates.', '걔 두 번 만나고 잠수 탔어.', '말없이 연락을 끊는 걸 말해요.'],
-    ['bet', '좋아, 콜', 'Bet, I will be there at seven.', '콜, 일곱 시까지 갈게.', '제안을 받아들일 때 한 단어로 써요.'],
+    ['bet', '좋아, 콜', "Bet, I'll be there at seven.", '콜, 일곱 시까지 갈게.', '제안을 받아들일 때 한 단어로 써요.'],
     ['mid', '그저 그런', 'Honestly, the new season was kind of mid.', '솔직히 새 시즌은 좀 그저 그랬어.', '기대보다 별로였을 때 써요.'],
     ['hits different', '느낌이 다르다', 'Iced coffee hits different in the winter.', '겨울에 마시는 아이스커피는 느낌이 달라.', '유난히 더 좋을 때 써요.'],
-    ['obsessed with', '푹 빠진', 'I am obsessed with this song.', '나 이 노래에 푹 빠졌어.', '좋아한다는 말을 세게 할 때 써요.']] },
+    ['obsessed with', '푹 빠진', "I'm obsessed with this song.", '나 이 노래에 푹 빠졌어.', '좋아한다는 말을 세게 할 때 써요.']] },
   link: { name: '긴 문장', who: 'earl', kind: 'expression', tone: 'neutral', list: [
     ['run late, end up', '늦어지다 + 결국 ~하다', 'I was running late, so I ended up taking a taxi.', '늦어져서 결국 택시를 탔어요.', 'so로 이유와 결과를 이어요.'],
     ['would love to, have plans', '정말 가고 싶다 + 약속이 있다', 'I would love to come, but I already have plans.', '정말 가고 싶은데, 이미 약속이 있어요.', '좋은 말을 먼저 하고 but으로 거절해요.'],
-    ['now that, get used to', '이제 ~하니 + 익숙해지다', 'Now that I live alone, I am getting used to cooking.', '이제 혼자 사니까 요리에 익숙해지고 있어요.', 'get used to 뒤에는 -ing가 와요.'],
-    ['as soon as, get back to', '~하자마자 + 다시 연락하다', 'I will get back to you as soon as I find out.', '알게 되는 대로 다시 연락드릴게요.', '업무 메일에도 그대로 쓸 수 있어요.'],
+    ['now that, get used to', '이제 ~하니 + 익숙해지다', "Now that I live alone, I'm getting used to cooking.", '이제 혼자 사니까 요리에 익숙해지고 있어요.', 'get used to 뒤에는 -ing가 와요.'],
+    ['as soon as, get back to', '~하자마자 + 다시 연락하다', "I'll get back to you as soon as I find out.", '알게 되는 대로 다시 연락드릴게요.', '업무 메일에도 그대로 쓸 수 있어요.'],
     ['even though, turn out', '비록 ~지만 + 결국 ~로 드러나다', 'Even though I was nervous, it turned out great.', '긴장했는데도 결과는 아주 좋았어요.', '반전이 있는 이야기에 써요.'],
     ['in case, bring along', '혹시 몰라 + 챙겨 오다', 'I brought along an umbrella in case it rains.', '혹시 비가 올까 봐 우산을 챙겨 왔어요.', 'in case 뒤에는 현재형을 써요.'],
     ['the more, look into', '~할수록 + 알아보다', 'The more I look into it, the more I like it.', '알아볼수록 더 마음에 들어요.', 'the more를 두 번 써서 이어요.'],
-    ['if you don’t mind, sit down', '괜찮으시다면 + 앉다', 'If you do not mind, I would like to sit down.', '괜찮으시다면 앉고 싶어요.', '부탁을 부드럽게 여는 말이에요.'],
-    ['not only, save time', '~뿐만 아니라 + 시간을 아끼다', 'It is not only cheaper, but it also saves time.', '더 쌀 뿐만 아니라 시간도 아껴줘요.', '장점 두 개를 이어 말할 때 써요.'],
+    ['if you don’t mind, sit down', '괜찮으시다면 + 앉다', "If you don't mind, I'd like to sit down for a minute.", '괜찮으시다면 잠깐 앉고 싶어요.', '부탁을 부드럽게 여는 말이에요.'],
+    ['not only, save time', '~뿐만 아니라 + 시간을 아끼다', "It's not only cheaper, but it also saves time.", '더 쌀 뿐만 아니라 시간도 아껴줘요.', '장점 두 개를 이어 말할 때 써요.'],
     ['by the time, sell out', '~했을 때는 이미 + 매진되다', 'By the time we got there, the tickets had sold out.', '우리가 도착했을 때는 표가 이미 매진됐어요.', '먼저 일어난 일에 had를 붙여요.']] }
 };

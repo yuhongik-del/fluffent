@@ -315,7 +315,8 @@ const setTone = t => { const c = chat(); c.tone = t; saveC(S.buddy); $$('main [d
 const nowSet = c => `<b>${scene(c).name}</b><small>${buddy().tag}, ${c.tone === 'polite' ? '예의 있게' : '편하게'}</small>`;
 // 말문 열기: 완성된 문장 대신 첫머리만 건넨다. help는 따라 쓸 문장
 const HAN = /[ㄱ-ㅎㅏ-ㅣ가-힣]/; let started = -1, help = null, note = '';
-const head = o => (o[1] || o[0]).split(' ').slice(0, 2).join(' ').replace(/[.,!?]$/, ''), heads = t => t ? t[2].map(o => ({ en: head(o), ko: o[2], full: o[1] || o[0] })) : [];
+// 앞말 몇 낱말까지 보여줄지: 뒤에 무엇을 채울지 보이는 데서 끊는다
+const heads = t => { const [id, i] = Object.entries(DEMO_TALK).map(([k, v]) => [k, v.indexOf(t)]).find(x => x[1] >= 0) || []; return id ? t[2].map((o, j) => { const full = o[1] || o[0]; return { en: full.split(' ').slice(0, DEMO_HEAD[id][i][j]).join(' ').replace(/[.,!?]$/, ''), ko: o[2], full }; }) : []; };
 function starts() { const c = chat(), m = c.log.at(-1); if (m?.r !== 'b') return []; return DEMO ? told(c) ? heads(DEMO_TALK[S.buddy][demoTurn()]) : m.starts || [] : m.starts || (m.open ? scene(c).starts || heads(DEMO_TALK[S.buddy][0]) : []); }
 function aid() {
   const el = $('#aid'); if (!el) return; if (pending) { el.innerHTML = ''; return; }
@@ -398,7 +399,7 @@ async function toEnglish(t) {
 // AI가 대답하지 못한 까닭
 const why = e => ({ day_limit: '오늘은 이야기를 많이 나눴어요. 아침 9시부터 다시 이어갈 수 있어요. 그동안 <a class="link" href="#practice">문장 잇기</a>는 계속할 수 있어요.', site_limit: '오늘 준비된 대화를 모두가 다 썼어요. 아침 9시에 다시 열려요. <a class="link" href="#practice">문장 잇기</a>는 지금도 할 수 있어요.', rate_limited: '지금은 이야기를 너무 많이 나눴어요. 조금 뒤에 다시 시도해주세요.', not_granted: 'AI 사용을 허락해야 친구가 대답할 수 있어요.' })[e?.code || e?.name];
 const FORMAT = `Write the character's reply in English only, then a line containing only ===, then one JSON object and nothing else:
-{"ko":"natural Korean translation of your reply","coach":{"good":true or false,"fix":true if the learner's last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner's last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short","why":"one or two warm, specific Korean sentences (해요체) on what changes and why it sounds more native; if good is true say what worked","polite":"formal/polite version","casual":"version for close friends, contractions or slang welcome"},"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}],"starts":[{"en":"first 2-3 words of a possible answer to your reply, left unfinished","ko":"Korean meaning of the whole answer it could begin, short"}]}
+{"ko":"natural Korean translation of your reply","coach":{"good":true or false,"fix":true if the learner's last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner's last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short","why":"one or two warm, specific Korean sentences (해요체) on what changes and why it sounds more native; if good is true say what worked","polite":"formal/polite version","casual":"version for close friends, contractions or slang welcome"},"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}],"starts":[{"en":"first 3-5 words of a possible answer to your reply, cut right before the part the learner fills in, so the direction is clear (\"I've been watching\", never just \"It has\" or \"I was\")","ko":"Korean meaning of the whole answer it could begin, short"}]}
 "starts" holds exactly 3 clearly different answers the learner could give.`;
 function prompt(c, b) {
   const lv = { a: 'beginner (CEFR A1-A2): very simple words, 1-2 short sentences', b: 'intermediate (B1-B2): natural but clear, 2-3 sentences', c: 'advanced (C1): fully natural native phrasing, 2-4 sentences' }[S.level], co = { soft: 'Coach gently: set good=true unless the meaning is unclear or clearly wrong.', mid: 'Coach the single most useful improvement.', full: 'Coach thoroughly: note every grammar and naturalness issue, briefly.' }[S.coach];
@@ -623,6 +624,7 @@ function every(ds, go) {
 
 // ---------- 문장 잇기: 뜻을 보고 다음 단어를 하나씩 잇는다
 let dcat = 'phrasal', run = null; const runs = {}; const SET = 5;
+const small1 = t => /^I\b/.test(t) ? t : t.toLowerCase(); // I, I'm은 늘 크게 쓴다
 const letter = ch => /[a-z0-9]/i.test(ch);
 function deal(cat) { // 덜 해본 문장부터 다섯 개
   const all = cat === 'mine' ? Object.values(words).filter(w => w.ex && norm(w.ex).split(' ').length > 2 && !/[가-힣]/.test(w.ex)).map(w => ({ en: w.en, ko: w.ko, s: w.ex, sk: w.ko, tip: w.tip, kind: w.kind, tone: w.tone })) : DRILLS[cat].list.map(([en, ko, s, sk, tip]) => ({ en, ko, s, sk, tip, kind: DRILLS[cat].kind, tone: DRILLS[cat].tone }));
@@ -682,8 +684,8 @@ function moved(first) {
   const f = $('#dfoot');
   if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); $('.ready')?.remove(); $('.slots').classList.add('done'); f.innerHTML = `<p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p><p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>${how() === 'type' ? '<p class="s enter">엔터를 눌러도 넘어가요.</p>' : ''}`; $('#nexts').focus({ preventScroll: true }); return; }
   if (how() === 'pick') {
-    const [a, b] = wordAt(s, run.pos), clean = t => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''), right = clean(s.slice(a, b)), pool = [...new Set([...s.slice(b).split(' '), ...run.set.filter(x => x !== w).flatMap(x => x.s.split(' '))].map(clean).filter(t => t && t.toLowerCase() !== right.toLowerCase()).map(t => t === 'I' ? t : t.toLowerCase()))].slice(0, 2);
-    const opts = [right === 'I' ? right : right.toLowerCase(), ...pool].map((t, i) => [(t.charCodeAt(0) * 7 + t.length * 13 + run.pos * 5 + i) % 11, t]).sort((x, y) => x[0] - y[0]);
+    const [a, b] = wordAt(s, run.pos), clean = t => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''), right = clean(s.slice(a, b)), pool = [...new Set([...s.slice(b).split(' '), ...run.set.filter(x => x !== w).flatMap(x => x.s.split(' '))].map(clean).filter(t => t && t.toLowerCase() !== right.toLowerCase()).map(small1))].slice(0, 2);
+    const opts = [small1(right), ...pool].map((t, i) => [(t.charCodeAt(0) * 7 + t.length * 13 + run.pos * 5 + i) % 11, t]).sort((x, y) => x[0] - y[0]);
     const had = document.activeElement?.closest?.('.nexts'); f.innerHTML = `<p class="tip">다음에 올 말은?</p><div class="nexts" lang="en">${opts.map(o => `<button class="save" data-next>${esc(o[1])}</button>`).join('')}</div>`; if (had) $('.nexts button').focus({ preventScroll: true });
   } else if (first) f.innerHTML = `<p class="tip">띄어쓰기는 저절로 넘어가요.</p><div class="row"><button class="btn q" id="hint">다음 단어 보기</button></div>`;
   else $('#keys')?.focus({ preventScroll: true });

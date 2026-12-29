@@ -72,3 +72,5 @@ const DEMO_KEY = {
   earl: [[/\b(busy|hectic)\b/, /\b(good|well|great)\b/], [/\b(presentation|slides)\b/, /\binterview\b/], [/\bfriday\b/, /\bnot (sure|certain)\b/]],
   momo: [[/\bfriend\b/, /\blost\b/], [/\b(surprised?|shook)\b/, /\b(butterfl|nervous)/], [/\blucky day\b/, /\b(can't|cannot|blank)\b/]]
 };
+// 말문 열기에 보여줄 앞말의 낱말 수. DEMO_TALK와 같은 차례
+const DEMO_HEAD = { pico: [[3, 3], [4, 4], [3, 4]], puff: [[3, 2], [4, 4], [3, 3]], zap: [[3, 3], [3, 3], [2, 3]], earl: [[3, 4], [3, 4], [3, 5]], momo: [[3, 3], [3, 3], [3, 4]] };
