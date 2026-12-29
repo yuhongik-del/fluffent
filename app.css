@@ -290,3 +290,7 @@ html:root .lately{grid-template-columns:minmax(0,1fr)}html:root .days{gap:3px;mi
 .ghosted{position:absolute;inset:0;pointer-events:none}.alive{position:relative}
 .halo{position:absolute;z-index:-1;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;pointer-events:none;translate:-50% -50%}
 html:not(.go) .alive .bd .in{transform:none}
+
+/* 실수할 수 있다는 안내 */
+html:root .oops{font-size:13px!important;line-height:1.4!important;font-weight:500;letter-spacing:0;color:#5d5d69;margin:0;max-width:none!important}.talk .oops{text-align:center;padding-top:9px}html:root .hd .oops{margin-top:14px}.intro .oops{display:block;padding-top:6px}
+@media(max-width:860px){html:root .hd .oops{margin-top:10px;text-align:center}.meet .oops{padding:2px 0 7px}html:root .meet .join{padding-top:10px;row-gap:6px}}
