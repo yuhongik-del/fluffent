@@ -128,7 +128,7 @@ function toast(...x) { if (x[1] && up && !up.x[1]) { wait1 = x; clearTimeout(up.
 function next1() { up?.remove(); up = null; const x = wait1; wait1 = null; if (x) show1(x); }
 function show1(x) { up?.remove(); clearTimeout(up?.end); const [t, btn, fn] = x, d = up = document.createElement('div'); d.x = x; d.textContent = t; if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { clearTimeout(d.end); next1(); fn(); }; d.append(b); } $('#toast').append(d); d.end = setTimeout(next1, btn ? 7000 : wait1 ? 1900 : 3600); }
 function hush() { clearTimeout(up?.end); wait1 = null; next1(); }
-const paintCount = () => { const n = $('#count'); n.hidden = !S.buddy; n.innerHTML = `<canvas data-me aria-hidden="true"></canvas>${S.dots.length}마디`; paintMe(); n.setAttribute('aria-label', `내가 한 말 ${S.dots.length}마디 보기`); };
+const paintCount = () => { const n = $('#count'); $('#tale').classList.toggle('new', !S.told); n.hidden = !S.buddy; n.innerHTML = `<canvas data-me aria-hidden="true"></canvas>${S.dots.length}마디`; paintMe(); n.setAttribute('aria-label', `내가 한 말 ${S.dots.length}마디 보기`); };
 const face = (b, ice = 0) => Buddy.html(b, ice);
 function show3D(b = buddy(), ice = iceOf(b.id)) { Buddy.set(b, ice); }
 const badge = id => { const m = temp(id); return m === 'chill' ? Brand.mark(id, { color: `color-mix(in srgb,${Brand.HEX[id]} 58%,#e4e4ea)`, face: '#111', cut: 'var(--cut,#fff)' }) : sym(id, !iceOf(id)); };
@@ -192,7 +192,7 @@ let pick = null;
 function vMeet() {
   pick ||= { buddy: 'pico', level: 'b', coach: 'mid' }; stage(null);
   const line = b => `<span class="ne" lang="en"><small class="if" lang="ko">“I’m tired.”라고 하면</small>${b.tired[0]}<small lang="ko">${b.tired[1]}</small></span>`;
-  main.innerHTML = `<div class="meet"><a class="link again" href="#story">이야기 다시 보기</a><div class="intro"><h1>얼어붙은 영어,<br>포근하게 녹이기</h1><p>똑같이 <b lang="en">“I’m tired.”</b>라고 해도 대답이 다 달라요. 취향에 맞는 친구를 골라 세 마디만 나누면 얼음이 녹아요.</p></div>
+  main.innerHTML = `<div class="meet"><div class="intro"><h1>얼어붙은 영어,<br>포근하게 녹이기</h1><p>똑같이 <b lang="en">“I’m tired.”</b>라고 해도 대답이 다 달라요. 취향에 맞는 친구를 골라 세 마디만 나누면 얼음이 녹아요.</p></div>
     <div class="line"><div class="solo look" aria-hidden="true"></div><div class="picks" role="radiogroup" aria-label="친구 고르기">${BUDDIES.map(b => `<button type="button" role="radio" class="p-${b.id} look" data-b="${b.id}" aria-checked="false" aria-label="${b.name}, ${b.type}. ${b.want}">${line(b)}${face(b, 1)}<span class="cap"><i style="background:${Brand.HEX[b.id]}"></i>${b.tag}</span></button>`).join('')}</div></div>
     <form class="join${DEMO ? '' : ' lvl'}"><h2></h2><div class="soon"><span aria-hidden="true"></span><small>녹으면 <br>이런 모습</small></div><p id="about"></p><div id="bars"></div><fieldset ${DEMO ? 'hidden' : ''}><legend>내 영어는</legend><div class="seg" role="radiogroup" aria-label="내 영어 수준">${LEVELS.map(l => `<button type="button" role="radio" data-l="${l[0]}" aria-label="${l[1]}, ${l[2]}">${l[1]}</button>`).join('')}</div></fieldset><button class="btn" id="go"></button></form></div>`;
   const text = () => { const b = buddy(pick.buddy); $('.join h2').innerHTML = Brand.word(b.id); $('#about').innerHTML = `<b>${b.type}</b><br>${b.want} 잘 맞아요.`; $('#bars').innerHTML = bars(b); $('#go').textContent = b.name + ko(b) + ' 시작하기'; $$('[data-l]').forEach(x => x.setAttribute('aria-checked', x.dataset.l === pick.level)); };
@@ -247,7 +247,7 @@ function vHome(picked) {
       <p class="did num ${said[2] ? 'ok' : ''}">${said[2] ? IC.ok : ''}오늘 ${said[0]}/${said[1]}마디</p>`}</div>
       <div class="orb">${ringSVG(S.dots.slice(S.dots.length - now))}<button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p><a class="tally num" href="#growth" aria-label="${now} /${ROUND}마디, 내 캐릭터 자세히 보기"><canvas data-me aria-hidden="true"></canvas>${now}<span>/${ROUND}</span></a></div></div>
     <div class="big2"><p class="kick">오늘의 문장 잇기</p><h2>${dr.name}, 다섯 문장</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p><div class="row"><button class="btn xl" data-drill>${run && !run.ended && dcat === cat && (run.at || run.pos) ? '이어서 하기' : '문장 잇기 시작'}</button></div><p class="did num ${typed[2] ? 'ok' : ''}">${typed[2] ? IC.ok : ''}오늘 ${typed[0]}/${typed[1]}문장</p><div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></section>
-    <section class="with"><div class="top2"><h2>누구와 이야기할까요?</h2><a class="link" href="#story">친구들 이야기</a></div>${pals()}${traits()}</section>
+    <section class="with"><h2>누구와 이야기할까요?</h2>${pals()}${traits()}</section>
     <section class="under"><div><h2>표현장</h2><p>${n ? `오늘 복습할 표현이 ${n}개 있어요.` : Object.keys(words).length ? '오늘 복습할 표현은 없어요.' : '대화하다 만난 표현을 담아두면 여기서 복습해요.'}</p><div class="row">${n ? `<a class="btn q" href="#review">복습 ${n}개</a>` : '<a class="btn q" href="#words">표현장 보기</a>'}<span class="did num ${got[2] ? 'ok' : ''}">${got[2] ? IC.ok : ''}오늘 ${got[0]}/${got[1]}개 모음</span></div></div>
     <div class="today"><h2>오늘의 표현</h2><p class="phrase" lang="en">${esc(d[0])}</p><p><b>${d[1]}.</b> ${d[5]}</p><div class="row">${sayBtn(d[4])}${saveBtn(w, '표현장에 담기')}</div></div></section></div>`;
   stage($('.hit')); show3D(); paintMe(); let k = 0; const cold = !met;
@@ -665,7 +665,7 @@ let view = '';
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
 function route() {
   if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
-  if (location.hash === '#story' || !S.buddy && !S.told) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, round: ROUND, pick: S.buddy, exit(id) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
+  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, round: ROUND, pick: S.buddy, exit(id) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -679,7 +679,7 @@ function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화�
 function settle() { // 이 규칙이 생기기 전에 녹인 친구는 오늘부터 센다
   let n = 0; BUDDIES.forEach(b => { if (S.met[b.id] && !S.seen[b.id]) { S.seen[b.id] = day(); n++; } }); if (n) saveS();
 }
-async function start(d) { draft = d?.draft || ''; await load(); tidy(); settle(); if (OPEN_WEB) $$('.tools > :not(#count)').forEach(x => x.remove()); addEventListener('hashchange', route); route(); }
+async function start(d) { draft = d?.draft || ''; await load(); tidy(); settle(); if (OPEN_WEB) $$('.tools > :not(a)').forEach(x => x.remove()); addEventListener('hashchange', route); route(); }
 addEventListener('pagehide', () => Object.keys(queue).forEach(flush));
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ draft }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
