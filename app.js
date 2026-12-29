@@ -165,7 +165,6 @@ function dress(tab, i = nowAt()) { // 꾸미기
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-dress]')) dress('', view === 'growth' ? seen() : nowAt()); });
 const HUE = d => Brand.HEX[BUDDIES[d[0]]?.id] || '#111', big = d => Math.min(1, Math.max(.25, (d[1] || 'xxxxxxxxxxxxxxxxxxxx').length / 70));
-function ringSVG(ds) { let o = ''; for (let i = 0; i < ROUND; i++) { const a = i / ROUND * 2 * Math.PI - Math.PI / 2, x = (91 * Math.cos(a)).toFixed(2), y = (91 * Math.sin(a)).toFixed(2), d = ds[i]; o += `<circle cx="${x}" cy="${y}" r="${d ? (3 + 2 * big(d)).toFixed(2) : DEMO ? 2.6 : 1.5}" fill="${d ? HUE(d) : '#cfcfd6'}"${d && i === ds.length - 1 ? ' class="last"' : ''}/>`; } return `<svg class="ring" viewBox="-100 -100 200 200" aria-hidden="true">${o}</svg>`; }
 const bars = b => `<div class="bars" style="--c:${Brand.HEX[b.id]}">${BARS.map((n, i) => `<div><span>${n}</span><b role="img" aria-label="5단계 중 ${b.bars[i]}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= b.bars[i] ? 'on' : ''}"></i>`).join('')}</b></div>`).join('')}</div>`;
 // 친구 성격: 마우스를 올리거나 초점이 간 친구를 보여주고, 떠나면 고른 친구로 돌아온다. 다섯 장을 겹쳐 두어 높이가 흔들리지 않는다
 const plain = t => esc(t.replace(/[“”]/g, ''));
@@ -231,10 +230,10 @@ function wake(v) {
   if (HAN.test(t) || (t.match(/[a-z']+/gi) || []).length < 2) { $('#tell2').textContent = HAN.test(t) ? '영어로 써보세요. 짧아도 괜찮아요.' : '두 단어만 넘으면 돼요.'; return; }
   ctl?.abort(); if (!c.log.length) c.log = [opener(c, b)]; const mine = { r: 'u', t, w: 1 }, k = WAIT[id].back; c.log.push(mine); if (DEMO) c.log.push({ r: 'b', t: k[0], ko: k[1], w: 1 }); saveC(id);
   woke = { t, ...reward(id, mine) }; $('.big1 .hd').innerHTML = coldHd(b); $('.big1 h1').focus({ preventScroll: true }); setSaying(k);
-  const N = S.dots.length, now = N % ROUND || ROUND; $('.orb .ring').outerHTML = ringSVG(S.dots.slice(N - now)); $('.tally').lastChild.previousSibling.textContent = now; $('.tally').setAttribute('aria-label', `${now} /${ROUND}마디, 내 캐릭터 자세히 보기`);
   const p = $(`.pals [data-b="${id}"]`); if (p) { $('.rn', p).innerHTML = face(b); $('small', p).textContent = b.tag; p.setAttribute('aria-label', `${b.name}, ${b.tag}`); }
 }
 function setSaying(k) { const x = $('.say'); x.lang = 'en'; x.innerHTML = `<span>${esc(k[0])}</span><small lang="ko">${esc(k[1])}</small>`; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); }
+const reul = b => b.name + (/[lp]$/i.test(b.name) && b.name !== 'Puff' ? '을' : '를');
 function vHome(picked) {
   woke = null; peek = 0; const cool = () => asleep(S.buddy);
   if (DEMO && picked !== true && !cool() && over(S.buddy) && fresher()) { S.buddy = fresher().id; saveS(); }
@@ -243,23 +242,33 @@ function vHome(picked) {
   const last = c.log.filter(m => m.r === 'b').at(-1), hi = DEMO ? (talked ? [last.t, last.ko] : [b.hi, b.hiKo]) : here && talked ? [last.t, last.ko] : [sc.ask || sc.hi, sc.ko];
   const zz = cool(); if (zz) hi.splice(0, 2, ...WAIT[b.id][temp(b.id)]);
   const cat = todayDrill(), dr = DRILLS[cat], one = deal(cat)[0], host = buddy(dr.who);
-  main.innerHTML = `<div class="page"><section class="two"><div class="big1${zz ? ' zz' : ''}"><div class="hd">${zz ? coldHd(b) : `<p class="kick">오늘의 대화</p><h1>${DEMO ? DEMO_GO[b.id] : sc.go}</h1><p>${ice ? `영어로 ${met ? `${THAW - met}마디만 더` : '세 마디만'} 건네면 ${b.name}의 얼음이 다 녹아요.` : now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : `${ROUND - now}마디만 더 하면 내 캐릭터가 완성돼요.`}${st > 1 ? ` ${st}일째 이어가는 중이에요.` : ''}</p>
-      ${DEMO ? `<a class="btn xl" href="#chat">${b.name}${ko(b)} ${talked ? '이어 말하기' : '이야기하기'}</a>` : `<form class="ask"><input id="first" maxlength="800" autocomplete="off" aria-label="${b.name}에게 영어로 대답하기" placeholder="영어로 대답해보세요"><button class="btn send" aria-label="보내기">${IC.send}</button></form>${talked && !here ? '<a class="link" href="#chat">하던 대화 이어가기</a>' : ''}`}
-      <p class="did num ${said[2] ? 'ok' : ''}">${said[2] ? IC.ok : ''}오늘 ${said[0]}/${said[1]}마디</p>`}</div>
-      <div class="orb">${ringSVG(S.dots.slice(S.dots.length - now))}<button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p><a class="tally num" href="#growth" aria-label="${now} /${ROUND}마디, 내 캐릭터 자세히 보기"><canvas data-me aria-hidden="true"></canvas>${now}<span>/${ROUND}</span></a></div></div>
-    <div class="big2"><p class="kick">오늘의 문장 잇기</p><h2>${dr.name}, 다섯 문장</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p><div class="row"><button class="btn xl" data-drill>${run && !run.ended && dcat === cat && (run.at || run.pos) ? '이어서 하기' : '문장 잇기 시작'}</button></div><p class="did num ${typed[2] ? 'ok' : ''}">${typed[2] ? IC.ok : ''}오늘 ${typed[0]}/${typed[1]}문장</p><div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></section>
-    <section class="with"><h2>누구와 이야기할까요?</h2>${pals()}${traits()}</section>
-    <section class="under"><div><h2>표현장</h2><p>${n ? `오늘 복습할 표현이 ${n}개 있어요.` : Object.keys(words).length ? '오늘 복습할 표현은 없어요.' : '대화하다 만난 표현을 담아두면 여기서 복습해요.'}</p><div class="row">${n ? `<a class="btn q" href="#review">복습 ${n}개</a>` : '<a class="btn q" href="#words">표현장 보기</a>'}<span class="did num ${got[2] ? 'ok' : ''}">${got[2] ? IC.ok : ''}오늘 ${got[0]}/${got[1]}개 모음</span></div></div>
-    <div class="today"><h2>오늘의 표현</h2><p class="phrase" lang="en">${esc(d[0])}</p><p><b>${d[1]}.</b> ${d[5]}</p><div class="row">${sayBtn(d[4])}${saveBtn(w, '표현장에 담기')}</div></div></section></div>`;
-  stage($('.hit')); show3D(); paintMe(); let k = 0; const cold = !met;
+  // 할 일은 한 번에 하나: 대화 → 문장 잇기 → 끝. 지금 할 일만 큰 자리와 검은 버튼을 갖는다
+  const first = !N, mid = ice && met, talkDone = said[2] && !mid, step = zz || !talkDone ? 'talk' : !typed[2] ? 'type' : 'done', num = ['', '한', '두', '세', '네', '다섯'];
+  const goal = (n, max, unit, hue) => `<p class="goal" role="img" aria-label="${max}${unit} 중 ${n}${unit}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'at' : ''}"></i>`).join('')}<span>${n ? `${num[max - n]} ${unit} 남았어요` : `${num[max]} ${unit}${unit === '문장' ? '이' : ''}면 돼요`}</span></p>`.replace('<p ', `<p style="--h:${hue}" `);
+  const orb = `<div class="orb"><button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p></div>`;
+  const going = run && !run.ended && dcat === cat && (run.at || run.pos), H = Brand.HEX[b.id];
+  const head = ice ? (met ? [`${num[THAW - met]} 마디면<br>${ga(b)} 녹아요`, `${b.name}의 얼음이 녹고 있어요. 이어서 말을 건네보세요.`] : [first ? `${reul(b)} ${S.tried ? '진짜로' : '한번'}<br>녹여볼까요?` : `이번엔 ${reul(b)}<br>녹여볼까요?`, first && S.tried ? '아까는 연습이었어요. 이번엔 직접 쓴 영어로 녹여요.' : `${b.name}에게 영어로 말을 건네면 얼음이 녹아요.`])
+    : [DEMO ? DEMO_GO[b.id] : sc.go, `${now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : `${b.name}${ko(b)} 이야기하며 오늘 할 말을 채워보세요.`}${st > 1 ? ` ${st}일째 이어가는 중이에요.` : ''}`];
+  const talkNow = () => `<div class="big1${zz ? ' zz' : ''}"><div class="hd">${zz ? coldHd(b) : `<p class="kick">지금 할 일</p><h1>${head[0]}</h1><p>${head[1]}</p>${ice ? goal(met, THAW, '마디', H) : goal(said[0], said[1], '마디', H)}
+      ${DEMO ? `<a class="btn xl" href="#chat">${b.name}${ko(b)} ${talked ? '이어 말하기' : '이야기하기'}</a>` : `<form class="ask"><input id="first" maxlength="800" autocomplete="off" aria-label="${b.name}에게 영어로 대답하기" placeholder="영어로 대답해보세요"><button class="btn send" aria-label="보내기">${IC.send}</button></form>${talked && !here ? '<a class="link" href="#chat">하던 대화 이어가기</a>' : ''}`}`}</div>${orb}</div>`;
+  const drillNow = () => `<div class="big1 write"><div class="hd"><p class="kick">지금 할 일</p><h1 class="gap" lang="en">${blank(one)}</h1><p>${esc(one.sk)}</p>${goal(typed[0], typed[1], '문장', Brand.HEX[host.id])}<button class="btn xl" data-drill>${going ? '이어서 하기' : '문장 잇기 시작'}</button></div><div class="orb"><div class="still look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></div>`;
+  const doneNow = () => `<div class="big1 fin"><div class="hd"><p class="kick">오늘 할 일 끝</p><h1>오늘도<br>포근했어요</h1><p>대화와 문장 잇기를 모두 마쳤어요. ${now === ROUND ? '내 캐릭터 한 명도 완성했어요!' : '오늘 한 말은 내 캐릭터의 무늬가 됐어요.'}</p><a class="btn xl" href="#growth">내 캐릭터 보기</a><a class="link" href="#chat">더 이야기하기</a></div><div class="orb"><canvas data-me role="img" aria-label="내 캐릭터"></canvas></div></div>`;
+  const drillNext = () => `<div class="big2"><p class="kick">그다음 할 일</p><h2>문장 잇기</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p><button class="btn q" data-drill>${going ? '이어서 하기' : '먼저 해보기'}</button><div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div>`;
+  const talkNext = () => `<div class="big2 ok"><p class="kick">${IC.ok}마쳤어요</p>${now === ROUND ? '<h2>내 캐릭터 한 명을<br>완성했어요!</h2><p>오늘 건넨 말이 마지막 무늬가 됐어요.</p><a class="btn q" href="#growth">내 캐릭터 보기</a>' : `<h2>대화 ${said[0]}마디</h2><p>오늘 건넨 말은 내 캐릭터의 무늬가 됐어요.</p><a class="btn q" href="#chat">더 이야기하기</a>`}<div class="host mine0" aria-hidden="true"><canvas data-me></canvas></div></div>`;
+  const phrase = `<div class="today"><h2>오늘의 표현</h2><p class="phrase" lang="en">${esc(d[0])}</p><p><b>${d[1]}.</b> ${d[5]}</p><div class="row">${sayBtn(d[4])}${saveBtn(w, '표현장에 담기')}</div></div>`;
+  const kept = Object.keys(words).length;
+  main.innerHTML = `<div class="page h1home"><section class="two s-${step}">${step === 'talk' ? talkNow() + drillNext() : step === 'type' ? drillNow() + talkNext() : doneNow() + `<div class="big2 pick1">${phrase}</div>`}</section>
+    <section class="with"><h2>${first ? '다른 친구도 있어요' : '누구와 이야기할까요?'}</h2>${pals()}${traits()}</section>
+    ${first || step === 'done' && !kept ? '' : `<section class="under${kept && step !== 'done' ? '' : ' one'}">${kept ? `<div><h2>표현장</h2><p>${n ? '잊을 만한 표현을 다시 볼 때예요.' : '오늘 복습할 표현은 없어요.'}</p><div class="row">${n ? `<a class="btn q" href="#review">표현 ${n}개 복습하기</a>` : '<a class="btn q" href="#words">표현장 보기</a>'}</div></div>` : ''}${step === 'done' ? '' : phrase}</section>`}</div>`;
+  if ($('.hit')) stage($('.hit')); show3D(); paintMe(); let k = 0; const cold = !met;
   preview($('.pals'), id => { $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); $('.traits')?.style.setProperty('--at', BUDDIES.findIndex(x => x.id === id)); });
-  $('.hit').onclick = () => { if (zz) return Buddy.hop(); const x = $('.say'); x.lang = 'ko'; x.textContent = cold ? b.cold[2 + k++ % 3] : b.poke[k++ % b.poke.length]; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); Buddy.hop(); };
+  if ($('.hit')) $('.hit').onclick = () => { if (zz) return Buddy.hop(); const x = $('.say'); x.lang = 'ko'; x.textContent = cold ? b.cold[2 + k++ % 3] : b.poke[k++ % b.poke.length]; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); Buddy.hop(); };
   main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { S.buddy = x.dataset.b; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); $(`[data-b="${S.buddy}"]`).focus({ preventScroll: true }); if (cool()) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
     if (e.target.closest('#peek')) { peek++; const v = $('#first').value; $('.big1 .hd').innerHTML = coldHd(b); $('#first').value = v; ($('#peek') || $('#first')).focus({ preventScroll: true }); }
     if (e.target.closest('[data-hear]') && !DEMO) { draft = ''; auto = 'ask'; }
     if (e.target.closest('[data-drill]')) { if (!(run && !run.ended && dcat === cat)) begin(cat); location.hash = 'practice'; } };
   if (zz) $('.big1 .hd').onsubmit = e => { e.preventDefault(); wake($('#first').value); };
-  else if (!DEMO) $('.ask').onsubmit = e => { e.preventDefault(); const v = $('#first').value.trim(); if (!v) { $('#first').focus(); return; } ctl?.abort(); if (!here) toScene(c, sc.id); draft = v; auto = true; location.hash = 'chat'; };
+  else if (!DEMO && $('.ask')) $('.ask').onsubmit = e => { e.preventDefault(); const v = $('#first').value.trim(); if (!v) { $('#first').focus(); return; } ctl?.abort(); if (!here) toScene(c, sc.id); draft = v; auto = true; location.hash = 'chat'; };
 }
 
 // ---------- 대화
@@ -685,7 +694,7 @@ let view = '';
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
 function route() {
   if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
-  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id, chosen) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
+  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
