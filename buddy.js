@@ -42,5 +42,5 @@ const Buddy = (() => {
   function mount(el) { box = null; if (!el) return; box = document.createElement('span'); box.className = 'alive'; el.prepend(box); if (cur) { const c = cur; cur = null; set(c.b, c.ice); } }
   function kick(name, ms) { const e = box?.firstChild; if (!e) return; e.classList.remove(name); void e.offsetWidth; e.classList.add(name); setTimeout(() => e.classList.remove(name), ms); }
   let aim = 0; addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || still.matches || aim) return; aim = requestAnimationFrame(() => { aim = 0; document.querySelectorAll('.look .face').forEach(f => { const r = f.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) + 200; f.style.transform = `translate(${x / d * 1.8}%,${y / d * 1.6}%)`; }); }); }, { passive: true });
-  return { html, set, melt, mount, hop: () => kick('hop', 600), talk() { const n = Date.now(); if (n - talkT > 450) { talkT = n; kick('talk', 420); } } };
+  return { html, set, melt, mount, hop: () => kick('hop', 600), talk() { const n = Date.now(); if (n - talkT > 450) { talkT = n; kick('chirp', 420); } } };
 })();

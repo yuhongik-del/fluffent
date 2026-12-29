@@ -45,12 +45,12 @@ select,input[type=text],input[type=search],textarea{min-height:46px;border:0;bor
 .face{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;stroke:none;fill:#111113;transition:transform .25s var(--out)}
 .face .ln{fill:none;stroke:#111113;stroke-width:3.400}.face .sm{stroke-width:3}.face .c .ln{stroke-width:2.600}
 .face .c{display:none}.cold .face .c{display:inline;opacity:.75}.cold .face .h{display:none}.face .c [class^="ln l"]{display:none}.c0 .l0,.c1 .l1,.c2 .l2{display:inline!important}
-.face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}.talk .mo,.hop .mo{animation:mo .42s var(--out)}@keyframes mo{30%,70%{opacity:1;transform:none}}
+.face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}.chirp .mo,.hop .mo{animation:mo .42s var(--out)}@keyframes mo{30%,70%{opacity:1;transform:none}}
 .face .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.6s infinite}@keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 .alive{display:block;transform-origin:50% 78%;animation:sway 5s var(--io) infinite alternate}@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .alive .c0{animation:brr .16s linear infinite alternate}@keyframes brr{from{transform:translateX(-.18%)}to{transform:translateX(.18%)}}
 .bd.hop{animation:hop .55s var(--out)}@keyframes hop{0%{transform:none}25%{transform:scale(1.04,.95)}60%{transform:translateY(-6%) scale(.98,1.02)}100%{transform:none}}
-.bd.talk{animation:talk .4s var(--out)}@keyframes talk{40%{transform:scale(1.012,.98)}}
+.bd.chirp{animation:talk .4s var(--out)}@keyframes talk{40%{transform:scale(1.012,.98)}}
 .hit{display:block;border-radius:50%;outline-offset:-10px}.mark{width:44px;height:44px;stroke-linecap:round}
 
 /* 첫 만남 */
