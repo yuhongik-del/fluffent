@@ -27,11 +27,11 @@ const Story = (() => {
     function show(focus) {
       T.dataset.at = at || !met ? at : 'who'; T.style.setProperty('--c', hue()); $('.path').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i <= at ? 'on' : ''}"></i>`).join(''); $('.path').setAttribute('aria-label', `네 장면 중 ${at + 1}번째`); $('[data-skip]').hidden = false;
       if (at === 0 && !met) { warmth(0); tell('영어로 말할수록<br>친구도 나도 자라요', '꽁꽁 언 다섯 친구에게 영어로 말을 건네보세요.<br>친구는 따뜻하게 녹고, 내 영어 실력도 함께 늘어요.'); line(null); acts('<p class="hint">궁금한 친구를 눌러보세요</p>'); }
-      if (at === 0 && met) { const b = B(); warmth(.45); Buddy.set(b, 1); tell(Brand.word(id), `<b>${b.type}</b><br>${b.want} 잘 맞아요.`, b.name); $('.stat').innerHTML = `${bars(b)}<p class="how">${b.how}</p>`; line(b.tired, '“I’m tired.”라고 하면');
+      if (at === 0 && met) { const b = B(); warmth(.45); Buddy.set(b, 1, true); tell(Brand.word(id), `<b>${b.type}</b><br>${b.want} 잘 맞아요.`, b.name); $('.stat').innerHTML = `${bars(b)}<p class="how">${b.how}</p>`; line(b.tired, '“I’m tired.”라고 하면');
         acts(`<div class="swap" role="radiogroup" aria-label="다른 친구 보기">${BUDDIES.map(x => `<button type="button" role="radio" class="look" data-see="${x.id}" aria-checked="${x.id === id}" aria-label="${x.name}, ${x.tag}" style="--h:${Brand.HEX[x.id]}">${Buddy.html(x, 1)}</button>`).join('')}</div>${next(`${b.name} 녹이러 가기`)}`); }
-      if (at === 1) { said = []; warmth(.15); Buddy.set(B(), 1); tell('세 마디면<br>얼음이 녹아요', '아래 말을 하나씩 눌러 건네보세요.'); line(ICY[id][0]); acts(chips(SAY)); }
+      if (at === 1) { said = []; warmth(.15); Buddy.set(B(), 1, true); tell('세 마디면<br>얼음이 녹아요', '아래 말을 하나씩 눌러 건네보세요.'); line(ICY[id][0]); acts(chips(SAY)); }
       if (at === 2) { warmth(1); line(null); tell('건넨 말은<br>내 무늬가 돼요', '말 한마디에 무늬 하나, 이야기한 친구의 색으로 물들어요.'); acts(seg('모은 마디', [['3', '세 마디'], [String(round), `${round}마디`]], '3') + next('다음')); doll(0).then(() => gift()); }
-      if (at === 3) { far = 0; warmth(1); Buddy.set(B(), 0); tell('오래 쉬면<br>친구도 추워져요', '날짜를 넘겨보세요.'); line(WARM[id]); acts(seg('쉰 날', [['0', '오늘'], [String(CHILLY), `${CHILLY}일 뒤`], [String(FREEZE), `${FREEZE}일 뒤`]], '0')); }
+      if (at === 3) { far = 0; warmth(1); Buddy.set(B(), 0, true); tell('오래 쉬면<br>친구도 추워져요', '날짜를 넘겨보세요.'); line(WARM[id]); acts(seg('쉰 날', [['0', '오늘'], [String(CHILLY), `${CHILLY}일 뒤`], [String(FREEZE), `${FREEZE}일 뒤`]], '0')); }
       if (focus) $('.tell h1').focus({ preventScroll: true });
       if (Motion.on()) [...document.querySelectorAll('.tell>*')].forEach((e, i) => e.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, delay: i * 60, easing: OUT, fill: 'backwards' }));
     }
@@ -42,8 +42,8 @@ const Story = (() => {
     }
     async function speak(b) {
       if (busy) return; busy = true; const t = b.dataset.say2, stay = at; b.disabled = true; await fly(b, $('.hero1')); if (!T.isConnected || at !== stay) return void (busy = false); busy = false; Buddy.hop();
-      if (at === 3) { far = 0; Buddy.set(B(), 0); warmth(1); line(WARM[id]); tell('한 마디면<br>다시 따뜻해져요', `${ga(B())} 다시 얼어도 모아둔 무늬는 사라지지 않아요.<br>이제 진짜 말을 건네러 가볼까요?`); acts(next(END)); $('[data-skip]').hidden = true; $('[data-next]').focus({ preventScroll: true }); return; }
-      said.push(t); const n = said.length; warmth(.15 + n * .28); Buddy.set(B(), n === 3 ? 0 : 1 - n / 3);
+      if (at === 3) { far = 0; Buddy.set(B(), 0, true); warmth(1); line(WARM[id]); tell('한 마디면<br>다시 따뜻해져요', `${ga(B())} 다시 얼어도 모아둔 무늬는 사라지지 않아요.<br>이제 진짜 말을 건네러 가볼까요?`); acts(next(END)); $('[data-skip]').hidden = true; $('[data-next]').focus({ preventScroll: true }); return; }
+      said.push(t); const n = said.length; warmth(.15 + n * .28); Buddy.set(B(), n === 3 ? 0 : 1 - n / 3, true);
       if (n < 3) { line(ICY[id][n]); $('.tell p').textContent = n === 1 ? '조금 녹았어요. 두 마디 남았어요.' : '거의 다 녹았어요. 마지막 한 마디!'; $('.chip2:not(:disabled)')?.focus({ preventScroll: true }); }
       else { line(WARM[id]); tell(`${ga(B())}<br>녹았어요!`, '완벽한 문장이 아니어도 괜찮아요.<br>말을 건넨 만큼 친구는 따뜻해지고, 영어는 편해져요.'); acts(next('다음')); $('[data-next]').focus({ preventScroll: true }); }
     }
@@ -56,14 +56,14 @@ const Story = (() => {
     function turn(v) {
       document.querySelectorAll('.acts [data-v]').forEach(x => x.setAttribute('aria-checked', x.dataset.v === v));
       if (at === 2) { doll(+v); $('.tell p').textContent = v === '3' ? '말 한마디에 무늬 하나, 이야기한 친구의 색으로 물들어요.' : '눈, 모양, 소품도 하나씩 열려요. 세상에 하나뿐인 내 캐릭터가 완성돼요.'; }
-      if (at === 3) { far = +v; Buddy.set(B(), far >= FREEZE ? 1 : far >= CHILLY ? 'chill' : 0); warmth(far >= FREEZE ? 0 : far ? .4 : 1); line(far >= FREEZE ? ICY[id][0] : far ? LONE[id] : WARM[id]); $('.tell p').textContent = far >= FREEZE ? `${ga(B())} 다시 얼었어요. 말을 건네볼까요?` : far ? `${ga(B())} 추워하기 시작했어요.` : '날짜를 넘겨보세요.';
+      if (at === 3) { far = +v; Buddy.set(B(), far >= FREEZE ? 1 : far >= CHILLY ? 'chill' : 0, true); warmth(far >= FREEZE ? 0 : far ? .4 : 1); line(far >= FREEZE ? ICY[id][0] : far ? LONE[id] : WARM[id]); $('.tell p').textContent = far >= FREEZE ? `${ga(B())} 다시 얼었어요. 말을 건네볼까요?` : far ? `${ga(B())} 추워하기 시작했어요.` : '날짜를 넘겨보세요.';
         $('.chips2')?.remove(); if (far >= FREEZE) { said = []; $('.acts .seg').insertAdjacentHTML('afterend', chips(['I’m back!'])); } }
     }
     main.onclick = e => { const q = s => e.target.closest(s); let x;
       if (x = q('[data-pick]')) { if (busy) return; const from = x.getBoundingClientRect(); id = x.dataset.pick; met = true; show(true); grow(from); }
       else if (x = q('[data-see]')) { if (x.dataset.see === id) return; const from = x.getBoundingClientRect(); id = x.dataset.see; show(); $(`[data-see="${id}"]`).focus({ preventScroll: true }); grow(from); } else if (x = q('[data-say2]')) speak(x); else if (x = q('.acts [data-v]')) turn(x.dataset.v);
       else if (q('[data-next]')) { if (at === 3) exit(id); else { at++; show(true); } } else if (q('[data-skip]')) exit(id); };
-    main.oninput = main.onmousedown = null; Buddy.mount($('.hero1')); Buddy.set(B(), 1); show();
+    main.oninput = main.onmousedown = null; Buddy.mount($('.hero1')); Buddy.set(B(), 1, true); show();
   }
   return { open };
 })();

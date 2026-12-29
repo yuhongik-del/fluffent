@@ -35,9 +35,9 @@ const Buddy = (() => {
     if (!el) return; const was = el.classList.contains('cold') && !el.classList.contains('chill'); el.classList.remove('cold', 'chill', 'c0', 'c1', 'c2', 'pop'); lv(ice).trim().split(' ').filter(Boolean).forEach(c => el.classList.add(c));
     if (was && ice <= 0) { if (Motion.on()) { Motion.melt(el, Brand.HEX[cur?.b.id]); return; } void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
   }
-  function set(b, ice = 0) {
+  function set(b, ice = 0, quiet = false) { // quiet: 구르지 않고 자리에서 바뀐다
     const was0 = cur?.b.id, same = was0 === b.id; if (same && cur.ice === ice && box?.firstChild) return; cur = { b, ice }; if (!box) return;
-    if (same && box.firstChild) melt(box.firstChild, ice); else { const out = box.firstChild, back = out && ORDER.indexOf(b.id) < ORDER.indexOf(was0); box.innerHTML = html(b, ice); if (out) Motion.swap(box, out, box.firstChild, back ? -1 : 1); }
+    if (same && box.firstChild) melt(box.firstChild, ice); else { const out = box.firstChild, back = out && ORDER.indexOf(b.id) < ORDER.indexOf(was0); box.innerHTML = html(b, ice); if (out && !quiet) Motion.swap(box, out, box.firstChild, back ? -1 : 1); }
   }
   function mount(el) { box = null; if (!el) return; box = document.createElement('span'); box.className = 'alive'; el.prepend(box); if (cur) { const c = cur; cur = null; set(c.b, c.ice); } }
   function kick(name, ms) { const e = box?.firstChild; if (!e) return; e.classList.remove(name); void e.offsetWidth; e.classList.add(name); setTimeout(() => e.classList.remove(name), ms); }

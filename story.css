@@ -14,7 +14,7 @@
 .half{position:absolute;z-index:2;left:50%;top:-6%;translate:-50% -50%;padding:7px 16px;border-radius:99px;background:#fffffff0;box-shadow:0 0 0 1px #d5e6f4;color:#48657e;font-size:var(--t5);font-weight:650;white-space:nowrap}
 @media(hover:hover) and (pointer:fine){.five button:hover{transform:translateY(-6px)}}.five button:active{transform:scale(.97)}
 .go .five .half{animation:fall .9s calc(var(--i)*110ms + .2s) cubic-bezier(.3,.7,.3,1) backwards}.go .five .bd{animation:freeze .55s calc(var(--i)*110ms + .75s) var(--spring,ease-out) backwards}
-@keyframes fall{from{transform:translateY(-46dvh) rotate(-9deg);opacity:0}}@keyframes freeze{from{transform:scale(.7);opacity:0}}
+@keyframes fall{from{transform:translateY(-24px);opacity:0}}@keyframes freeze{from{transform:scale(.7);opacity:0}}
 /* 그림에는 둘레에 빈 자리가 있어서, 공이 칸을 채우도록 크게 놓고 아래로 내린다 */
 .hero1{--z:min(calc((100cqh - 92px)*1.4),122cqw);width:var(--z);aspect-ratio:1;inset:auto auto calc(var(--z)*-.15) calc(50cqw - var(--z)/2);margin:0}.hero1 .alive{display:block;width:100%;position:relative;z-index:1}.hero1 .bd{display:block;width:100%}.floor{position:absolute;z-index:0;left:16%;right:16%;bottom:14%;height:17%;border-radius:50%;background:color-mix(in srgb,var(--c) calc(var(--warm)*42%),#e2eff9)}
 .line2{position:absolute;z-index:3;left:50%;top:-4px;translate:-50% 0;margin:0;padding:10px 24px;border-radius:24px;background:#fff;box-shadow:var(--ball);text-align:center;width:max-content;max-width:min(440px,100%)}.line2:empty{display:none}.line2 b,.line2 small{display:block}.line2 b{font-size:var(--t3);line-height:1.35}.line2 small{color:var(--soft);font-size:var(--t5)}
