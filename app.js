@@ -665,7 +665,7 @@ let view = '';
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
 function route() {
   if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
-  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, round: ROUND, pick: S.buddy, exit(id) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
+  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
