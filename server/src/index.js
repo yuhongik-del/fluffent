@@ -62,7 +62,7 @@ function race(env, prompt, signal, who) {
       (async () => {
         const words = say(env, model, prompt, stop.signal);
         for (;;) { const { done, value } = await words.next(); if (done) throw new Error('empty'); if (value) return { first: value, words }; }
-      })().then(r => end(() => { who.model = model; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
+      })().then(r => end(() => { who.model = `${model} ${runs.indexOf(run) + 1}/${runs.length}`; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
         live--; if (over) return; run.why = e?.message || ''; console.error('free', model, run.why);
         if (/3036|4006|daily free allocation/i.test(run.why)) return end(() => { runs.forEach(x => x.stop.abort()); no(oops('site_limit', 429)); });
         go();
