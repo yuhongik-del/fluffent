@@ -62,7 +62,7 @@ const Story = (() => {
     main.onclick = e => { const q = s => e.target.closest(s); let x;
       if (x = q('[data-pick]')) { if (busy) return; const from = x.getBoundingClientRect(); id = x.dataset.pick; met = true; show(true); grow(from); }
       else if (x = q('[data-see]')) { if (x.dataset.see === id) return; const from = x.getBoundingClientRect(); id = x.dataset.see; show(); $(`[data-see="${id}"]`).focus({ preventScroll: true }); grow(from); } else if (x = q('[data-say2]')) speak(x); else if (x = q('.acts [data-v]')) turn(x.dataset.v);
-      else if (q('[data-next]')) { if (at === 3) exit(id); else { at++; show(true); } } else if (q('[data-skip]')) exit(id); };
+      else if (q('[data-next]')) { if (at === 3) exit(id, true); else { at++; show(true); } } else if (q('[data-skip]')) exit(id, met || at > 0); };
     main.oninput = main.onmousedown = null; Buddy.mount($('.hero1')); Buddy.set(B(), 1, true); show();
   }
   return { open };

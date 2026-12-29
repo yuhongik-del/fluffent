@@ -63,3 +63,12 @@ const DEMO_TALK = {
 };
 // 틀리지는 않았지만 더 자연스러운 말이 있는 문장. 나머지는 고칠 곳이 있는 문장이다
 const NICER = new Set(['I ate delicious ramen with my friend.', 'I finished my homework, so I was free.', 'I want to celebrate a small thing, like waking up early.', 'I am tired because I worked many hours.', 'I walk with my dog every evening.', 'Nothing special. Just work and home.', 'I am watching a drama. It is very fun.', 'Pizza is good. I like it so much.', 'I am making a presentation document.', 'I am not sure. I will tell you later.', 'I met my old friend by accident.', 'I was lost in a new neighborhood.', 'I was very surprised and happy.', 'The title is "Lucky Day".']);
+
+// 그 선택지를 말한 것이 맞는지 가르는 낱말. 이게 없으면 비슷해 보여도 다른 말이다 (라면과 피자, 금요일과 월요일)
+const DEMO_KEY = {
+  pico: [[/\bramen\b/, /\b(homework|assignments?)\b/], [/\b(ten|10) years|go way back/, /\b(alone|on my own|by myself|just me)\b/], [/\bbirthday\b/, /\b(little|small)\b|waking up early|getting up early/]],
+  puff: [[/^(?=.*\b(tired|beat|exhausted)\b).*\bwork/, /\b(good|great|well|fine)\b/], [/\b(talk|chat)\b/, /^(?=.*\bhome\b).*\b(rest|relax|stay)\b|\bstay in\b/], [/\bmusic\b/, /^(?=.*\bdog\b).*\bwalk/]],
+  zap: [[/\b(nothing|not much|same old|usual)\b/, /\b(drama|show|series)\b/], [/\b(free|time|available|down)\b/, /\b(appointment|plans?)\b/], [/\bpizza\b/, /\b(anything|whatever|you pick)\b/]],
+  earl: [[/\b(busy|hectic)\b/, /\b(good|well|great)\b/], [/\b(presentation|slides)\b/, /\binterview\b/], [/\bfriday\b/, /\bnot (sure|certain)\b/]],
+  momo: [[/\bfriend\b/, /\blost\b/], [/\b(surprised?|shook)\b/, /\b(butterfl|nervous)/], [/\blucky day\b/, /\b(can't|cannot|blank)\b/]]
+};

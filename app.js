@@ -199,7 +199,8 @@ function vMeet() {
   const show = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $('.solo').innerHTML = line(b) + face(b, 1); $('.soon span').innerHTML = face(b); };
   text(); show(); // 고를 때는 모두 얼어 있고, 녹은 모습은 작게만 보여준다
   main.onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('[data-l]'); if (b) { pick.buddy = b.dataset.b; show(); } if (l) pick.level = l.dataset.l; if (b || l) text(); };
-  Motion.lap(BUDDIES.map(b => b.id), id => { pick.buddy = id; show(); text(); });
+  const { chosen } = pick; delete pick.chosen; // 이야기에서 이미 고른 친구는 저절로 바꾸지 않는다
+  if (!chosen) Motion.lap(BUDDIES.map(b => b.id), id => { pick.buddy = id; show(); text(); });
   $('.join').onsubmit = e => { e.preventDefault(); Object.assign(S, pick); saveS(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
 }
 
@@ -436,11 +437,18 @@ const demoTurn = () => chat().log.filter(m => m.r === 'u' && !m.w).length;
 // 체험판: 두 이야기 중 무엇을 말하려는지 찾아, 준비된 문장과 견주어 보여준다
 const small = /^(i|a|an|the|to|is|am|are|was|it|my|in|of|and|so|i'm|it's)$/, gist = t => norm(t).split(' ').filter(w => w && !small.test(w));
 const share = (t, o) => { const W = new Set(gist(t)); return Math.max(...[o[0], o[1], o[4], o[5]].filter(Boolean).map(x => { const y = gist(x); return y.filter(w => W.has(w)).length / Math.max(y.length, W.size, 1); })); };
+// 낱말이 겹쳐도 뜻이 다르면 준비된 말로 보지 않는다: 열쇠 낱말, 부정, 기분, 사람과 요일이 모두 맞아야 한다
+const NOT = /\b(no|not|never|nothing|none|nobody|cannot|without|hardly)\b|n't\b/, KIN = /\b(mom|mother|dad|father|parents|sisters?|brothers?|family|boyfriend|girlfriend|husband|wife|son|daughter|boss|coworkers?|teacher|cats?|dogs?|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/g;
+const same = (t, o, key) => {
+  const a = norm(t), V = [o[0], o[1], o[4], o[5]].filter(Boolean), m = Free.mood(t); if (!key.test(a)) return false;
+  if ((a.match(KIN) || []).some(w => !V.some(x => norm(x).includes(w)))) return false;
+  return V.some(x => { const v = Free.mood(x); return NOT.test(a) === NOT.test(norm(x)) && (m === v || m === 'so' || m === 'good' && v === 'so'); });
+};
 const near = (t, o) => { const g = x => { const y = x.replace(/[^가-힣]/g, ''); return [...y].slice(1).map((ch, i) => y[i] + ch); }, B = new Set(g(o[2])); return g(t).filter(x => B.has(x)).length; };
 async function demoSend(t) {
   const id = S.buddy, c = chat(); if (Free.care(t)) return demoCare(id, c, t); if (!told(c)) return freeSend(id, c, t); const [q, qk, opts] = DEMO_TALK[id][demoTurn()], best = f => opts.map(o => [f(t, o), o]).sort((a, z) => z[0] - a[0])[0];
   if (HAN.test(t)) { const [k, o] = best(near), pick1 = k > 2 ? o : opts[started]; if (!pick1) return freeSend(id, c, t); help = { en: pick1[1] || pick1[0] }; aid(); setSay(''); return; }
-  const [k, o] = best(share); if (k < .4) return freeSend(id, c, t);
+  const [k, o] = best((t, o) => same(t, o, DEMO_KEY[id][demoTurn()][opts.indexOf(o)]) ? share(t, o) : 0); if (k < .4) return freeSend(id, c, t);
   const [raw, fixed, mean, reason, polite, casual, r, ko, items] = o, better = fixed || raw, good = [better, polite, casual].some(x => norm(x) === norm(t)), was = norm(t) === norm(raw), mine = { r: 'u', t };
   calm(); setSay('', false); pending = c; c.log.push(mine); log('<div class="m b"><div class="tx"><span class="dots"><i></i><i></i><i></i></span></div></div>');
   await new Promise(r => setTimeout(r, 900)); pending = null; Buddy.talk();
@@ -665,7 +673,7 @@ let view = '';
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
 function route() {
   if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
-  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
+  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id, chosen) { S.told = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));

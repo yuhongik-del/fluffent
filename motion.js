@@ -33,9 +33,9 @@ const Motion = (() => {
   // 한 무리가 차례로 톡톡 튄다
   const wave = (list, gap = 70) => list.forEach((e, i) => run(e, [{ transform: 'none' }, { transform: 'translateY(-16%) scale(.97,1.04)', offset: .4 }, { transform: 'scale(1.05,.94)', offset: .72 }, { transform: 'none' }], { duration: 560, delay: i * gap, easing: OUT }));
   const say = p => letters(p).forEach((c, i) => run(c, [{ transform: 'none' }, { transform: 'translateY(-.2em)', offset: .35 }, { transform: 'none' }], { duration: 460, delay: i * 26, easing: OUT }));
-  let lapT = 0; const stopLap = () => { clearInterval(lapT); lapT = 0; };
+  let lapT = 0, lapW = 0; const stopLap = () => { clearInterval(lapT); clearTimeout(lapW); lapT = lapW = 0; };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => addEventListener(k, stopLap, { passive: true })); addEventListener('pointermove', e => { if (lapT && e.target.closest?.('.join,.picks')) stopLap(); }, { passive: true });
-  function lap(ids, go) { stopLap(); if (!on()) return; let i = 0; setTimeout(() => { if (document.body.className !== 'v-meet' || lapT) return; lapT = setInterval(() => { if (document.body.className !== 'v-meet' || document.hidden) return; i++; go(ids[i % ids.length]); if (i >= ids.length) stopLap(); }, 2300); }, 900); }
+  function lap(ids, go) { stopLap(); if (!on()) return; let i = 0; lapW = setTimeout(() => { if (document.body.className !== 'v-meet' || lapT) return; lapT = setInterval(() => { if (document.body.className !== 'v-meet' || document.hidden) return; i++; go(ids[i % ids.length]); if (i >= ids.length) stopLap(); }, 2300); }, 900); }
   const V = {
     meet() {
       const h = $('.intro h1'), L = letters(h), cut = 6; L.forEach((c, i) => i < cut ? run(c, [{ transform: 'translateY(-1.5em) rotate(8deg)', opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none', opacity: 1, offset: .6 }, { transform: 'translateY(-.06em)', offset: .78 }, { transform: 'none' }], { duration: 520, delay: i * 45 }) : spring(c, 'translateY(.5em) scale(1.25,.2)', 900, 300 + (i - cut) * 45));

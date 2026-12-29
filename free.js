@@ -59,7 +59,7 @@ const Free = (() => {
     rest: [/\b(sleep|slept|sleepy|nap|tired|exhausted|rest(ed|ing)?|relax(ed|ing)?|bed|dream(ed|s)?|insomnia)\b/, { pico: ['Did you have any fun dreams lately?', '요즘 재밌는 꿈 꿨어?'], puff: ['Did you sleep okay last night?', '어젯밤엔 잘 잤어?'], zap: ["What's the plan, nap or coffee?", '계획이 뭐야, 낮잠이야 커피야?'], earl: ['How do you usually recharge?', '보통 어떻게 재충전하시나요?'], momo: ['What was your last dream about?', '마지막으로 꾼 꿈은 무슨 이야기였어?'] }, [['I slept', '잠을 이렇게 잤어'], ['I usually relax by', '보통 이렇게 쉬어']]]
   };
   const OPEN = [['I feel', '기분이 이래'], ['I want to', '이걸 하고 싶어']], SOFT = { pico: ['Do you want to talk about it?', '이야기하고 싶어?'], puff: ['Do you want to talk, or just rest?', '이야기할래, 그냥 쉴래?'], zap: ['You wanna talk about it?', '얘기하고 싶어?'], earl: ['Would you like to talk about it?', '이야기를 나누고 싶으신가요?'], momo: ['Do you want to tell me about it?', '나한테 들려줄래?'] };
-  const SAD = /\b(died|dead|death|passed away|funeral|cancer|hospital|broke up|break up|divorced?|miscarriage)\b/, CARE = /\b(kill(ing)? myself|suicid(e|al)|want(ed)? to die|wanna die|hurt(ing)? myself|self[- ]?harm|end(ing)? my life|(don't|do not) want to live)\b|자살|자해|죽고\s*싶|살고\s*싶지\s*않|살기\s*싫/i;
+  const SAD = /\b((?<!phone |battery |laptop |computer )died|(?<!phone is |battery is |laptop is |computer is )dead(?! tired)|death|passed away|funeral|cancer|(?:is|was|are|were|been|he's|she's|mom's|dad's) in (?:the )?hospital|hospitali[sz]ed|broke up|break up|divorced?|miscarriage)\b/, CARE = /\b(kill(ing)? myself|suicid(e|al)|want(ed)? to die|wanna die|hurt(ing)? myself|self[- ]?harm|end(ing)? my life|(don't|do not) want to live)\b|자살|자해|죽고\s*싶|살고\s*싶지\s*않|살기\s*싫/i;
   const BAD = /^(tired|exhausted|sad|angry|mad|upset|bored|boring|nervous|worried|anxious|stressed|stressful|hate|hated|awful|terrible|horrible|bad|worst|difficult|sick|hurt|pain|lonely|failed|fail|yelled|cry|cried|crying|scared|afraid|quit|fired|disappointed|annoyed|annoying|fight|fought|argued|unfortunately|missed|rough|tough|depressed|sorry)$/, GOOD = /^(good|great|happy|fun|amazing|awesome|nice|best|excited|enjoy|enjoyed|glad|delicious|beautiful|won|passed|finished|finally|perfect|proud|cool|wonderful|fantastic|better|lucky|relaxed|succeeded)$/;
   const low = t => ' ' + t.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function mood(t) { // but 뒤의 말이 진짜 마음이다. not good, not bad처럼 뒤집힌 말도 본다
@@ -70,22 +70,35 @@ const Free = (() => {
   const topic = t => Object.keys(TOPIC).find(k => TOPIC[k][0].test(low(t)));
   const mash = t => { const W = low(t).trim().split(' ').filter(w => /[a-z]/.test(w)); return !W.length || W.filter(w => /asdf|sdfg|qwer|zxcv|hjkl|(.)\1{3}/.test(w) || /[bcdfghjklmnpqrstvwxz]{5}/.test(w) || (w.length > 3 && !/[aeiouy]/.test(w))).length > W.length / 2; };
   // 확실한 실수만 고친다. 헷갈리면 아무 말도 하지 않는다
-  const PAST = { go: 'went', eat: 'ate', meet: 'met', see: 'saw', have: 'had', has: 'had', buy: 'bought', drink: 'drank', watch: 'watched', play: 'played', study: 'studied', work: 'worked', cook: 'cooked', visit: 'visited', sleep: 'slept', make: 'made', take: 'took', talk: 'talked', get: 'got', am: 'was', are: 'were' }, BASE = { went: 'go', ate: 'eat', met: 'meet', saw: 'see', had: 'have', bought: 'buy', drank: 'drink', slept: 'sleep', made: 'make', took: 'take', got: 'get', watched: 'watch', played: 'play', studied: 'study', worked: 'work', liked: 'like', did: 'do', knew: 'know', came: 'come', finished: 'finish' };
-  const key = o => Object.keys(o).join('|'), RULE = [
-    [new RegExp(`^((?:yesterday,? )?(?:i|we|they)) (${key(PAST)})\\b(?=[^,]*\\byesterday(?: *$|[.!,]| and\\b| but\\b)|(?<=^yesterday.*))(?!.*\\b(?:about|because|since)\\b)`, 'i'), (m, a, v) => `${a} ${PAST[v.toLowerCase()]}`, 'yesterday처럼 지난 일을 말할 땐 동사도 지난 모양으로 써요.'],
+  const PAST = { go: 'went', eat: 'ate', meet: 'met', see: 'saw', buy: 'bought', drink: 'drank', watch: 'watched', play: 'played', study: 'studied', work: 'worked', cook: 'cooked', visit: 'visited', sleep: 'slept', make: 'made', take: 'took', talk: 'talked', get: 'got' }, BASE = { went: 'go', ate: 'eat', met: 'meet', saw: 'see', had: 'have', bought: 'buy', drank: 'drink', slept: 'sleep', made: 'make', took: 'take', got: 'get', watched: 'watch', played: 'play', studied: 'study', worked: 'work', liked: 'like', did: 'do', knew: 'know', came: 'come', finished: 'finish' };
+  const key = o => Object.keys(o).join('|');
+  // yesterday가 있는 그 문장, 그 마디 안에서만 동사를 지난 모양으로 바꾼다. 습관이나 지금 이야기면 건드리지 않는다
+  const SUBJ = new RegExp(`^((?:because |but |and |so )?(?:yesterday,? )?(?:i|we|they)) (${key(PAST)})\\b`, 'i'), KEEP = /\b(every|usually|always|often|now|today|tomorrow|these days)\b|\b(from|of|about|than|since|like|until|before) yesterday\b|yesterday's/i;
+  const past = t => { const x = pastly(t); return x === t.replace(/\s+/g, ' ') ? t : x; };
+  const pastly = t => t.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(s => {
+    if (!/\byesterday\b/i.test(s) || KEEP.test(s)) return s; const lead = /^yesterday\b/i.test(s);
+    return s.split(/\s+(?=(?:because|but|and|so) (?:yesterday,? )?(?:i|we|they|he|she|it|my|the)\b)/i).map(c => {
+      const x = c.match(SUBJ); if (!x) return c; const rest = c.slice(x[0].length), gap = rest.split(/\byesterday\b/i)[0];
+      if (!lead && !/\byesterday\b/i.test(c) || /,/.test(gap) || /\b(i|we|they|he|she|what|that|who|which)\b/i.test(gap)) return c;
+      return `${x[1]} ${PAST[x[2].toLowerCase()]}${rest}`;
+    }).join(' ');
+  }).join(' ');
+  const RULE = [
+    [/^[^]*\byesterday\b[^]*$/i, past, 'yesterday처럼 지난 일을 말할 땐 동사도 지난 모양으로 써요.'],
+    [/^[^]*\b(?:i|we|they|you) has\b[^]*\byesterday\b[^]*$/i, m => KEEP.test(m) ? m : m.replace(/\b(i|we|they|you) has\b/gi, '$1 had'), 'yesterday처럼 지난 일을 말할 땐 had를 써요.'],
     [/\b(i|we|they|you) has\b/gi, '$1 have', 'I, you, we, they 뒤에는 has가 아니라 have를 써요.'],
-    [/(^|[,.] |\b(?:and|but|because) )(he|she|it) have\b/gi, '$1$2 has', 'he, she, it 뒤에는 have가 아니라 has를 써요.'],
-    [/(^|[,.] |\b(?:and|but|because) )(he|she|it) don't\b/gi, "$1$2 doesn't", "he, she, it 뒤에는 don't가 아니라 doesn't를 써요."],
+    [/(^|[,.] |(?<!\b(?:he|she|you|i|they) )\b(?:and|but|because) )(he|she|it) have\b/gi, '$1$2 has', 'he, she, it 뒤에는 have가 아니라 has를 써요.'],
+    [/(^|[,.] |(?<!\b(?:he|she|you|i|they) )\b(?:and|but|because) )(he|she|it) don't\b/gi, "$1$2 doesn't", "he, she, it 뒤에는 don't가 아니라 doesn't를 써요."],
     [new RegExp(`\\b(didn't|did not) (${key(BASE)})\\b`, 'gi'), (m, a, v) => `${a} ${BASE[v.toLowerCase()]}`, "didn't가 이미 지난 일을 뜻해서, 뒤에는 원래 모양을 써요."],
     [/\b(listen|listened|listening) (music|songs|a song)\b/gi, '$1 to $2', 'listen 뒤에는 to가 꼭 붙어요.'],
     [/\b(go|goes|went|going|come|came|get|got) to home\b/gi, '$1 home', 'home 앞에는 to를 쓰지 않아요.'],
-    [/\b(go|goes|went|going) to shopping\b/gi, '$1 shopping', '쇼핑하러 간다고 할 땐 to 없이 go shopping이에요.'],
+    [/\b(go|goes|went|going) to shopping\b(?! (?:malls?|cent(?:er|re)s?|streets?|districts?|areas?))/gi, '$1 shopping', '쇼핑하러 간다고 할 땐 to 없이 go shopping이에요.'],
     [/\b(discuss|discussed) about\b/gi, '$1', 'discuss에는 이미 “~에 대해”가 들어 있어서 about이 필요 없어요.'],
     [/\bi(?: am|'m) agree\b/gi, 'I agree', 'agree는 그 자체로 “동의하다”라서 am이 필요 없어요.'],
     [/\b(interested|interesting) (?:about|at)\b(?=.)|\b(am|was|'m) interesting in\b/gi, (m, a, b) => b ? `${b} interested in` : a.toLowerCase() === 'interested' ? 'interested in' : m, '관심이 있다고 할 땐 interested in이에요.'],
     [/\bmore better\b/gi, 'better', 'better에 이미 “더”가 들어 있어요.'],
     [/\bi very (like|love|want|enjoy)\b/gi, 'I really $1', '동사 앞에는 very 대신 really를 써요.'],
-    [/\bpeople is\b/gi, 'people are', 'people은 여러 명이라 are를 써요.'],
+    [/(^|[.!?,] |\b(?:because|and|but|so|think) )((?:many|some|most|other|these|those|korean|young) )?people is\b/gi, '$1$2people are', 'people은 여러 명이라 are를 써요.'],
     [/\bdepends? of\b/gi, m => m.replace(/of$/i, 'on'), 'depend 뒤에는 on이 와요.'],
     [/\b(informations|advices|homeworks|furnitures)\b/gi, m => m.slice(0, -1), '셀 수 없는 말이라 s를 붙이지 않아요.']
   ];
