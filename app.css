@@ -46,12 +46,10 @@ select,input[type=text],input[type=search],textarea{min-height:46px;border:0;bor
 .face{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;stroke:none;fill:#111113;transition:transform .25s var(--out)}
 .face .ln{fill:none;stroke:#111113;stroke-width:3.400}.face .sm{stroke-width:3}.face .c .ln{stroke-width:2.600}
 .face .c{display:none}.cold .face .c{display:inline;opacity:.75}.cold .face .h{display:none}.face .c [class^="ln l"]{display:none}.c0 .l0,.c1 .l1,.c2 .l2{display:inline!important}
-.face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}.chirp .mo,.hop .mo{animation:mo .42s var(--out)}@keyframes mo{30%,70%{opacity:1;transform:none}}
+.face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}.face .mo,.face .smile{transition:opacity .09s linear,transform .14s var(--out)}.yap .mo{opacity:1;transform:none}.yap .smile{opacity:0}
 .face .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.6s infinite}@keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 .alive{display:block;transform-origin:50% 78%;animation:sway 5s var(--io) infinite alternate}@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .alive .c0{animation:brr .16s linear infinite alternate}@keyframes brr{from{transform:translateX(-.18%)}to{transform:translateX(.18%)}}
-.bd.hop{animation:hop .55s var(--out)}@keyframes hop{0%{transform:none}25%{transform:scale(1.04,.95)}60%{transform:translateY(-6%) scale(.98,1.02)}100%{transform:none}}
-.bd.chirp{animation:talk .4s var(--out)}@keyframes talk{40%{transform:scale(1.012,.98)}}
 .hit{display:block;border-radius:50%;outline-offset:-10px}.mark{width:44px;height:44px;stroke-linecap:round}
 
 /* 첫 만남 */
@@ -163,7 +161,7 @@ dialog{border:0;border-radius:28px;background:var(--snow);color:var(--ink);paddi
 @media(max-width:860px){.tabs{overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}.tabs .tab{flex:none}#nav a{padding:6px 8px;min-width:56px}.drill{min-height:calc(100dvh - 290px)}.slots{font-size:var(--t1);min-height:0;line-height:1.3}.drill .pal{order:2;margin:auto auto -4%;width:min(64%,22dvh)}.drill .foot{margin-top:22px;padding:0}.steps{margin-bottom:16px}}
 @media(max-width:640px){.list li{grid-template-columns:minmax(0,1fr) auto}.list li>div:nth-child(2){grid-column:1/-1;grid-row:2}}
 @media(max-width:860px){.mine{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px;padding:4px 0 0}.gh h1{font-size:var(--t1)}.gh p{font-size:var(--t4);margin-top:8px}.plate{grid-column:1;grid-row:auto;justify-self:center;width:min(94%,40dvh);margin:8px 0}#one{min-height:112px;justify-content:start}.line1{font-size:var(--t2)}.grown>section+section{margin-top:56px}.then{grid-template-columns:1fr;gap:24px}.then p{font-size:var(--t2)}.lately{grid-template-columns:1fr;gap:48px}.days{gap:3px;min-height:110px}.crew>div{gap:0;margin:0 -8px}.crew .bd{width:124%;margin:-8% -12% -6%}.crew .word{height:15px}.crew small{margin-top:5px;font-size:var(--t6)}.shelf>div{gap:18px}.shelf button{width:100px}.log{gap:12px}
-.set #scene,.set .seg,.set .pill{display:none}#nowset:not([hidden]){display:flex;align-items:center;gap:6px;min-height:44px;margin-right:auto}#nowset span{display:grid;text-align:left;line-height:1.25}#nowset b{font-size:var(--t4)}#nowset small{font-size:var(--t6)}#nowset svg{width:20px;height:20px}.set{overflow:visible}.phone{display:block}.phone select{width:100%;border-radius:18px}
+.set #scene,.set .pill{display:none}#nowset:not([hidden]){display:flex;align-items:center;gap:6px;min-height:44px;margin-right:auto}#nowset span{display:grid;text-align:left;line-height:1.25}#nowset b{font-size:var(--t4)}#nowset small{font-size:var(--t6)}#nowset svg{width:20px;height:20px}.set{overflow:visible}.phone{display:block}.phone select{width:100%;border-radius:18px}
 .find{flex-wrap:nowrap}.find .seg{flex:none;white-space:nowrap}.find .seg button{padding:0 clamp(8px,2.900vw,12px)}.find select{padding-left:14px;min-width:0;flex:0 1 auto}.find input{flex:none}}
 @media(max-width:1180px) and (min-width:861px){.join,.join.lvl{grid-template-columns:auto auto 1fr auto}.join p{grid-column:3}.join #bars{grid-column:3;grid-row:2}.join .btn,.join.lvl .btn{grid-column:4;grid-row:1/3}.join h2,.join .soon{grid-row:1/3}.join.lvl fieldset{grid-column:1/-1;grid-row:3}.cap{font-size:var(--t5)}}
 @media(max-width:860px){.solo{width:min(100vw,31dvh);margin-top:62px}.solo .ne{font-size:var(--t4);white-space:normal;width:max-content;max-width:min(320px,88vw);text-wrap:balance}.cap{position:static;translate:none;justify-content:center;font-size:var(--t6);font-weight:650;margin-top:2px}.cap i{display:none}[aria-checked=true]>.cap{padding:2px 0;margin:0 -2px}.picks .p-momo .bd,.picks .p-zap .bd{transform:scale(1)}
@@ -256,32 +254,29 @@ html:root .lately{grid-template-columns:minmax(0,1fr)}html:root .days{gap:3px;mi
 .rules ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.rules b{display:block;font-weight:700;color:var(--ink)}.rules li{color:var(--soft)}
 @media(max-width:860px){.rules ul{grid-template-columns:1fr;gap:16px}.zz .held{margin-top:10px}.word0{margin-top:4px}.gave{margin-top:12px}.puffs{scale:.6}}
 @media(prefers-reduced-motion:reduce){.puffs i:first-child{opacity:.9;transform:translate(26px,-8px)}}
-/* 움직임: 얼면 멈추고, 녹으면 움직인다. 친구들은 공이라서 굴러다닌다. html.go 일 때만 */
+/* 움직임: 얼면 멈추고, 녹으면 움직인다. html.go 일 때만 */
 :root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
 .bd .in{position:absolute;inset:0;transform-origin:50% 76%}
-/* 친구마다 다르게 산다 */
+/* 친구마다 다르게 산다. 화면의 주인공 한 명만, 작게 숨 쉬듯 움직이고 나머지는 가만히 앉아 있다 */
 .go .alive{animation:none}
-.go .f-pico:not(.cold) .in{animation:i-pico 3.4s infinite}
-.go .f-puff:not(.cold) .in{animation:i-puff 5.2s ease-in-out infinite}
-.go .f-zap:not(.cold) .in{animation:i-zap 3.8s infinite}
-.go .f-earl:not(.cold) .in{animation:i-earl 5.4s infinite}
-.go .f-momo:not(.cold) .in{animation:i-momo 6.4s ease-in-out infinite}
-.go .f-pico:not(.cold)::before{animation:sh 3.4s infinite}
-@keyframes i-pico{0%,46%,100%{transform:none}4%{transform:scale(1.07,.9);animation-timing-function:cubic-bezier(.2,.8,.4,1)}12%{transform:translateY(-11%) scale(.96,1.05);animation-timing-function:cubic-bezier(.6,0,.8,.4)}20%{transform:scale(1.07,.91);animation-timing-function:cubic-bezier(.2,.8,.4,1)}28%{transform:translateY(-8%) rotate(5deg) scale(.97,1.04);animation-timing-function:cubic-bezier(.6,0,.8,.4)}36%{transform:scale(1.05,.94)}}
-@keyframes sh{0%,4%,20%,36%,100%{opacity:.2;transform:none}12%,28%{opacity:.1;transform:scaleX(.72)}}
-@keyframes i-puff{0%,100%{transform:scale(1.035,.965)}50%{transform:scale(.975,1.045)}}
-@keyframes i-zap{0%,100%{transform:rotate(-7deg)}8%,42%{transform:rotate(8deg);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}50%,92%{transform:rotate(-7deg);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}}
-@keyframes i-earl{0%,52%,100%{transform:none}62%,74%{transform:rotate(13deg) translateY(2.5%);animation-timing-function:cubic-bezier(.6,0,.2,1)}86%{transform:rotate(-1.5deg)}}
-@keyframes i-momo{0%,100%{transform:translate(-2.5%,0) rotate(-5deg)}25%{transform:translate(0,-5.5%) rotate(0)}50%{transform:translate(2.5%,-1%) rotate(5deg)}75%{transform:translate(0,-6.5%) rotate(0)}}
-/* 언 친구는 멈춰 있다가 가끔 나오려고 들썩인다. 고른 친구는 더 자주 */
-.go .c0 .in{animation:jolt 5.5s infinite}.go .f-puff.c0 .in{animation-delay:-1.3s}.go .f-zap.c0 .in{animation-delay:-2.6s}.go .f-earl.c0 .in{animation-delay:-3.7s}.go .f-momo.c0 .in{animation-delay:-4.6s}
-.go .picks [aria-checked=true] .c0 .in,.go .solo .c0 .in,.go .alive .c0 .in{animation:jolt 2.6s infinite}
+.go :is(.alive,.still,.solo,.drill .pal) .f-pico:not(.cold) .in{animation:i-pico 6.5s infinite}
+.go :is(.alive,.still,.solo,.drill .pal) .f-puff:not(.cold) .in{animation:i-puff 6s ease-in-out infinite}
+.go :is(.alive,.still,.solo,.drill .pal) .f-zap:not(.cold) .in{animation:i-zap 8s ease-in-out infinite}
+.go :is(.alive,.still,.solo,.drill .pal) .f-earl:not(.cold) .in{animation:i-earl 8.5s infinite}
+.go :is(.alive,.still,.solo,.drill .pal) .f-momo:not(.cold) .in{animation:i-momo 9s ease-in-out infinite}
+@keyframes i-pico{0%,30%,100%{transform:none}4%{transform:scale(1.02,.975);animation-timing-function:cubic-bezier(.2,.8,.4,1)}10%{transform:translateY(-3%) scale(.99,1.015);animation-timing-function:cubic-bezier(.6,0,.8,.4)}16%{transform:scale(1.015,.985)}}
+@keyframes i-puff{0%,100%{transform:scale(1.014,.988)}50%{transform:scale(.99,1.016)}}
+@keyframes i-zap{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
+@keyframes i-earl{0%,55%,100%{transform:none}64%,74%{transform:rotate(3.5deg) translateY(.8%);animation-timing-function:cubic-bezier(.6,0,.2,1)}}
+@keyframes i-momo{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-2%) rotate(1.4deg)}}
+/* 언 친구는 멈춰 있다가 아주 가끔 나오려고 들썩인다 */
+.go .picks [aria-checked=true] .c0 .in,.go .solo .c0 .in,.go .alive .c0 .in{animation:jolt 7s infinite}
 .go .alive .c0{animation:none}
-@keyframes jolt{0%,74%,100%{transform:none}77%{transform:rotate(-5deg)}80%{transform:rotate(5.5deg)}83%{transform:rotate(-5deg)}86%{transform:translateY(-3%) rotate(3.5deg)}90%{transform:rotate(-2deg)}}
-.go .soon .in,.go .solo .bd{animation-duration:2.6s}.go .soon .bd{animation:in1 .6s var(--spring)}@keyframes in1{from{transform:scale(.55) rotate(-60deg)}}
+@keyframes jolt{0%,88%,100%{transform:none}90%{transform:rotate(-1.6deg)}92%{transform:rotate(1.6deg)}94%{transform:rotate(-1.2deg)}96%{transform:rotate(.6deg)}}
+.go .soon .bd{animation:in1 .6s var(--spring)}@keyframes in1{from{transform:scale(.92);opacity:0}}
 /* 가리키면 인사한다 */
 @media(hover:hover) and (pointer:fine){.go .pals button:hover .rn,.go .crew button:hover .bd{animation:hey .55s var(--out)}.go .btn.xl:hover{animation:squish .5s var(--spring)}.go .logo:hover .word g>g path,.go .logo:hover .word g>g circle{animation:bob .5s var(--out) backwards}}
-@keyframes hey{35%{transform:translateY(-14%) rotate(-7deg) scale(.97,1.04)}70%{transform:scale(1.04,.95)}}@keyframes squish{from{transform:scale(1.05,.9)}}@keyframes bob{45%{transform:translateY(-13px)}}
+@keyframes hey{40%{transform:translateY(-4%) rotate(-2deg)}}@keyframes squish{from{transform:scale(1.05,.9)}}@keyframes bob{45%{transform:translateY(-13px)}}
 .logo .word g>g:nth-child(2) *{animation-delay:.035s!important}.logo .word g>g:nth-child(3) *{animation-delay:.07s!important}.logo .word g>g:nth-child(4) *{animation-delay:.105s!important}.logo .word g>g:nth-child(5) *{animation-delay:.14s!important}.logo .word g>g:nth-child(6) *{animation-delay:.175s!important}.logo .word g>g:nth-child(7) *{animation-delay:.21s!important}.logo .word g>g:nth-child(8) *{animation-delay:.245s!important}
 /* 문장 잇기: 친 글자가 튀어나오고, 다 이으면 물결친다 */
 .go .slots i.in{animation:tick .3s var(--spring)}@keyframes tick{from{transform:translateY(-.16em) scale(1.22)}}

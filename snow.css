@@ -1,16 +1,19 @@
-/* 온기: 흰색은 눈밭, 색은 온기. 언 친구 둘레는 하얗고, 녹으면 그 친구의 색이 바닥과 칸으로 번진다
+/* 온기: 흰색은 눈밭, 색은 온기. 언 친구 둘레에는 그 친구의 색이 옅게 비치고, 녹으면 바닥과 칸으로 진하게 번진다
    재질 셋: 눈밭(바탕), 눈덩이(누르거나 읽는 칸), 온기(친구가 있는 칸) */
 @property --c{syntax:"<color>";inherits:true;initial-value:#b5d6f3}
 .snowy:root{--paper:#edf3f9;--deep:#d9e4ef;--line:#cbd7e4;--glow:#e4eef8;--ice:#b5d6f3;
 --ball:0 0 0 1px #e4ecf4,0 8px 18px -16px #4f739940}
 .snowy body{background:#f5f8fc}html.snowy{background:#f5f8fc}.snowy body{min-height:100dvh}.snowy #top{background:linear-gradient(#f5f8fc 78%,#f5f8fc00)}.snowy .v-meet #top{background:linear-gradient(#e9f3fb 70%,#e9f3fb00)}
-/* 어떤 친구가 있는 칸인가. 굴러 나가는 친구는 세지 않는다 */
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted)),.snowy .meet:has(.p-pico[aria-checked=true]){--c:#ff2fa3}
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted)),.snowy .meet:has(.p-puff[aria-checked=true]){--c:#9fe32e}
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted)),.snowy .meet:has(.p-zap[aria-checked=true]){--c:#ffdc00}
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted)),.snowy .meet:has(.p-earl[aria-checked=true]){--c:#2f74ff}
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted)),.snowy .meet:has(.p-momo[aria-checked=true]){--c:#8a3bff}
-.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.cold:not(.chill):not(.ghosted)){--c:var(--ice)}
+/* 어떤 친구가 있는 칸인가. 옅어지며 나가는 친구는 세지 않는다 */
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted)),.snowy .meet:has(.p-pico[aria-checked=true]){--own:#ff2fa3;--c:#ff2fa3}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted)),.snowy .meet:has(.p-puff[aria-checked=true]){--own:#9fe32e;--c:#9fe32e}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted)),.snowy .meet:has(.p-zap[aria-checked=true]){--own:#ffdc00;--c:#ffdc00}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted)),.snowy .meet:has(.p-earl[aria-checked=true]){--own:#2f74ff;--c:#2f74ff}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted)),.snowy .meet:has(.p-momo[aria-checked=true]){--own:#8a3bff;--c:#8a3bff}
+/* 언 친구도 제 색을 품고 있다. 얼음물에 풀린 듯 옅다가, 한 마디씩 녹을수록 진해진다 */
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c0:not(.ghosted)){--c:color-mix(in srgb,var(--own) 50%,#dce9f5)}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c1:not(.ghosted)){--c:color-mix(in srgb,var(--own) 66%,#dce9f5)}
+.snowy :is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c2:not(.ghosted)){--c:color-mix(in srgb,var(--own) 82%,#dce9f5)}
 .snowy :is(.big1,.big2,.who,.drill,section.big,.meet){transition:--c .8s var(--out)}
 /* 얼린 친구: 눈과 입이 얼음에 새겨진 것처럼 */
 html.snowy:root .bd .ice{filter:none}.snowy .cold:not(.chill) .face .c{filter:drop-shadow(0 .012em 0 #fff)}.snowy .bd::before{background:color-mix(in srgb,var(--c) 45%,#16202e);opacity:.2}
