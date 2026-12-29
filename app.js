@@ -300,7 +300,19 @@ function msgHTML(m, i) {
 let openAt = -1;
 function fixHTML(m, i) {
   const c = m.c, on = openAt === i; if (!c || !(c.good || c.better)) return '';
-  return `<button class="fix" data-fix="${i}" aria-expanded="${on}"><small>${c.good ? '자연스러워요' : c.fix === true ? '이렇게 고쳐요' : c.fix === false ? '이렇게도 말해요' : '이렇게 말해요'}</small>${c.good || on ? '' : `<span lang="en">${marked(m.t, c.better)}</span>`}${IC.down}</button>${on ? `<div class="open var">${variant(m, i)}</div>` : ''}`;
+  return `<button class="fix" data-fix="${i}" aria-expanded="${on}"><small>${c.good ? '자연스러워요' : c.fix === true ? '이렇게 고쳐요' : c.fix === false ? '이렇게도 말해요' : '이렇게 말해요'}</small>${c.good || on ? '' : `<span lang="en">${marked(m.t, c.better)}</span>`}${IC.down}</button>${on ? `<div class="open var">${variant(m, i)}${toward(m, i)}</div>` : i > chat().log.length - 3 ? toward(m, i) : ''}`;
+}
+// 깊은 코칭으로 가는 버튼: 방금 한 말과 펼친 말에만 둔다. 공개 사이트의 무료 AI로는 설명이 자주 틀려서 보여주지 않는다
+const toward = (m, i) => OPEN_WEB || HAN.test(m.t) ? '' : `<button class="pill toward" data-deep="${i}">${m.deep ? '깊은 코칭 다시 보기' : m.c.good ? '어떻게 들리는지 보기' : '왜 어색했는지 보기'}</button>`;
+let deep1 = null, backTo = null; // 깊은 코칭으로 볼 말과, 돌아왔을 때 보여줄 말
+function vWhy() {
+  const { m, id } = deep1, c = chats[id], s = scene(c), i = c.log.indexOf(m), said = c.log[i - 1], k = m.c || {}; backTo = m;
+  Deep.open(main, {
+    m, id, main, esc, oops: OOPS, ice: iceOf, sample: () => sample, voice: () => !!tts,
+    ctx: `${s.id === 'free' ? 'A relaxed chat with a friendly AI character.' : `A role-play. The other person was told: ${JSON.stringify(s.set)}`} The learner should sound ${c.tone === 'polite' ? 'polite, as with strangers or at work' : 'relaxed, as between friends'}.${said?.r === 'b' ? ` Just before, the other person said: ${JSON.stringify(said.t.slice(0, 300))}` : ''} ${k.good ? 'The learner has already been told this sentence is natural; disagree only if there is a real mistake.' : `The learner has already been shown this version: ${JSON.stringify(k.better)}. Use it as "better" unless it is wrong.`}`,
+    save() { const old = c.log.filter(x => x.deep); old.slice(0, -12).forEach(x => delete x.deep); saveC(id); },
+    left: () => todo().some(f => f.t === m.t.slice(0, 160)), reward: () => grow(3), mend() { begin('again'); location.hash = 'practice'; }, leave() { location.hash = 'chat'; }
+  });
 }
 const FITS = { polite: '처음 만난 사람이나 일할 때 어울리는 말이에요.', casual: '친한 친구끼리 쓰기 좋은 말이에요.' };
 const whyOf = m => FITS[ways(m)[wayAt(m)][0]] || m.c.why;
@@ -367,6 +379,7 @@ function vChat() {
     else if (x = q('[data-use]')) setSay((ta.value ? ta.value.trimEnd() + ' ' : '') + x.dataset.use.split(',')[0] + ' ');
     else if (x = q('[data-ko]')) { const m = c.log[x.dataset.ko]; m.shown = !m.shown; swap(+x.dataset.ko); }
     else if (x = q('[data-fix]')) { const i = +x.dataset.fix, old = openAt; openAt = old === i ? -1 : i; if (old >= 0 && old !== i) swap(old); swap(i); $(`[data-fix="${i}"]`).focus({ preventScroll: true }); $(`[data-i="${i}"] .open`)?.scrollIntoView({ block: 'nearest' }); below(); }
+    else if (x = q('[data-deep]')) { deep1 = { m: c.log[+x.dataset.deep], id: S.buddy }; location.hash === '#why' ? route() : location.hash = 'why'; }
     else if (x = q('[data-again]')) { const m = c.log[retryOf = +x.dataset.again]; help = { en: ways(m)[wayAt(m)][1], msg: '이 문장을 보고 직접 써보세요' }; aid(); setSay(''); }
     else if (!DEMO && (x = q('[data-w]'))) look(x.dataset.w, c.log[+q('[data-i]').dataset.i].t);
     else if (q('#redo')) ask();
@@ -771,14 +784,15 @@ function moved(first) {
 
 // ---------- 길 찾기
 let view = '';
-const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice };
+const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice, why: vWhy };
 function route() {
-  if (pop.open) pop.close(); hush(); main.onclick = null; $('#nav').hidden = !S.buddy;
+  if (pop.open) pop.close(); hush(); Deep.stop(); main.onclick = main.onkeydown = null; $('#nav').hidden = !S.buddy;
   if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story'; $('#nav').hidden = true; scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; paintCount(); vMeet(); Motion.enter('meet'); return; }
-  view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
-  $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
+  $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
+  if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }
 function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화는 문장째로, 나머지는 횟수만큼
   if (S.dots) return casts(); S.dots = []; const kept = [];
