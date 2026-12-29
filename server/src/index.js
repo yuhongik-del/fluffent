@@ -36,21 +36,45 @@ async function* claude(env, prompt, signal) {
     }
   } catch (e) { throw e instanceof Anthropic.RateLimitError ? oops('rate_limited', 429) : e; }
 }
-async function* free(env, prompt, signal) {
+const piece = j => typeof j.response === 'string' ? j.response : j.type === 'response.output_text.delta' ? j.delta : j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
+async function* say(env, model, prompt, signal) {
   const input = { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true };
-  let out, last;
-  for (const model of env.FREE_MODELS.split(',').map(s => s.trim())) { // 무료에서 빠지거나 없어진 모델은 건너뛴다
-    try { out = await env.AI.run(model, model.includes('gpt-oss') ? { ...input, reasoning_effort: 'low' } : input, { signal }); break; }
-    catch (e) { last = e; console.error('free', model, e?.message); if (/3036|4006|daily free allocation/i.test(e?.message)) throw oops('site_limit', 429); }
-  }
-  if (!out) throw /3040|capacity/i.test(last?.message) ? oops('rate_limited', 429) : oops('failed');
-  const piece = j => typeof j.response === 'string' ? j.response : j.type === 'response.output_text.delta' ? j.delta : j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
+  const out = await env.AI.run(model, model.includes('gpt-oss') ? { ...input, reasoning_effort: 'low' } : input, { signal });
   if (!(out instanceof ReadableStream)) { yield piece(out); return; }
   let rest = '';
   for await (const chunk of out.pipeThrough(new TextDecoderStream())) {
     const lines = (rest + chunk).split('\n'); rest = lines.pop();
     for (const l of lines) { const d = l.startsWith('data:') && l.slice(5).trim(); if (d && d !== '[DONE]') yield piece(JSON.parse(d)) || ''; }
   }
+}
+// 첫 모델이 늦으면 다음 모델에게도 묻고, 첫 글자를 먼저 보낸 쪽을 쓴다. 늦은 쪽은 멈춘다.
+// 빠지거나 없어진 모델은 바로 건너뛴다. 한꺼번에 묻는 건 둘까지
+function race(env, prompt, signal, who) {
+  const left = env.FREE_MODELS.split(',').map(s => s.trim()), runs = [];
+  return new Promise((ok, no) => {
+    let live = 0, over = false, late;
+    const end = f => { if (over) return; over = true; clearTimeout(late); f(); };
+    const go = () => {
+      clearTimeout(late); if (over) return; const model = left.shift();
+      if (!model) { if (!live) end(() => no()); return; }
+      const stop = new AbortController(), run = { stop }; runs.push(run); live++;
+      signal.addEventListener('abort', () => stop.abort());
+      (async () => {
+        const words = say(env, model, prompt, stop.signal);
+        for (;;) { const { done, value } = await words.next(); if (done) throw new Error('empty'); if (value) return { first: value, words }; }
+      })().then(r => end(() => { who.model = model; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
+        live--; if (over) return; run.why = e?.message || ''; console.error('free', model, run.why);
+        if (/3036|4006|daily free allocation/i.test(run.why)) return end(() => { runs.forEach(x => x.stop.abort()); no(oops('site_limit', 429)); });
+        go();
+      });
+      if (runs.length < 2) late = setTimeout(go, +env.LATE || 5000);
+    };
+    go();
+  }).catch(e => { throw e || (/3040|capacity/i.test(runs.at(-1)?.why) ? oops('rate_limited', 429) : oops('failed')); });
+}
+async function* free(env, prompt, signal, who) {
+  const { first, words } = await race(env, prompt, signal, who);
+  yield first; yield* words;
 }
 
 export default {
@@ -68,7 +92,7 @@ export default {
     const full = await env.COUNTER.get(env.COUNTER.idFromName('all')).take(req.headers.get('cf-connecting-ip') || '', +env.PER_VISITOR, +env.PER_DAY);
     if (full) return no(full, 429);
 
-    const stop = new AbortController(), words = (env.ANTHROPIC_API_KEY && env.MODEL ? claude : free)(env, prompt, stop.signal);
+    const stop = new AbortController(), who = {}, t0 = Date.now(), words = (env.ANTHROPIC_API_KEY && env.MODEL ? claude : free)(env, prompt, stop.signal, who);
     const next = async () => { for (;;) { const { done, value } = await words.next(); if (done) return null; if (value) return value; } };
     let first; // 첫 글자가 와야 답을 시작한다. 그 전에 실패하면 이유를 알려준다
     try { first = await next(); } catch (e) { console.error('ai', e?.status || '', e?.message); return no(e?.code || 'failed', e?.code && e.status || 502); }
@@ -78,6 +102,6 @@ export default {
       start(c) { c.enqueue(en.encode(first)); },
       async pull(c) { try { const t = await next(); t === null ? c.close() : c.enqueue(en.encode(t)); } catch (e) { console.error('ai', e?.name); c.error(e); } },
       cancel() { stop.abort(); }
-    }), { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+    }), { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-ai': `${who.model || 'claude'} ${Date.now() - t0}ms`, 'access-control-expose-headers': 'x-ai' } });
   }
 };

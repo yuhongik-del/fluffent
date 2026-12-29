@@ -7,7 +7,7 @@ const OOPS = `<p class="oops">${DEMO ? '준비된 말로 대답하는 체험판�
 const ROUND = DEMO ? 15 : 50; // 이만큼 말하면 내 캐릭터 한 명이 완성된다. 체험판은 다섯 친구에게 세 마디씩
 // 공개 사이트의 AI: claude.ai의 sample과 같은 모양으로 쓴다
 async function remote(prompt, { signal, onText } = {}) {
-  let r; try { r = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }), signal }); } catch (e) { throw signal?.aborted ? e : { code: 'offline' }; }
+  let r; try { r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ prompt }), signal }); } catch (e) { throw signal?.aborted ? e : { code: 'offline' }; }
   if (!r.ok) throw { code: (await r.json().catch(() => ({}))).code || 'failed' };
   const rd = r.body.getReader(), de = new TextDecoder(); let text = '';
   for (;;) { const { done, value } = await rd.read(); if (done) break; text += de.decode(value, { stream: true }); onText?.({ text }); }
@@ -381,10 +381,11 @@ function log(extra = '') {
   $$('.who .pals5 button').forEach(x => x.innerHTML = badge(x.dataset.b));
   $('.warm').textContent = asleep(b.id) ? `${coldWord(b.id)}. 한 마디면 ${temp(b.id) === 'ice' ? '녹아요' : '따뜻해져요'}` : met < THAW ? `${['세', '두', '한'][met]} 마디만 더 하면 녹아요` : met === THAW && !DEMO ? '얼음이 다 녹았어요!' : `${b.name}에게 ${met}마디 건넸어요`; $('.warm').classList.toggle('new', met === THAW && !DEMO && !asleep(b.id)); aid(); paintMe(); rest(); Motion.said(l);
   if (was && Motion.on() && matchMedia('(max-width:860px)').matches) { const r = hit.getBoundingClientRect(); hit.animate([{ transform: `translate(${was.x + was.width / 2 - r.x - r.width / 2}px,${was.y + was.height / 2 - r.y - r.height / 2}px) scale(${was.width / r.width})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.77,0,.175,1)' }); } }
+let top0 = 0; // 마지막으로 맞춰둔 자리. 그대로면 읽던 사람이 움직이지 않은 것
 function rest() { // 새 말이 오면 어디를 보여줄까
   const l = $('#log'), g = chat().log; l.scrollTop = l.scrollHeight;
   const u = g.at(-1)?.r === 'b' && g.at(-2)?.r === 'u' && $(`[data-i="${g.length - 2}"]`, l); if (u) { const L = l.getBoundingClientRect(), y = e => e.getBoundingClientRect(), r = y($(`[data-i="${g.length - 1}"] .tx`, l)), mine = y(u).top - L.top - 8; // 내 말부터 보이되, 자리가 모자라면 친구의 대답이 먼저다
-    l.scrollTop += Math.min(0, Math.max(mine, Math.min(r.bottom - L.bottom + 14, r.top - L.top - 8))); } below();
+    l.scrollTop += Math.min(0, Math.max(mine, Math.min(r.bottom - L.bottom + 14, r.top - L.top - 8))); } top0 = l.scrollTop; below();
 }
 const below = () => { const l = $('#log'); if (l) $('#down').hidden = l.scrollHeight - l.scrollTop - l.clientHeight < 130; };
 function paintAI() { const s = $('#send'); if (!s) return; $('#noai')?.remove(); if (aiState === 'none' && !DEMO) { $('#log').insertAdjacentHTML('beforeend', '<p class="err" id="noai">AI 대화는 claude.ai에서 로그인하고 열었을 때 할 수 있어요. 표현장은 지금도 쓸 수 있어요.</p>'); } }
@@ -411,7 +412,7 @@ async function toEnglish(t) {
 }
 // AI가 대답하지 못한 까닭
 const why = e => ({ day_limit: '오늘은 이야기를 많이 나눴어요. 아침 9시부터 다시 이어갈 수 있어요. 그동안 문장 잇기는 계속할 수 있어요.', site_limit: '오늘 준비된 대화를 모두가 다 썼어요. 아침 9시에 다시 열려요. 문장 잇기는 지금도 할 수 있어요.', rate_limited: '지금은 이야기를 너무 많이 나눴어요. 조금 뒤에 다시 시도해주세요.', not_granted: 'AI 사용을 허락해야 친구가 대답할 수 있어요.' })[e?.code || e?.name];
-const FORMAT = `Write the character's reply in English only, then a line containing only ===, then one JSON object and nothing else:
+const FORMAT = `Write the character's reply in English only, then a line containing only ===, then one JSON object on a single line, with no line breaks or indentation, and nothing else:
 {"ko":"natural Korean translation of your reply","coach":{"good":true or false,"fix":true if the learner's last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner's last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short","why":"one or two warm, specific Korean sentences (해요체) on what changes and why it sounds more native; if good is true say what worked","polite":"formal/polite version","casual":"version for close friends, contractions or slang welcome"},"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}],"starts":[{"en":"first 3-5 words of a possible answer to your reply, cut right before the part the learner fills in, so the direction is clear (\"I've been watching\", never just \"It has\" or \"I was\")","ko":"Korean meaning of the whole answer it could begin, short"}]}
 "starts" holds exactly 3 clearly different answers the learner could give.`;
 // 이번 차례에 친구가 할 일. 같은 틀이 되풀이되지 않게 차례마다 조금씩 다르다
@@ -466,10 +467,17 @@ const IRR = { ran: 'run', running: 'run', hung: 'hang', put: 'put', putting: 'pu
 const stem = t => IRR[t] || t.replace(/(ing|ed|s)$/, '').replace(/e$/, '');
 const said1 = (p, t) => { const f = x => ' ' + norm(x.replace(/\bI am\b/gi, "I'm")).split(' ').map(stem).join(' ') + ' '; return f(t).includes(f(p)); };
 const cut = t => t.split(/\n\s*={3,}/)[0].replace(/\n\s*=*\s*$/, '').replace(/\*+/g, '').trim();
+const extras = (j, str = x => typeof x === 'string' ? x : '') => ({ ko: kor(j.ko), items: (Array.isArray(j.items) ? j.items : []).filter(x => x && str(x.en) && kor(x.ko)).slice(0, 3).map(x => ({ en: str(x.en), ko: kor(x.ko), kind: KW(x.kind), tone: TW(x.tone), ex: str(x.ex), tip: kor(x.tip) })), starts: (Array.isArray(j.starts) ? j.starts : []).filter(x => x && str(x.en).trim()).slice(0, 3).map(x => ({ en: str(x.en).replace(/[.…\s]+$/, ''), ko: kor(x.ko) })) });
+// 아직 쓰는 중인 JSON에서 다 적힌 값 하나만 먼저 꺼낸다
+function bitOf(raw, key) {
+  const at = raw.match(new RegExp(`"${key}"\\s*:\\s*(?=["{])`)); if (!at) return;
+  const s = raw.slice(at.index + at[0].length); let deep = 0, q = false;
+  for (let i = 0; i < s.length; i++) { const x = s[i]; if (q && x === '\\') { i++; continue; } if (x === '"') q = !q; else if (!q && x === '{') deep++; else if (!q && x === '}') deep--; if (!q && !deep) { try { return JSON.parse(s.slice(0, i + 1)); } catch { return; } } }
+}
 function finish(id, c, mine, reply, j) {
     const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '';
     if (k && (k.good === true || str(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: str(k.better), mean: kor(k.mean), why: kor(k.why), polite: str(k.polite), casual: str(k.casual) };
-    c.log.push({ r: 'b', t: reply, ko: kor(j.ko), items: (Array.isArray(j.items) ? j.items : []).filter(x => x && str(x.en) && kor(x.ko)).slice(0, 3).map(x => ({ en: str(x.en), ko: kor(x.ko), kind: KW(x.kind), tone: TW(x.tone), ex: str(x.ex), tip: kor(x.tip) })), starts: (Array.isArray(j.starts) ? j.starts : []).filter(x => x && str(x.en).trim()).slice(0, 3).map(x => ({ en: str(x.en).replace(/[.…\s]+$/, ''), ko: kor(x.ko) })) });
+    c.log.push({ r: 'b', t: reply, ...extras(j) });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
     if (DEMO && S.dots.some(d => BUDDIES[d[0]]?.id === id && d[1] === mine.t.slice(0, 160))) { if (!mine.w) thaw(id, mine.t); saveS(); show3D(); Buddy.hop(); return; } // 체험판에서 같은 말을 다시 쓰면 점은 그대로
     if (mine.w) { if (mine.c?.good) S.total.good++; delete mine.w; saveC(id); saveS(); return; } // 홈에서 녹인 말은 무늬를 이미 받았다
@@ -547,18 +555,31 @@ async function demoCare(id, c, t) {
 }
 async function ask() {
   const id = S.buddy, c = chat(), b = buddy(), mine = c.log[c.log.length - 1]; if (!sample || pending || mine?.r !== 'u') return;
-  ctl = new AbortController(); pending = c; const at0 = c.scene, live = () => chat() === c && c.scene === at0 && $('#log');
-  log('<div class="m b" id="live"><div class="tx" lang="en"><span class="dots" role="status" aria-label="생각하는 중"><i></i><i></i><i></i></span></div></div>'); sendLook();
-  let fail = '', full = false;
+  const my = ctl = new AbortController(); pending = c; const at0 = c.scene, live = () => chat() === c && c.scene === at0 && $('#log'), look = t => { const e = live() && $('#live .wait1'); if (e && e.textContent !== t) e.textContent = t; };
+  log('<div class="m b" id="live"><div class="tx" lang="en"><span class="dots" role="status" aria-label="생각하는 중"><i></i><i></i><i></i></span></div><p class="wait1" role="status"></p></div>'); sendLook();
+  const slow = setTimeout(() => look(`${ga(b)} 할 말을 고르고 있어요`), 3000);
+  let fail = '', full = false, all = '', m = null;
+  const raw = () => all.slice(all.indexOf('===')), show = () => { pending = null; if (live()) log(); else aid(); sendLook(); };
+  // 대답과 교정이 오면 바로 보여주고 다음 말을 받는다. 표현과 이어 말하기는 뒤따라 채운다
+  const land = j => { finish(id, c, mine, cut(all), j); m = c.log.at(-1); if (ctl === my) ctl = null; show(); };
   try {
-    const r = await sample(prompt(c, b), { cache: false, signal: ctl.signal, onText({ text }) { const t = cut(text); if (live() && $('#live') && t && t !== 'Thinking...') { $('#live .tx').textContent = t; const l = $('#log'); l.scrollTop = l.scrollHeight; Buddy.talk(); } } });
-    const reply = cut(r.text), raw = r.text.slice(r.text.indexOf('===')); let j = {}; try { j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch {}
-    if (!reply) throw { code: 'empty' };
-    finish(id, c, mine, reply, j);
+    const r = await sample(prompt(c, b), { cache: false, signal: my.signal, onText({ text }) {
+      if (m || my.signal.aborted) return; all = text; const t = cut(text); if (!t || t === 'Thinking...') return; clearTimeout(slow);
+      const done = /\n\s*={3,}/.test(text), coach = done && bitOf(raw(), 'coach'); if (coach) return land({ ko: bitOf(raw(), 'ko'), coach });
+      if (live() && $('#live')) { const x = $('#live .tx'); if (x.textContent !== t) { x.textContent = t; Buddy.talk(); } look(done ? '내 문장을 살펴보고 있어요' : ''); const l = $('#log'); l.scrollTop = l.scrollHeight; }
+    } });
+    all = r.text; let j = {}; try { j = JSON.parse(raw().slice(raw().indexOf('{'), raw().lastIndexOf('}') + 1)); } catch {}
+    if (!m) { if (!cut(all)) throw { code: 'empty' }; land(j); return; }
+    Object.assign(m, extras({ ko: m.ko, ...j })); saveC(id);
+    const i = c.log.indexOf(m), l = live(), e = l && i >= 0 && $(`[data-i="${i}"]`, l); if (!e) return;
+    const still = i === c.log.length - 1 && !e.contains(document.activeElement) && Math.abs(l.scrollTop - top0) < 2;
+    if (m.items.length) e.insertAdjacentHTML('beforeend', `<div class="under">${m.items.map(w => saveBtn(w)).join('')}</div>`); aid(); if (still) rest(); else below();
   } catch (e) {
-    full = /^(day|site)_limit$/.test(e?.code); fail = why(e) || (ctl.signal.aborted ? '대답을 멈췄어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요.');
-  }
-  pending = null; if (live()) { log(fail ? `<div class="err" role="alert"><p>${fail}</p><div class="acts2">${full ? '<a class="pill" href="#practice">문장 잇기 하러 가기</a>' : ''}<button class="pill" id="redo">다시 받기</button></div></div>` : ''); } else aid(); sendLook();
+    if (m) return; // 뒤따르던 것만 놓쳤다. 대답과 교정은 이미 보여줬다
+    if (!my.signal.aborted && /\n\s*={3,}/.test(all) && cut(all)) return land({ ko: bitOf(raw(), 'ko') });
+    full = /^(day|site)_limit$/.test(e?.code); fail = why(e) || (my.signal.aborted ? '대답을 멈췄어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요.');
+    pending = null; if (live()) log(`<div class="err" role="alert"><p>${fail}</p><div class="acts2">${full ? '<a class="pill" href="#practice">문장 잇기 하러 가기</a>' : ''}<button class="pill" id="redo">다시 받기</button></div></div>`); else aid(); sendLook();
+  } finally { clearTimeout(slow); }
 }
 function options() {
   pop.innerHTML = `<h2 id="popt">대화 설정</h2><fieldset class="phone" style="margin-top:12px"><legend>친구</legend><div class="pals5">${BUDDIES.map(x => `<button aria-pressed="${x.id === S.buddy}" aria-label="${x.name}, ${x.tag}" data-pal="${x.id}">${badge(x.id)}</button>`).join('')}</div></fieldset><fieldset class="phone" style="margin-top:14px"><legend>상황</legend><select id="pscene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === chat().scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select></fieldset><fieldset style="margin-top:18px"><legend>연습할 말투</legend><div class="row">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button class="tab" data-pt="${t[0]}" aria-pressed="${chat().tone === t[0]}">${t[1]}</button>`).join('')}</div><p class="s" style="margin-top:8px">친구와 상황에 맞춰 저절로 골라져요.</p></fieldset><fieldset style="margin-top:18px"><legend>내 영어 수준</legend><div class="row">${LEVELS.map(l => `<button class="tab" data-lv="${l[0]}" aria-pressed="${S.level === l[0]}">${l[1]}</button>`).join('')}</div></fieldset>
