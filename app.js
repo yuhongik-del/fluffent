@@ -310,12 +310,14 @@ const head = o => (o[1] || o[0]).split(' ').slice(0, 2).join(' ').replace(/[.,!?
 function starts() { const c = chat(), m = c.log.at(-1); if (m?.r !== 'b') return []; return DEMO ? told(c) ? heads(DEMO_TALK[S.buddy][demoTurn()]) : m.starts || [] : m.starts || (m.open ? scene(c).starts || heads(DEMO_TALK[S.buddy][0]) : []); }
 function aid() {
   const el = $('#aid'); if (!el) return; if (pending) { el.innerHTML = ''; return; }
+  if (help?.list) { el.innerHTML = `<div class="start"><p><span role="status">똑같은 말은 아직 없어요. 가까운 문장을 골라보세요</span><button class="link" data-close>닫기</button></p><div class="opens">${help.list.map((x, i) => `<button data-near="${i}"><b>${esc(x.ko)}</b><small lang="en">${esc(x.en)}</small></button>`).join('')}</div></div>`; return; }
   if (help) { el.innerHTML = `<div class="help"><p><span role="status">${help.msg || (help.wait ? '영어로 바꾸는 중이에요' : '영어로는 이렇게 말해요. 따라 써보세요')}</span><button class="link" data-close>닫기</button></p>${help.wait ? '' : '<p class="en" id="ghost" lang="en"></p>'}</div>`; ghost(); return; }
   const c = chat(), s = starts(), use = DEMO ? [] : S.use || [], on = s[started];
   el.innerHTML = s.length || use.length || note ? `<div class="start"><p><span role="status">${note || (on ? '뒤를 이어서 써보세요' : c.log.some(m => m.r === 'u') ? '이렇게 이어가볼까요?' : '이렇게 시작해볼까요?')}</span>${on?.full ? '<button class="link" data-show>문장 보기</button>' : ''}</p>${s.length || use.length ? `<div class="opens" ${use.length ? 'id="use"' : ''}>${s.map((x, i) => `<button data-s="${i}" aria-pressed="${i === started}"><b lang="en">${esc(x.en)}…</b><small>${esc(x.ko)}</small></button>`).join('')}${use.map(t => `<button data-use="${esc(t)}"><b lang="en">${esc(t)}</b><small>연습한 말 써먹기</small></button>`).join('')}</div>` : ''}</div>` : '';
 }
 function ghost() { const e = $('#ghost'); if (!e) return; const typed = norm(draft).split(' '); let k = 0; e.innerHTML = help.en.split(' ').map(w => { const ok = norm(w) === typed[k]; if (ok) k++; return `<i class="${ok ? 'ok' : ''}">${esc(w)}</i>`; }).join(' '); }
-function sendLook() { const s = $('#send'); if (!s) return; const stop = pending && !DEMO, k = !stop && HAN.test(draft); s.innerHTML = stop ? IC.stop : k ? '영어로 바꾸기' : IC.send; s.setAttribute('aria-label', stop ? '멈추기' : k ? '영어로 바꾸기' : '보내기'); }
+const KOBTN = DEMO ? '영어 문장 찾기' : '영어로 바꾸기';
+function sendLook() { const s = $('#send'); if (!s) return; const stop = pending && !DEMO, k = !stop && HAN.test(draft); s.innerHTML = stop ? IC.stop : k ? KOBTN : IC.send; s.setAttribute('aria-label', stop ? '멈추기' : k ? KOBTN : '보내기'); }
 function setSay(t, focus = true) { const a = $('#say'); a.value = t; a.oninput(); if (focus) { a.focus(); a.setSelectionRange(t.length, t.length); } }
 const calm = () => { started = -1; help = null; note = ''; retryOf = null; };
 function vChat() {
@@ -329,7 +331,7 @@ function vChat() {
   preview($('.pals5'), id => { const x = buddy(id), el = $('.fit'); if (el) el.innerHTML = `<b>${x.name}, ${x.tag}</b><span>${x.want} 잘 맞아요</span>`; });
   main.oninput = e => { const i = e.target.dataset?.dial; if (i === undefined) return; const m = c.log[i]; m.v = turn(e.target, wayNames(m)); const el = $(`[data-i="${i}"] .var`), w = ways(m)[m.v]; $('.en', el).innerHTML = marked(m.t, w[1]); $('.why', el).textContent = whyOf(m); $('.under', el).outerHTML = wayBtns(m, i); saveC(S.buddy); };
   const ta = $('#say'); ta.value = draft; const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }; fit();
-  ta.oninput = () => { draft = ta.value; fit(); sendLook(); if (help) ghost(); else if (note) { note = ''; aid(); } }; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+  ta.oninput = () => { draft = ta.value; fit(); sendLook(); if (help?.list) { if (!HAN.test(draft)) { help = null; aid(); } } else if (help) ghost(); else if (note) { note = ''; aid(); } }; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
   $('.type').onsubmit = e => { e.preventDefault(); pending ? ctl?.abort() : send(); };
   $('#log').onscroll = below; $('#down').onclick = () => $('#log').scrollTo({ top: 1e6, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (!DEMO) { $('#scene').onchange = e => setScene(e.target.value); $('#nowset').onclick = $('#opt').onclick = options; }
@@ -341,6 +343,7 @@ function vChat() {
     else if (x = q('[data-tone]')) { setTone(x.dataset.tone); toast(c.tone === 'polite' ? '이제 예의를 갖춰 이야기해요.' : '이제 친구처럼 편하게 이야기해요.'); }
     else if (x = q('[data-s]')) { const s = starts(), old = s[started], v = ta.value.trim(), plain = !v || v === old?.en; started = +x.dataset.s; note = ''; const y = $('.opens').scrollLeft; aid(); $('.opens').scrollLeft = y; if (plain) setSay(s[started].en + ' '); else ta.focus(); }
     else if (q('[data-show]')) { help = { en: starts()[started].full }; aid(); ta.focus(); }
+    else if (x = q('[data-near]')) { const k = help.list[+x.dataset.near]; help = { en: k.en, msg: `“${esc(k.ko)}”, 영어로는 이렇게 말해요` }; setSay(''); aid(); }
     else if (q('[data-close]')) { help = null; retryOf = null; aid(); if (!$('.type').hidden) ta.focus(); }
     else if (x = q('[data-use]')) setSay((ta.value ? ta.value.trimEnd() + ' ' : '') + x.dataset.use.split(',')[0] + ' ');
     else if (x = q('[data-ko]')) { const m = c.log[x.dataset.ko]; m.shown = !m.shown; swap(+x.dataset.ko); }
@@ -447,7 +450,7 @@ const same = (t, o, key) => {
 const near = (t, o) => { const g = x => { const y = x.replace(/[^가-힣]/g, ''); return [...y].slice(1).map((ch, i) => y[i] + ch); }, B = new Set(g(o[2])); return g(t).filter(x => B.has(x)).length; };
 async function demoSend(t) {
   const id = S.buddy, c = chat(); if (Free.care(t)) return demoCare(id, c, t); if (!told(c)) return freeSend(id, c, t); const [q, qk, opts] = DEMO_TALK[id][demoTurn()], best = f => opts.map(o => [f(t, o), o]).sort((a, z) => z[0] - a[0])[0];
-  if (HAN.test(t)) { const [k, o] = best(near), pick1 = k > 2 ? o : opts[started]; if (!pick1) return freeSend(id, c, t); help = { en: pick1[1] || pick1[0] }; aid(); setSay(''); return; }
+  if (HAN.test(t)) return demoKo(t, opts.map((o, i) => [i === started ? 99 : near(t, o), o]).filter(x => x[0] > 2).sort((a, z) => z[0] - a[0]).map(x => [x[1][2], x[1][1] || x[1][0]]));
   const [k, o] = best((t, o) => same(t, o, DEMO_KEY[id][demoTurn()][opts.indexOf(o)]) ? share(t, o) : 0); if (k < .4) return freeSend(id, c, t);
   const [raw, fixed, mean, reason, polite, casual, r, ko, items] = o, better = fixed || raw, good = [better, polite, casual].some(x => norm(x) === norm(t)), was = norm(t) === norm(raw), mine = { r: 'u', t };
   calm(); setSay('', false); pending = c; c.log.push(mine); log('<div class="m b"><div class="tx"><span class="dots"><i></i><i></i><i></i></span></div></div>');
@@ -456,8 +459,17 @@ async function demoSend(t) {
   if (view === 'chat') { if (chat() === c) log(); else aid(); }
 }
 // 준비된 이야기에 없는 말: 무엇이든 받아준다
+// 한국어: 다 알아들었을 때만 바꿔주고, 아니면 가까운 문장을 뜻과 함께 보여준다. 고르는 건 사람이 한다
+function demoKo(t, more = []) {
+  const han = x => x.replace(/[^가-힣]/g, ''), it = more.find(m => han(m[0]) === han(t)), r = it ? { en: it[1] } : Ko.find(t, more); help = null; note = ''; started = -1;
+  if (r.en) { help = { en: r.en, msg: `“${esc(t)}”, 영어로는 이렇게 말해요` }; setSay(''); }
+  else if (r.who) { setSay(r.who + ' '); note = `이 말은 통째로 바꾸지 못해요. “${r.who}” 뒤를 이어보세요`; }
+  else if (r.list.length) help = { list: r.list };
+  else note = '아직 모르는 말이에요. 더 짧게 쓰거나, 아는 단어 하나만 영어로 써도 돼요';
+  aid();
+}
 async function freeSend(id, c, t) {
-  if (HAN.test(t)) { const en = Free.korean(t); help = en ? { en, msg: '비슷한 쉬운 문장이에요. 바꿔가며 써보세요' } : null; note = en ? '' : '이 말은 아직 영어로 못 바꿔요. 아는 단어 하나만 영어로 써도 돼요'; if (en) setSay(''); aid(); return; }
+  if (HAN.test(t)) return demoKo(t);
   if (Free.mash(t)) { help = null; note = '영어로 읽히지 않아요. 한 단어라도 괜찮아요'; aid(); return; }
   const { r, ko, items, starts, coach } = Free.reply(id, buddy(id).name, t, c.log), mine = { r: 'u', t, f: 1 };
   await thinking(c, mine); finish(id, c, mine, r, { ko, items, starts, coach }); if (view === 'chat') { if (chat() === c) log(); else aid(); }
