@@ -1,0 +1,17 @@
+{
+  // Cloudflare가 이 저장소를 통째로 가져가도 사이트가 아니라 대화 서버가 올라가게 한다
+  "name": "fluffent",
+  "main": "server/src/index.js",
+  "build": { "command": "npm install --prefix server --omit=dev --no-audit --no-fund" },
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE": "https://yuhongik-del.github.io", // 이 주소에서 온 말만 받는다
+    "PER_VISITOR": "20", // 한 사람이 하루에 할 수 있는 말
+    "PER_DAY": "300", // 모두 합쳐 하루에 받는 말 (무료 AI 한도가 먼저 찰 수 있다)
+    "FREE_MODELS": "@cf/openai/gpt-oss-120b, @cf/openai/gpt-oss-20b, @cf/meta/llama-3.3-70b-instruct-fp8-fast" // 앞에서부터 써본다
+  },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
+}
