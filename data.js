@@ -62,7 +62,7 @@ const WAIT = {
   momo: { chill: ["“Snow began to fall, and still she waited…”", '“눈이 내리기 시작했지만, 그 애는 계속 기다렸어…”'], ice: ["“A hundred winters passed inside the ice…”", '“얼음 속에서 백 번의 겨울이 지났어…”'], back: ["“Then one warm voice melted it all.”", '“그때 따뜻한 목소리 하나가 모두 녹였어.”'], en: 'once in a blue moon', ko: '아주 가끔', do: '아주 가끔만 하는 일을 말해보세요', ok: /\bonce in a blue moon\b/i }
 };
 // 공개 사이트의 AI 대화 서버 주소(server/README.md). 비어 있으면 준비된 이야기로 체험한다
-const AI_URL = '';
+const AI_URL = 'https://fluffent.yuhongik.workers.dev';
 const BARS = ['질문', '텐션', '말 길이', '격식'];
 
 // 문장 잇기 연습. [표현, 뜻, 문장, 문장 뜻, 쓰임]

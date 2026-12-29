@@ -14,6 +14,8 @@ async function remote(prompt, { signal, onText } = {}) {
   if (!text.trim()) throw { code: 'empty' }; return { text };
 }
 remote.json = async q => { const { text: t } = await remote(q); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); };
+// 무료 AI는 한국어 설명에 한자나 일본어를 섞을 때가 있다. 그런 문장은 빼고 보여준다
+const kor = x => typeof x === 'string' ? x.split(/(?<=[.!?])\s+/).filter(t => !/[\u3040-\u30ff\u3400-\u9fff]/.test(t)).join(' ') : '';
 const main = $('#main'), pop = $('#pop');
 const IC = {
   say: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3.500l4.500 4V6L7.500 10zM15.500 9.300a4 4 0 0 1 0 5.400M18 7a7.500 7.500 0 0 1 0 10"/></svg>',
@@ -240,8 +242,8 @@ function vHome(picked) {
   woke = null; peek = 0; const cool = () => asleep(S.buddy);
   if (DEMO && picked !== true && !cool() && over(S.buddy) && fresher()) { S.buddy = fresher().id; saveS(); }
   const b = buddy(), ice = iceOf(b.id), met = S.met[b.id] || 0, d = DAILY[Math.floor(Date.now() / 864e5) % DAILY.length], n = due().length, w = { en: d[0], ko: d[1], kind: d[2], tone: d[3], ex: d[4], tip: d[5] }, N = S.dots.length, now = N && N % ROUND === 0 ? ROUND : N % ROUND, st = streak();
-  const sc = todayScene(), c = chat(), here = !DEMO && c.scene === sc.id, talked = c.log.some(m => m.r === 'u'), said = quest('msg'), typed = quest('type'), got = quest('save');
-  const last = c.log.filter(m => m.r === 'b').at(-1), hi = DEMO ? (talked ? [last.t, last.ko] : [b.hi, b.hiKo]) : here && talked ? [last.t, last.ko] : [sc.ask || sc.hi, sc.ko];
+  const sc = todayScene(), c = chat(), free1 = !DEMO && !!ice, here = !DEMO && (free1 || c.scene === sc.id), talked = c.log.some(m => m.r === 'u'), said = quest('msg'), typed = quest('type'), got = quest('save');
+  const last = c.log.filter(m => m.r === 'b').at(-1), hi = DEMO || free1 ? (last ? [last.t, last.ko] : (o => [o.t, o.ko])(opener(c, b))) : here && talked ? [last.t, last.ko] : [sc.ask || sc.hi, sc.ko];
   const zz = cool(); if (zz) hi.splice(0, 2, ...WAIT[b.id][temp(b.id)]);
   const cat = todo().length ? 'again' : todayDrill(), one = deal(cat)[0], fx = one.fix, host = buddy(one.who || DRILLS[cat].who);
   // 할 일은 한 번에 하나: 대화 → 문장 잇기 → 끝. 지금 할 일만 큰 자리와 검은 버튼을 갖는다
@@ -252,7 +254,7 @@ function vHome(picked) {
   const head = ice ? (met ? [`${num[THAW - met]} 마디면<br>${ga(b)} 녹아요`, `${b.name}의 얼음이 녹고 있어요. 이어서 말을 건네보세요.`] : [first ? `${reul(b)} ${S.tried ? '진짜로' : '한번'}<br>녹여볼까요?` : `이번엔 ${reul(b)}<br>녹여볼까요?`, first && S.tried ? '아까는 연습이었어요. 이번엔 직접 쓴 영어로 녹여요.' : `${b.name}에게 영어로 말을 건네면 얼음이 녹아요.`])
     : [DEMO ? DEMO_GO[b.id] : sc.go, `${now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : `${b.name}${ko(b)} 이야기하며 오늘 할 말을 채워보세요.`}${st > 1 ? ` ${st}일째 이어가는 중이에요.` : ''}`];
   const talkNow = () => `<div class="big1${zz ? ' zz' : ''}"><div class="hd">${zz ? coldHd(b) : `<p class="kick">지금 할 일</p><h1>${head[0]}</h1><p>${head[1]}</p>${ice ? goal(met, THAW, '마디', H) : goal(said[0], said[1], '마디', H)}
-      ${DEMO ? `<a class="btn xl" href="#chat">${b.name}${ko(b)} ${talked ? '이어 말하기' : '이야기하기'}</a>` : `<form class="ask"><input id="first" maxlength="800" autocomplete="off" aria-label="${b.name}에게 영어로 대답하기" placeholder="영어로 대답해보세요"><button class="btn send" aria-label="보내기">${IC.send}</button></form>${talked && !here ? '<a class="link" href="#chat">하던 대화 이어가기</a>' : ''}`}`}${OOPS}</div>${orb}</div>`;
+      ${DEMO ? `<a class="btn xl" href="#chat">${b.name}${ko(b)} ${talked ? '이어 말하기' : '이야기하기'}</a>` : `<form class="ask"><input id="first" maxlength="800" autocomplete="off" aria-label="${b.name}에게 영어로 대답하기" placeholder="${ice && !met ? '영어로 말을 건네보세요' : '영어로 대답해보세요'}"><button class="btn send" aria-label="보내기">${IC.send}</button></form>${talked && !here ? '<a class="link" href="#chat">하던 대화 이어가기</a>' : ''}`}`}${OOPS}</div>${orb}</div>`;
   const drillNow = () => `<div class="big1 write"><div class="hd"><p class="kick">지금 할 일</p>${fx ? `<h1>${when(fx)} 한 말,<br>고쳐볼까요?</h1>${bub(fx)}<p>${host.name}에게 한 말이에요. 밑줄 친 곳을 고쳐봐요.</p>` : `<h1 class="gap" lang="en">${blank(one)}</h1><p>${esc(one.sk)}</p>`}${goal(typed[0], typed[1], '문장', Brand.HEX[host.id])}<button class="btn xl" data-drill>${going ? '이어서 하기' : fx ? '고쳐 쓰기 시작' : '문장 잇기 시작'}</button></div><div class="orb"><div class="still look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></div>`;
   const doneNow = () => `<div class="big1 fin"><div class="hd"><p class="kick">오늘 할 일 끝</p><h1>오늘도<br>포근했어요</h1><p>대화와 문장 잇기를 모두 마쳤어요. ${now === ROUND ? '내 캐릭터 한 명도 완성했어요!' : '오늘 한 말은 내 캐릭터의 무늬가 됐어요.'}</p><a class="btn xl" href="#growth">내 캐릭터 보기</a><a class="link" href="#chat">더 이야기하기</a></div><div class="orb"><canvas data-me role="img" aria-label="내 캐릭터"></canvas></div></div>`;
   const drillNext = () => `<div class="big2"><p class="kick">그다음 할 일</p>${fx ? `<h2>${when(fx)} 한 말<br>고쳐 쓰기</h2>${bub(fx)}` : `<h2>문장 잇기</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p>`}<button class="btn q" data-drill>${going ? '이어서 하기' : '먼저 해보기'}</button><div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div>`;
@@ -429,8 +431,8 @@ const said1 = (p, t) => { const f = x => ' ' + norm(x.replace(/\bI am\b/gi, "I'm
 const cut = t => t.split(/\n\s*={3,}/)[0].replace(/\n\s*=*\s*$/, '').trim();
 function finish(id, c, mine, reply, j) {
     const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '';
-    if (k && (k.good === true || str(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: str(k.better), mean: str(k.mean), why: str(k.why), polite: str(k.polite), casual: str(k.casual) };
-    c.log.push({ r: 'b', t: reply, ko: str(j.ko), items: (Array.isArray(j.items) ? j.items : []).filter(x => x && str(x.en)).slice(0, 3).map(x => ({ en: str(x.en), ko: str(x.ko), kind: KW(x.kind), tone: TW(x.tone), ex: str(x.ex), tip: str(x.tip) })), starts: (Array.isArray(j.starts) ? j.starts : []).filter(x => x && str(x.en).trim()).slice(0, 3).map(x => ({ en: str(x.en).replace(/[.…\s]+$/, ''), ko: str(x.ko) })) });
+    if (k && (k.good === true || str(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: str(k.better), mean: kor(k.mean), why: kor(k.why), polite: str(k.polite), casual: str(k.casual) };
+    c.log.push({ r: 'b', t: reply, ko: kor(j.ko), items: (Array.isArray(j.items) ? j.items : []).filter(x => x && str(x.en) && kor(x.ko)).slice(0, 3).map(x => ({ en: str(x.en), ko: kor(x.ko), kind: KW(x.kind), tone: TW(x.tone), ex: str(x.ex), tip: kor(x.tip) })), starts: (Array.isArray(j.starts) ? j.starts : []).filter(x => x && str(x.en).trim()).slice(0, 3).map(x => ({ en: str(x.en).replace(/[.…\s]+$/, ''), ko: kor(x.ko) })) });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
     if (DEMO && S.dots.some(d => BUDDIES[d[0]]?.id === id && d[1] === mine.t.slice(0, 160))) { if (!mine.w) thaw(id, mine.t); saveS(); show3D(); Buddy.hop(); return; } // 체험판에서 같은 말을 다시 쓰면 점은 그대로
     if (mine.w) { if (mine.c?.good) S.total.good++; delete mine.w; saveC(id); saveS(); return; } // 홈에서 녹인 말은 무늬를 이미 받았다
@@ -529,7 +531,7 @@ function options() {
   if (!pop.open) pop.showModal();
 }
 const DICT = `Reply with JSON only: {"en":"dictionary form, or the whole phrase if the word is part of an idiom or phrasal verb here","ko":"short Korean meaning in this context","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"one natural example sentence","tip":"one short Korean sentence (해요체) on nuance or when to use it"}`;
-async function define(q) { const j = await sample.json(q + '\n' + DICT); const s = x => typeof x === 'string' ? x : ''; if (!j || !s(j.en)) throw { code: 'empty' }; return { en: s(j.en), ko: s(j.ko), kind: KW(j.kind), tone: TW(j.tone), ex: s(j.ex), tip: s(j.tip) }; }
+async function define(q) { const j = await sample.json(q + '\n' + DICT); const s = x => typeof x === 'string' ? x : ''; if (!j || !s(j.en)) throw { code: 'empty' }; return { en: s(j.en), ko: kor(j.ko), kind: KW(j.kind), tone: TW(j.tone), ex: s(j.ex), tip: kor(j.tip) }; }
 let lookN = 0;
 async function look(w, ctx) {
   const n = ++lookN; pop.onclick = e => { if (e.target.closest('[data-x]')) pop.close(); };

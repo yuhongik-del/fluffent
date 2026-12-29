@@ -4,17 +4,14 @@
 
 - `SITE`에 적은 주소에서 온 요청만 받는다.
 - 무료 AI는 하루 10,000 뉴런까지다. 다 쓰면 요금이 나가는 대신 멈추고, 한국 시간 오전 9시에 다시 열린다(Workers Free 요금제 기준).
-- 한 사람이 하루 20마디(`PER_VISITOR`), 모두 합쳐 300마디(`PER_DAY`)까지. `wrangler.jsonc`에서 바꾼다.
+- 한 사람이 하루 20마디(`PER_VISITOR`), 모두 합쳐 300마디(`PER_DAY`)까지. 맨 위 `wrangler.jsonc`에서 바꾼다.
 - 대화 내용은 저장하지 않는다. 방문자 IP는 날마다 새로 뽑는 값으로 섞어 세고, 다음 날 첫 대화 때 지운다.
 
-## 켜는 순서
+## 지금 켜진 곳
 
-1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 무료로 가입한다.
-2. 아래 버튼을 눌러 서버를 만든다. 값은 그대로 둔다.
+`https://fluffent.yuhongik.workers.dev` (`data.js`의 `AI_URL`). Cloudflare가 이 저장소를 보고 있어서, main에 올리면 저장소 맨 위의 `wrangler.jsonc`대로 서버도 새로 올라간다. 하루 한도도 그 파일에서 바꾼다.
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/yuhongik-del/fluffent/tree/main/server)
-
-3. 만들어진 주소(`https://fluffent-talk.….workers.dev`)를 `data.js`의 `AI_URL`에 적는다. 주소는 비밀이 아니다.
+브라우저로 열면 `not_allowed`가 나온다. 사이트에서 온 요청만 받기 때문이다.
 
 `AI_URL`을 비우면 사이트는 준비된 대사로 체험하는 상태로 돌아간다.
 
@@ -24,7 +21,8 @@
 
 ## 직접 올리기
 
+저장소 맨 위에서:
+
 ```bash
-npm install
-npm run deploy
+npx wrangler deploy
 ```
