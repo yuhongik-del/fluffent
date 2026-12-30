@@ -19,7 +19,7 @@ const kor = x => typeof x === 'string' ? x.split(/(?<=[.!?])\s+/).filter(t => !/
 const main = $('#main'), pop = $('#pop');
 const IC = {
   say: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3.500l4.500 4V6L7.500 10zM15.500 9.300a4 4 0 0 1 0 5.400M18 7a7.500 7.500 0 0 1 0 10"/></svg>',
-  x: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>', plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
   send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>', mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></svg>', set: '<svg viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg>', more: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>'
 };
@@ -133,7 +133,7 @@ function toast(...x) { if (x[1] && up && !up.x[1]) { wait1 = x; clearTimeout(up.
 function next1() { up?.remove(); up = null; const x = wait1; wait1 = null; if (x) show1(x); }
 function show1(x) { up?.remove(); clearTimeout(up?.end); const [t, btn, fn] = x, d = up = document.createElement('div'); d.x = x; d.textContent = t; if (x[3]) { const i = new Image(); i.src = x[3]; i.alt = ''; i.className = 'toastpic'; d.prepend(i); } if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { clearTimeout(d.end); next1(); fn(); }; d.append(b); } $('#toast').append(d); d.end = setTimeout(next1, btn ? 7000 : wait1 ? 1900 : 3600); }
 function hush() { clearTimeout(up?.end); wait1 = null; next1(); }
-const paintCount = () => { const n = $('#count'); $('#tale').classList.toggle('new', !S.told); n.hidden = !S.buddy; n.innerHTML = `<canvas data-me aria-hidden="true"></canvas>${S.dots.length}마디`; paintMe(); n.setAttribute('aria-label', `내가 한 말 ${S.dots.length}마디 보기`); };
+const paintCount = () => { const n = $('#count'); $('#tale').classList.toggle('new', !S.told); n.hidden = $('#gear').hidden = !S.buddy; n.innerHTML = `<canvas data-me aria-hidden="true"></canvas>${S.dots.length}마디`; paintMe(); n.setAttribute('aria-label', `내가 한 말 ${S.dots.length}마디 보기`); };
 const face = (b, ice = 0) => Buddy.html(b, ice);
 function show3D(b = buddy(), ice = iceOf(b.id)) { Buddy.set(b, ice); }
 const badge = id => { const m = temp(id); return m === 'chill' ? Brand.mark(id, { color: `color-mix(in srgb,${Brand.hue(id)} 58%,#e4e4ea)`, face: '#111', cut: 'var(--cut,var(--paper))' }) : sym(id, !iceOf(id)); };
@@ -150,7 +150,7 @@ function moveIn() {
 }
 const low = i => !S.looks[i]?.head || S.looks[i].head === 'bear' || S.looks[i].head === 'cloud'; // 머리 위에 아무것도 없으면 빈자리를 당긴다
 const josa = (w, a, b) => (w.charCodeAt(w.length - 1) - 44032) % 28 ? a : b;
-const Closet = Wardrobe({ get S() { return S; }, get view() { return view; }, $, $$, IC, pop, buddy, ko, ga, josa, saveS, casts, nowAt, paintMe: () => paintMe(), grown: () => vGrowth(), talk() { if (view === 'chat') vChat(); else location.hash = 'chat'; } });
+const Closet = Wardrobe({ get S() { return S; }, get view() { return view; }, $, $$, main, buddy, ko, ga, josa, saveS, casts, nowAt, paintMe: () => paintMe() });
 // 방금 한 말로 옷을 받았으면 알린다. 폰의 대화에서는 녹는 장면이 끝난 뒤에
 function gifted(id) { const x = Closet.got(id); if (!x) return; const show = () => toast(`${ga(buddy(id))} ${x.name}${josa(x.name, '을', '를')} 선물했어요!`, '입어보기', () => Closet.open(x.id), Me.thumb(x.id)); view === 'chat' && phone.matches && Motion.on() && S.met[id] === THAW ? setTimeout(show, 2400) : show(); }
 const soonest = who => { const x = Closet.next(who); return x ? `${x.name}까지 ${Closet.left(x)}마디 남았어요.` : ''; };
@@ -749,9 +749,32 @@ function vSettings() {
   ${DEMO ? '' : `<section><h2>영어 연습</h2>${pick('lv', '내 영어 수준', LEVELS, S.level, lv())}${pick('co', '코칭 강도', COACH, S.coach, co())}</section>`}
   <section><h2>화면</h2>${pick('sky', '화면 밝기', [['auto', '기기 설정대로'], ['day', '낮'], ['night', '밤']], Sky.get(), '밤에는 화면이 어두워져서 눈이 편해요. 이 기기에만 적용돼요.')}</section>
   <section><h2>쉬어도 괜찮아요</h2>${facts([[`${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요`, '추워하거나 언 친구에게 건넨 첫마디는 얼음을 녹이는 데 쓰여서, 옷 선물에는 세지 않아요.'], ['한 마디면 다시 녹아요', '얼음 속에 품은 말을 쓰면 그 말도 옷 선물에 세어줘요. 다른 말도 괜찮아요.'], ['얻은 건 그대로 있어요', '받은 옷과 건넨 말은 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.']])}</section>
-  <section><h2>기록과 AI</h2>${facts([['기록 저장', db ? 'Claude 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.' : '이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 브라우저의 사이트 데이터를 지우면 함께 사라져요.'], ...(OPEN_WEB && !DEMO ? [['개인 정보', '대답을 만들려고 건넨 말을 AI 서버로 보내요. 이름이나 연락처 같은 개인 정보는 적지 말아주세요.']] : []), [DEMO ? '친구들의 대답' : 'AI의 대답', OOPS.replace(/<[^>]+>/g, '')]])}</section></div></div>`;
+  <section><h2>기록과 AI</h2>${facts([['기록 저장', db ? 'Claude 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.' : '이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 브라우저의 사이트 데이터를 지우면 함께 사라져요.'], ...(OPEN_WEB && !DEMO ? [['개인 정보', '대답을 만들려고 건넨 말을 AI 서버로 보내요. 이름이나 연락처 같은 개인 정보는 적지 말아주세요.']] : []), [DEMO ? '친구들의 대답' : 'AI의 대답', OOPS.replace(/<[^>]+>/g, '')]])}${OPEN_WEB || db ? '<div class="opt1"><div><h3>기록 모두 지우기</h3><p>모든 기록을 지우고 처음부터 다시 시작해요.</p></div><button class="btn q" data-wipe>기록 지우기</button></div>' : ''}</section></div></div>`;
   stage(null);
-  main.onclick = e => { const x = e.target.closest('.sets [role=radio]'); if (!x) return; const d = x.dataset; if (d.sky) Sky.set(d.sky); else { if (d.lv) S.level = d.lv; else S.coach = d.co; saveS(); $('p', x.closest('.opt1')).textContent = d.lv ? lv() : co(); } $$('button', x.parentNode).forEach(y => y.setAttribute('aria-checked', y === x)); };
+  main.onclick = e => { if (e.target.closest('[data-wipe]')) return wipe(); const x = e.target.closest('.sets [role=radio]'); if (!x) return; const d = x.dataset; if (d.sky) Sky.set(d.sky); else { if (d.lv) S.level = d.lv; else S.coach = d.co; saveS(); $('p', x.closest('.opt1')).textContent = d.lv ? lv() : co(); } $$('button', x.parentNode).forEach(y => y.setAttribute('aria-checked', y === x)); };
+}
+
+function wipe() {
+  const W = Object.keys(words).length;
+  pop.innerHTML = `<h2 id="popt">기록을 모두 지울까요?</h2><p>되돌릴 수 없어요. 아래 기록이 모두 사라져요.</p><ul class="lose"><li>건넨 말 ${S.dots.length}마디와 친구들과 나눈 대화</li><li>표현장에 모은 표현 ${W}개</li><li>내 캐릭터의 이름과 모은 옷</li><li>영어 수준과 코칭 강도 설정</li></ul><p class="bad" role="alert"></p><div class="row"><button class="btn" data-x autofocus>그대로 두기</button><button class="btn q" data-yes>모두 지우기</button></div>`;
+  pop.onclick = async e => {
+    if (e.target.closest('[data-x]')) return pop.close(); const b = e.target.closest('[data-yes]'); if (!b || b.disabled) return;
+    b.disabled = true; b.textContent = '지우는 중'; const ok = await erase(); if (ok) { pop.close(); history.replaceState(null, '', '#home'); route(); toast('기록을 모두 지웠어요.'); return; }
+    if (b.isConnected) { b.disabled = false; b.textContent = '다시 지우기'; $('.bad', pop).textContent = '다 지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.'; }
+  };
+  pop.showModal();
+}
+// 받고 있던 대답과 저장을 기다리던 것부터 멈춰야, 지운 뒤에 되살아나지 않는다
+async function erase() {
+  ctl?.abort(); hush(); const quiet = () => { for (const k in queue) { clearTimeout(put[k]); delete queue[k]; } }; quiet();
+  if (db) {
+    try {
+      for (let n = 0; Object.values(busy).some(Boolean) && n < 50; n++) await new Promise(r => setTimeout(r, 100)); quiet();
+      await within(Promise.all([...Object.keys(words).map(id => 'w:' + id), ...BUDDIES.map(b => 'c:' + b.id)].map(k => ref(k).delete())), 15000); await within(ref('profile').delete(), 15000);
+    } catch { return false; }
+  }
+  for (const k of ['profile', 'words', 'chats']) try { localStorage.removeItem('fluffent.' + k); } catch {}
+  S = fresh(); words = {}; chats = {}; draft = ''; pick = run = rnd = deep1 = backTo = null; for (const k in runs) delete runs[k]; S.dots = []; S.had = []; casts(); return true;
 }
 
 // ---------- 문장 잇기: 뜻을 보고 다음 단어를 하나씩 잇는다
@@ -826,14 +849,14 @@ function moved(first) {
 
 // ---------- 길 찾기
 let view = '';
-const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', settings: '설정', story: '친구들 이야기', meet: '친구 고르기' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a').forEach(a => a.removeAttribute('aria-current')); } };
-const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, settings: vSettings, practice: vPractice, why: vWhy };
+const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', closet: '꾸미기', settings: '설정', story: '친구들 이야기', meet: '친구 고르기' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a, #gear').forEach(a => a.removeAttribute('aria-current')); } };
+const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, closet: Closet.page, settings: vSettings, practice: vPractice, why: vWhy };
 function route() {
   if (pop.open) pop.close(); hush(); Deep.stop(); main.onclick = main.onkeydown = null; $('#nav').hidden = !S.buddy;
   if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; named(view); paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
-  $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; named(view); paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
   if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }

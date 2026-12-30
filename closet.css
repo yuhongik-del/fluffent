@@ -1,6 +1,7 @@
 /* 내 캐릭터와 옷장. 색과 글자 값은 app.css의 이름을 그대로 쓴다 */
-dialog:has(.k){padding:0;width:min(1180px,94vw);height:min(780px,92dvh);max-height:none;overflow:hidden}
-.k{display:grid;grid-template:minmax(0,1fr)/minmax(0,1.05fr) minmax(0,1fr);height:100%}
+.v-closet main{display:flow-root}
+.k{display:grid;grid-template:minmax(0,1fr)/minmax(0,1.05fr) minmax(0,1fr);max-width:1240px;height:clamp(520px,100dvh - 112px,820px);margin:84px auto 28px;border-radius:var(--r1);overflow:hidden;box-shadow:var(--ball)}
+@media(min-width:861px) and (max-width:1320px){.k{margin-inline:40px}}
 .k-stage{position:relative;overflow:clip;isolation:isolate;display:grid;place-items:center;container-type:size;--at:0;background:linear-gradient(var(--sky),var(--snow1))}
 .k-stage::before{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(70% 62% at 50% 62%,color-mix(in srgb,var(--c) calc(var(--g1)*var(--rich,1)*1.15),transparent),transparent 96%),radial-gradient(64% 64% at 88% 16%,color-mix(in srgb,var(--mate) calc(var(--g2)*var(--rich,1)*1.15),transparent),transparent 92%)}
 .k-hill{position:absolute;z-index:-1;left:-14%;right:-14%;top:76cqh;height:60cqh;border-radius:50%/34% 34% 0 0;background:linear-gradient(color-mix(in srgb,var(--c) 8%,var(--hillA)),var(--hillB) 40%)}
@@ -14,8 +15,6 @@ dialog:has(.k){padding:0;width:min(1180px,94vw);height:min(780px,92dvh);max-heig
 #who{width:190px;min-height:48px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;font-weight:700}
 #who:focus{outline:0;box-shadow:inset 0 0 0 2px var(--ink)}
 #whoh{font-size:var(--t5);color:var(--soft)}
-.k-x{position:absolute;z-index:4;top:26px;left:22px;min-height:48px;min-width:48px;background:var(--paper);box-shadow:var(--ball);color:var(--ink)}
-.k-x svg{width:20px;height:20px}
 .k-act{position:absolute;z-index:3;bottom:26px;display:flex;gap:8px}
 .k-act i{font-style:normal}
 .k-me{--s:min(100cqw,100cqh*.98);position:relative;width:var(--s);aspect-ratio:1;margin-top:3cqh;border-radius:50%;clip-path:none;pointer-events:none}
@@ -109,11 +108,11 @@ dialog:has(.k){padding:0;width:min(1180px,94vw);height:min(780px,92dvh);max-heig
 .pr{display:block;height:8px;margin-top:7px;max-width:280px;border-radius:99px;background:var(--track);overflow:hidden}
 .pr i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .4s var(--out)}
 @media(max-width:860px){
-  dialog:has(.k){width:100vw;max-width:none;height:100dvh}
-  dialog#pop:has(.k){border-radius:0}
-  .k-x{top:8px;left:auto;right:10px;min-height:44px;min-width:44px}
-  .k{grid-template:minmax(0,43fr) minmax(0,57fr)/minmax(0,1fr)}
-  .k-top{top:6px;left:8px;right:64px;justify-items:start}
+  .v-closet #top{background:none;pointer-events:none}
+  .v-closet .logo{display:none}
+  .v-closet .tools{grid-column:2;pointer-events:auto}
+  .k{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr);height:calc(100dvh - 66px - env(safe-area-inset-bottom));margin:0;border-radius:0;box-shadow:none}
+  .k-top{top:6px;left:6px;right:64px;justify-items:start}
   .k-name>svg:first-child,.k-name .word{height:26px}
   .k-name{gap:8px;min-height:44px}
   .k-me{--s:min(100cqw,100cqh*1.08);margin-top:9cqh}
