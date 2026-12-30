@@ -160,8 +160,9 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
   #nav svg{display:block;width:22px;height:22px}
   #nav a[aria-current][href="#practice"] path{stroke:#fff}
   #notice{top:62px}
+  body:not(.v-home,.v-meet,.v-story) #tale{display:none}
 }
-@media(max-width:350px){
+@media(max-width:374px){
   .tools{gap:4px}
   #top{padding:0 12px}
   #count{font-size:0;gap:0}
@@ -229,15 +230,15 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
    재질 셋: 눈밭(바탕), 눈덩이(누르거나 읽는 칸), 온기(친구가 있는 칸) */
 @property --c{syntax:"<color>";inherits:true;initial-value:#b5d6f3}
 /* 어떤 친구가 있는 칸인가. 옅어지며 나가는 친구는 세지 않는다 */
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted)),.meet:has(.p-pico[aria-checked=true]){--own:#ff2fa3;--c:#ff2fa3}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted)),.meet:has(.p-puff[aria-checked=true]){--own:#9fe32e;--c:#9fe32e}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted)),.meet:has(.p-zap[aria-checked=true]){--own:#ffdc00;--c:#ffdc00}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted)),.meet:has(.p-earl[aria-checked=true]){--own:#2f74ff;--c:#2f74ff}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted)),.meet:has(.p-momo[aria-checked=true]){--own:#8a3bff;--c:#8a3bff}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted,.side *)),.meet:has(.p-pico[aria-checked=true]){--own:#ff2fa3;--c:#ff2fa3}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted,.side *)),.meet:has(.p-puff[aria-checked=true]){--own:#9fe32e;--c:#9fe32e}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted,.side *)),.meet:has(.p-zap[aria-checked=true]){--own:#ffdc00;--c:#ffdc00}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted,.side *)),.meet:has(.p-earl[aria-checked=true]){--own:#2f74ff;--c:#2f74ff}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted,.side *)),.meet:has(.p-momo[aria-checked=true]){--own:#8a3bff;--c:#8a3bff}
 /* 언 친구도 제 색을 품고 있다. 얼음물에 풀린 듯 옅다가, 한 마디씩 녹을수록 진해진다 */
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c0:not(.ghosted)){--c:color-mix(in srgb,var(--own) 50%,#dce9f5)}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c1:not(.ghosted)){--c:color-mix(in srgb,var(--own) 66%,#dce9f5)}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c2:not(.ghosted)){--c:color-mix(in srgb,var(--own) 82%,#dce9f5)}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c0:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 50%,#dce9f5)}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c1:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 66%,#dce9f5)}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c2:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 82%,#dce9f5)}
 :is(.big1,.big2,.who,.drill,section.big,.meet){transition:--c .8s var(--out)}
 /* 온기 칸: 친구 발밑에 색이 고인다 */
 .two>div,.who,section.big,.card{background:radial-gradient(circle at var(--at,72% 66%),color-mix(in srgb,var(--c) 15%,#fff) 0,color-mix(in srgb,var(--c) 8%,#fff) 20%,color-mix(in srgb,var(--c) 2%,#fff) 40%,#fff 56%);box-shadow:0 0 0 1px var(--hair),0 10px 22px -20px #4f739940}
@@ -317,11 +318,12 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 }
 @media(max-width:860px){
   .meet{padding-top:70px}
-  .intro{display:block;padding:0 20px}
+  .intro{display:block;padding:0 20px;text-align:center}
   .intro h1{font-size:var(--t1)}
-  .intro p{padding:10px 0 0;font-size:var(--t4);max-width:none}
+  .intro p{padding:8px 0 0;font-size:var(--t5);max-width:none;text-wrap:balance}
   .line{margin:0;padding:0 14px}
-  .solo{display:block;position:relative;margin:min(34px,3dvh) auto -14px;width:min(100vw,26dvh);margin-top:58px}
+  .solo{--z:clamp(200px,(100dvh - 530px)*1.62,108vw);display:block;position:relative;width:var(--z);margin:calc(92px - var(--z)*.19) calc(50% - var(--z)/2) calc(var(--z)*-.2);touch-action:pan-y;transition:translate .2s var(--out)}
+  .solo .ne{bottom:81%}
 }
 @media(max-width:860px){
   .picks{display:grid;grid-template-columns:repeat(5,1fr)}
@@ -373,7 +375,6 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 }
 @media(max-width:860px) and (max-height:780px){
   .intro p{padding-top:6px}
-  .solo{width:21dvh;margin-top:64px}
   .solo .ne{font-size:var(--t4);padding:8px 18px}
   .meet{padding-top:60px}
   .join .soon{display:none}
@@ -409,7 +410,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 }
 @media(max-width:860px) and (max-height:720px){
   .meet h1{font-size:28px}
-  .meet .solo{width:17dvh;margin:76px auto -18px}
+  .meet .solo{--z:clamp(150px,(100dvh - 530px)*1.4,300px);margin-top:calc(84px - var(--z)*.19)}
 }
 
 /* ── 홈 ── */
@@ -514,6 +515,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 .h1home .big1 .xl{margin-top:22px}
 .h1home .big1 .pill{display:inline-flex;min-height:44px;align-items:center;margin:14px 0 0}
 .h1home .orb .hit{left:0;top:2%;width:100%}
+.side{display:none}
 .still{position:absolute;inset:6% 0 0}
 .still .bd{width:100%}
 .h1home .write h1.gap{font-size:var(--t1b);line-height:1.3;letter-spacing:-.03em}
@@ -573,14 +575,15 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 }
 @media(max-width:860px){
   .big2 .xl{width:100%;min-height:62px;margin-top:18px}
-  .big2 .host{bottom:auto;top:-3%;right:-7%;width:30%}
+  .big2 .host{width:58%;right:-15%;bottom:-16%}
+  .big2{min-height:260px}
   .with{margin-top:44px;grid-template-columns:minmax(0,1fr)}
   .with .pill{grid-column:1;grid-row:auto;justify-self:start}
-  .with .pals{width:auto;gap:6px;margin:0}
-  .with .pals button{padding:0 0 12px}
-  .with .rn{width:112%;margin:0 -6% -2px}
-  .with .pals span:not(.bd){font-size:var(--t4)}
-  .with .pals small{font-size:var(--t6);letter-spacing:-.03em}
+  .with .pals,.crew>div{display:flex;gap:10px;margin:0 -20px;padding:3px 20px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+  .with .pals button,.crew button{flex:none;scroll-snap-align:center}
+  .with .pals button{width:min(60vw,250px);padding:0 0 18px}
+  .with .rn{width:100%;margin:-6% 0 -7%}
+  .traits::before{display:none}
   .page .under{grid-template-columns:minmax(0,1fr);padding-top:52px}
   .kick{font-size:var(--t4)}
   .zz .held{margin-top:10px}
@@ -588,7 +591,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
   .gave{margin-top:12px}
   .hd .oops{margin-top:10px;text-align:center}
   .page .under>div,.then>div,.lately>div{padding:26px 22px}
-  .big2{--at:92% 0%}
+  .big2{--at:88% 92%}
 }
 @media(min-width:861px){
   :is(.who,.talk,.with .pals button,.crew button){border-radius:var(--r1)}
@@ -615,17 +618,29 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 @media(max-width:860px){
   .h1home .goal{margin-top:16px}
   .h1home .big1 .xl{margin-top:16px}
-  .h1home .orb{width:min(62%,23dvh)}
-  .h1home .write .orb,.h1home .fin .orb{margin-top:14px;margin-bottom:10px}
+/* 폰의 홈은 카드가 아니라 무대다. 친구가 크게 서고 색이 화면 끝까지 번진다. --z는 그림 상자, 공은 그 절반 */
+  .h1home .two>div.big1{margin:0 -14px;padding:8px 20px 20px;border-radius:0;box-shadow:none;text-align:center;justify-items:center;--at:50% 38%;background:radial-gradient(100vw 78vw at 50% 40%,color-mix(in srgb,var(--c) 24%,var(--snow1)),color-mix(in srgb,var(--c) 11%,var(--snow1)) 46%,#f5f8fc00 100%)}
+  .h1home .big1>.orb{--z:min(116vw,47dvh);width:100%;height:calc(var(--z)*.57);aspect-ratio:auto;margin:108px 0 6px;touch-action:pan-y;transition:translate .2s var(--out)}
+  .h1home .big1 .orb :is(.hit,.still){inset:calc(var(--z)*-.19) auto auto calc(50% - var(--z)/2);width:var(--z)}
+  .h1home .side{--s:calc(var(--z)*.6);display:block;position:absolute;z-index:2;width:var(--s);top:calc(var(--z)*.5 - var(--s)*.77);clip-path:circle(40%)}
+  .h1home .side.l{left:calc(var(--s)*-.5 - 22px)}
+  .h1home .side.r{right:calc(var(--s)*-.5 - 22px)}
+  .h1home .write .orb,.h1home .fin .orb{margin-top:0}
   .h1home .write .hd h1{order:2}
-  .h1home .write .orb{order:1;width:min(50%,18dvh)}
+  .h1home .big1 .hd>*{position:relative;z-index:3}
+  .h1home .big1 .orb .say{width:max-content;max-width:min(350px,100%)}
+  .h1home .orb:has(.hit .f-momo){--z:min(104vw,44dvh)}
+  .h1home .write .orb{order:1}
+  .h1home .big1 .hd h1:not(.gap){font-size:clamp(34px,10.4vw,44px);line-height:1.12}
+  .h1home .big1 .goal{justify-content:center}
+  .h1home .big1 .ask{width:100%;text-align:left}
   .h1home .big2 .gap{font-size:var(--t3)}
-  .h1home .big1 .pill{justify-self:start}
-  .h1home .big2 .mine0{width:26%;bottom:auto;top:4%;right:2%}
+  .h1home .big1 .pill{justify-self:center}
+  .h1home .big2 .mine0{width:40%;bottom:-8%;right:-4%}
 }
 @media(max-width:860px) and (max-height:700px){
-  .h1home .orb{width:min(46%,17dvh);margin-top:92px}
-  .h1home .two>div.big1{padding-top:16px}
+  .h1home .big1>.orb{--z:min(116vw,46dvh,100dvh - 350px);margin-top:66px}
+  .h1home .two>div.big1{padding-top:2px}
   .h1home .goal{margin-top:12px}
   .h1home .big1:not(.zz) .say small{display:none}
   .h1home .big1:not(.zz) .say span{-webkit-line-clamp:3}
@@ -792,7 +807,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 /* 휴대폰: 첫 마디 전에는 친구가 크게 맞이하고, 말을 건네면 위로 올라가 자리를 내준다 */
   .fresh .who{grid-template-columns:minmax(0,1fr);justify-items:center;padding:0;background:radial-gradient(closest-side at 50% 42%,color-mix(in srgb,var(--c) 15%,var(--snow1)),#f5f8fc00);position:relative}
 /* 처음 만날 때는 친구가 크게 */
-  .fresh .who .hit{grid-area:1/1;position:relative;left:auto;bottom:auto;width:clamp(96px,100dvh - 530px,270px)}
+  .fresh .who .hit{grid-area:1/1;position:relative;left:auto;bottom:auto;width:clamp(140px,100dvh - 440px,430px);margin:clamp(-36px,(440px - 100dvh)*.1,-8px) 0 clamp(-70px,(440px - 100dvh)*.18,-12px)}
   .fresh .who .hit::before{display:block}
   .fresh .who .warm{grid-area:2/1;margin-top:2px}
   .fresh .pals5{grid-area:3/1;margin:2px 0 0}
@@ -815,17 +830,26 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
   .kb .chat{padding-bottom:6px}
   .back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%;color:var(--ink)}
   .back svg{width:26px;height:26px;transform:rotate(90deg)}
-  .chat:not(.fresh) .who{grid-template-columns:auto 84px minmax(0,1fr);column-gap:4px;height:84px;padding:0 40px 0 0;align-content:center}
+  .chat:not(.fresh) .who{--w:clamp(150px,27dvh,220px);grid-template-columns:28px calc(var(--w)*.62) minmax(0,1fr);column-gap:6px;height:calc(var(--w)*.62);padding:0 40px 0 0;align-content:center}
+  .kb .chat:not(.fresh) .who{--w:132px}
+  .chat:not(.fresh)::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(100dvh*.42);background:radial-gradient(74vw 62% at 30% 12%,color-mix(in srgb,var(--hue) 20%,var(--snow1)),#f5f8fc00);pointer-events:none}
+  .chat{position:relative;isolation:isolate;overflow-x:clip}
+/* 그림 상자는 공보다 훨씬 크다. 보이는 공만 눌리고, 빈 둘레는 뒤에 있는 글과 버튼에 양보한다 */
+  :is(.who,.big1 .orb) .hit{pointer-events:none}
+  .chat .who .hit{position:relative;left:auto;bottom:auto}
+  :is(.who,.big1 .orb) .hit::after{content:"";position:absolute;z-index:3;inset:19%;border-radius:50%;pointer-events:auto}
+  .solo{pointer-events:none}
+  .solo .in{pointer-events:auto;border-radius:50%;clip-path:none}
   .chat:not(.fresh) .back{grid-area:1/1/3/2}
-  .chat:not(.fresh) .who .hit{grid-area:1/2/3/3;width:92px;margin:0 -4px}
-  .chat:not(.fresh) :is(.w-momo,.w-zap) .hit{width:80px;margin:0 2px}
+  .chat:not(.fresh) .who .hit{grid-area:1/2/3/3;justify-self:center;width:var(--w);margin:0 calc(var(--w)*-.2)}
+  .chat:not(.fresh) :is(.w-momo,.w-zap) .hit{width:calc(var(--w)*.86)}
   .chat:not(.fresh) .who:has(#nowset) .pals5{display:none}
   .chat:not(.fresh) .who:not(:has(#nowset)) .pals5{grid-area:1/3;margin:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   .chat:not(.fresh) .who:not(:has(#nowset)) .warm{grid-area:2/3}
   .chat:not(.fresh) #nowset{grid-area:1/3;align-self:end}
   .chat:not(.fresh):has(#nowset) .who .warm{display:block;grid-area:2/3;align-self:start;margin:3px 0 0 4px;font-size:var(--t6);font-weight:650;color:var(--soft);white-space:nowrap}
   #nowset:not([hidden]) span{overflow:hidden}
-  .fresh .w-momo .hit{width:clamp(110px,100dvh - 540px,270px)}
+  .fresh .w-momo .hit{width:clamp(130px,100dvh - 470px,390px)}
   .fresh .back{position:absolute;left:0;top:16px;z-index:3}
   .chat:not(.fresh) .opens button{padding:7px 16px 8px;border-radius:var(--r3)}
   .chat:not(.fresh) .start:not(.say)>p{display:none}
@@ -857,6 +881,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 .lv span{margin-right:5px}
 .lv i{border-radius:50%;width:14px;height:14px;background:none;box-shadow:inset 0 0 0 2px var(--dot)}
 .empty{text-align:center;padding:48px 20px}
+.empty .look{display:block;width:230px;margin:-46px auto -34px}
 .empty p{margin:8px auto 16px;max-width:40ch;color:var(--soft)}
 .tone{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px}
 .sit button{display:block;width:100%;text-align:left;padding:11px 18px;border-radius:var(--r3);font-size:var(--t4);font-weight:650;color:var(--soft);transition:background-color .16s ease,color .16s ease}
@@ -977,7 +1002,7 @@ section.big{--at:84% 80%}
 @media(max-width:860px){
   .drill{min-height:calc(100dvh - 290px)}
   .slots{min-height:0;line-height:1.3;font-size:var(--t1b)}
-  .drill .pal{order:2;margin:auto auto -4%;width:min(64%,22dvh)}
+  .drill .pal{order:2;margin:auto auto calc(var(--z)*-.22);--z:min(100vw,37dvh);width:var(--z);left:50%;translate:-50% 0;margin-left:0}
   .drill .foot{margin-top:22px;padding:0}
   .steps{margin-bottom:16px}
   .drill .to{font-size:var(--t2)}
@@ -1113,9 +1138,9 @@ dialog:has(.dress){width:min(560px,94vw)}
   .grown>section+section{margin-top:56px}
   .then{grid-template-columns:1fr}
   .then p{font-size:var(--t2)}
-  .crew>div{gap:6px;margin-top:12px}
-  .crew .word{height:15px}
-  .crew small{margin-top:5px;font-size:var(--t5)}
+  .crew>div{margin-top:12px}
+  .crew button{width:min(42vw,170px)}
+  .crew .word{height:22px}
   .shelf>div{gap:18px}
   .shelf button{width:100px}
   dialog:has(.dress){padding:18px 14px}
@@ -1177,6 +1202,11 @@ dialog:has(.dress){width:min(560px,94vw)}
 .h1ch{display:inline-block;white-space:pre}
 .phrase .h1ch{will-change:auto}
 .bit{position:fixed;z-index:70;left:0;top:0;border-radius:50%;pointer-events:none}
+.who.moment{z-index:30;pointer-events:none}
+.veil{position:fixed;z-index:0;inset:-20px 0;display:grid;align-content:end;justify-items:center;gap:8px;padding-bottom:20dvh;background:radial-gradient(90vw 60vw at 50% 44%,color-mix(in srgb,var(--h) 26%,#fff),#fffffff2 80%);font-size:var(--t2);font-weight:800}
+.veil .word{height:44px}
+.moment .hit{z-index:1}
+.moment .halo{background:radial-gradient(closest-side,color-mix(in srgb,var(--h,var(--c)) 34%,transparent),transparent)!important}
 .ghosted{position:absolute;inset:0;pointer-events:none}
 .halo{position:absolute;z-index:-1;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;pointer-events:none;translate:-50% -50%}
 html:not(.go) .alive .bd .in{transform:none}

@@ -23,7 +23,19 @@ const Motion = (() => {
   }
   const bits = (x, y, n, size, color, far) => { for (let i = 0; i < n; i++) { const b = document.createElement('span'), a = i / n * 6.283 + Math.random() * .5, d = far * (.65 + Math.random() * .5), s = size * (.5 + Math.random() * .8); b.className = 'bit'; b.style.cssText = `width:${s}px;height:${s}px;background:${color}`; document.body.append(b); const X = x - s / 2, Y = y - s / 2, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
     b.animate([{ transform: `translate(${X}px,${Y}px)` }, { transform: `translate(${X + dx * .8}px,${Y + dy - far * .3}px)`, offset: .4, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translate(${X + dx}px,${Y + dy + far * .8}px) scale(.3)`, opacity: .9 }], { duration: 750 + Math.random() * 250, easing: OUT }).onfinish = () => b.remove(); } };
-  function melt(bd, hue) { // 다 녹는 순간: 얼음 조각이 튀고 털공이 통통 튄다
+  const from = (bd, d) => run(bd, [{ transform: `translateX(${d * 34}%) scale(.72)`, opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: OUT });
+  // 폰의 대화 화면에서는 친구가 작으니, 녹는 순간만 화면 가운데로 크게 나왔다가 제자리로 돌아간다
+  function moment(bd, hue, b) {
+    const w = bd.closest('.who'), al = bd.parentNode, r = box(al), H = window.visualViewport?.height || innerHeight, k = Math.min(innerWidth * 1.25, H * .8) / r.width, x = innerWidth / 2 - r.x - r.width / 2, y = H * .44 - r.y - r.height / 2, at = `translate(${x}px,${y}px) scale(${k})`;
+    const v = document.createElement('div'); v.className = 'veil'; v.setAttribute('aria-hidden', 'true'); v.style.setProperty('--h', hue); v.innerHTML = `<b>${window.Brand ? Brand.word(b.id) : b.name}</b><span>다 녹았어요!</span>`; w.prepend(v); w.classList.add('moment');
+    const T = 2300; al.animate([{ transform: 'none', easing: OUT }, { transform: at, offset: .17 }, { transform: at, offset: .82, easing: 'cubic-bezier(.77,0,.175,1)' }, { transform: 'none' }], { duration: T, composite: 'replace' }); bd.classList.add('cold', 'c2');
+    setTimeout(() => { bd.classList.remove('cold', 'c2'); if (bd.isConnected) burst(bd, hue); }, T * .24);
+    v.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: T, fill: 'forwards' }).onfinish = () => { v.remove(); w.classList.remove('moment'); };
+  }
+  function melt(bd, hue, b) { // 다 녹는 순간: 얼음 조각이 튀고 털공이 통통 튄다
+    if (!on() || !bd) return; if (b && innerWidth < 861 && bd.closest('.who')) return moment(bd, hue, b); burst(bd, hue);
+  }
+  function burst(bd, hue) {
     if (!on() || !bd) return; const r = box(bd), x = r.x + r.width / 2, y = r.y + r.height / 2; bits(x, y, 18, r.width * .055, '#b9d8ee', r.width * .42);
     const h = document.createElement('span'); h.className = 'halo'; h.style.background = hue; bd.append(h); h.animate([{ transform: 'scale(.6)', opacity: .5 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 900, easing: OUT }).onfinish = () => h.remove();
     bd.animate([{ transform: 'scale(.8,.86)' }, { transform: 'none' }], { duration: 900, easing: SP });
@@ -65,5 +77,5 @@ const Motion = (() => {
     const n = $('#nav a[aria-current]'); if (n && on() && innerWidth > 860) { const r = box(n); if (wasN && wasN.x !== r.x && r.width) n.animate([{ transform: `translateX(${wasN.x - r.x}px) scaleX(${(wasN.width - 34) / (r.width - 34)})` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.25,.4,1)', pseudoElement: '::after' }); if (r.width) wasN = r; } }
   let had = 0, hadOf = null; function said(log) { const m = $$('.m', log), k = m.length, u = m.at(-1); if (hadOf === log && k > had) m.slice(had).forEach((e, i) => { const me = e.classList.contains('u'); e.style.transformOrigin = me ? '100% 100%' : '0 100%'; spring(e, me ? 'translateY(70px) scale(.7)' : 'translateY(10px) scale(.6)', 620, i * 90); }); else if (hadOf === log && u && u.classList.contains('b') && !$('.dots', u)) { const t = $('.tx', u); t.style.transformOrigin = '0 50%'; run(t, [{ transform: 'scale(.55,.8)' }, { transform: 'none' }], { duration: 620, easing: SP }); } had = k; hadOf = log; }
   document.addEventListener('click', e => { if (e.target.closest('[data-say]')) { const p = e.target.closest('.today')?.querySelector('.phrase'); if (p && on()) say(p); } });
-  return { enter, swap, poke, melt, gift, lap, said, drill, kick, wave, on };
+  return { enter, from, swap, poke, melt, gift, lap, said, drill, kick, wave, on };
 })();

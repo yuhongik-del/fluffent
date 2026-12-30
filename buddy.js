@@ -33,7 +33,7 @@ const Buddy = (() => {
   }
   function melt(el, ice) {
     if (!el) return; const was = el.classList.contains('cold') && !el.classList.contains('chill'); el.classList.remove('cold', 'chill', 'c0', 'c1', 'c2', 'pop'); lv(ice).trim().split(' ').filter(Boolean).forEach(c => el.classList.add(c));
-    if (was && ice <= 0) { if (Motion.on()) { Motion.melt(el, Brand.HEX[cur?.b.id]); return; } void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
+    if (was && ice <= 0) { if (Motion.on()) { Motion.melt(el, Brand.HEX[cur?.b.id], cur?.b); return; } void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
   }
   function set(b, ice = 0, quiet = false) { // quiet: 움직임 없이 바로 바뀐다
     const was0 = cur?.b.id, same = was0 === b.id; if (same && cur.ice === ice && box?.firstChild) return; cur = { b, ice }; if (!box) return;
@@ -42,6 +42,9 @@ const Buddy = (() => {
   function mount(el) { box = null; if (!el) return; box = document.createElement('span'); box.className = 'alive'; el.prepend(box); if (cur) { const c = cur; cur = null; set(c.b, c.ice); } }
   // 말하는 입: 열려 있는 동안 웃는 입은 숨는다. 연달아 불러도 끊기지 않고 이어진다
   let shut = 0; function open(ms) { const e = box?.firstChild; if (!e) return; clearTimeout(shut); e.classList.add('yap'); shut = setTimeout(() => e.classList.remove('yap'), ms); }
-  let aim = 0; addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || still.matches || aim) return; aim = requestAnimationFrame(() => { aim = 0; document.querySelectorAll('.look .face').forEach(f => { const r = f.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) + 200; f.style.transform = `translate(${x / d * 1.8}%,${y / d * 1.6}%)`; }); }); }, { passive: true });
+  let aim = 0, back = 0; const gaze = e => { if (still.matches || aim) return; aim = requestAnimationFrame(() => { aim = 0; document.querySelectorAll('.look .face').forEach(f => { const r = f.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) + 200; f.style.transform = `translate(${x / d * 1.8}%,${y / d * 1.6}%)`; }); }); };
+  // 마우스는 따라다니며 보고, 손가락은 누른 곳을 잠깐 바라본다
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') gaze(e); }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; gaze(e); clearTimeout(back); back = setTimeout(() => document.querySelectorAll('.look .face').forEach(f => f.style.transform = ''), 1100); }, { passive: true });
   return { html, set, melt, mount, hop() { open(300); Motion.poke(box?.firstChild); }, talk() { const n = Date.now(); if (n - talkT > 450) { talkT = n; open(220); } } };
 })();

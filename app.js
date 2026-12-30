@@ -173,8 +173,19 @@ const HUE = d => Brand.HEX[BUDDIES[d[0]]?.id] || '#111', big = d => Math.min(1, 
 const bars = b => `<div class="bars" style="--c:${Brand.HEX[b.id]}">${BARS.map((n, i) => `<div><span>${n}</span><b role="img" aria-label="5단계 중 ${b.bars[i]}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= b.bars[i] ? 'on' : ''}"></i>`).join('')}</b></div>`).join('')}</div>`;
 // 친구 성격: 마우스를 올리거나 초점이 간 친구를 보여주고, 떠나면 고른 친구로 돌아온다. 다섯 장을 겹쳐 두어 높이가 흔들리지 않는다
 const plain = t => esc(t.replace(/[“”]/g, ''));
+// 폰의 무대: 양옆에서 앞뒤 친구가 빼꼼 보인다
+const beside = d => BUDDIES[(BUDDIES.findIndex(x => x.id === S.buddy) + d + BUDDIES.length) % BUDDIES.length];
+const sides = () => [-1, 1].map(d => { const x = beside(d); return `<button class="side look ${d < 0 ? 'l' : 'r'}" data-b="${x.id}" aria-label="${x.name}${ko(x)} 바꾸기">${face(x, iceOf(x.id))}</button>`; }).join('');
+function swipe(el, go) { // 옆으로 밀면 넘어간다. 위아래로 훑는 손길은 건드리지 않는다
+  if (!el) return; let x0 = null, y0 = 0; const end = () => { x0 = null; el.style.translate = ''; };
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+  el.addEventListener('pointermove', e => { if (x0 !== null && Motion.on()) el.style.translate = `${Math.max(-40, Math.min(40, (e.clientX - x0) * .35))}px 0`; });
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; end(); if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => go(dx < 0 ? 1 : -1)); } });
+}
 const traits = () => `<div class="traits">${BUDDIES.map(b => `<div class="trait" data-t="${b.id}"><p class="ty"><b>${b.type}</b><span>${b.want} 잘 맞아요.</span></p><p class="ti"><small>“I’m tired.”라고 하면</small><q lang="en">${plain(b.tired[0])}</q><small>${plain(b.tired[1])}</small></p>${bars(b)}</div>`).join('')}</div>`;
 function preview(box, show) {
+  if (phone.matches && box.matches('.pals')) return show(S.buddy);
   const at = e => e.target.closest('[data-b]')?.dataset.b, back = () => show($('[data-b]:focus-visible', box)?.dataset.b || S.buddy);
   box.addEventListener('pointerover', e => { const id = e.pointerType === 'mouse' && at(e); if (id) show(id); });
   box.addEventListener('pointerleave', back); box.addEventListener('focusin', back); box.addEventListener('focusout', () => setTimeout(back));
@@ -213,6 +224,7 @@ function vMeet() {
   const show = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $('.solo').innerHTML = line(b) + face(b, 1); $('.soon span').innerHTML = face(b); };
   text(); show(); // 고를 때는 모두 얼어 있고, 녹은 모습은 작게만 보여준다
   main.onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('[data-l]'); if (b) { pick.buddy = b.dataset.b; show(); } if (l) pick.level = l.dataset.l; if (b || l) text(); };
+  swipe($('.solo'), d => { const i = BUDDIES.findIndex(x => x.id === pick.buddy); pick.buddy = BUDDIES[(i + d + BUDDIES.length) % BUDDIES.length].id; show(); text(); Motion.from($('.solo .bd'), d); });
   const { chosen } = pick; delete pick.chosen; // 이야기에서 이미 고른 친구는 저절로 바꾸지 않는다
   if (!chosen) Motion.lap(BUDDIES.map(b => b.id), id => { pick.buddy = id; show(); text(); });
   $('.join').onsubmit = e => { e.preventDefault(); Object.assign(S, pick); saveS(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
@@ -260,7 +272,7 @@ function vHome(picked) {
   // 할 일은 한 번에 하나: 대화 → 문장 잇기 → 끝. 지금 할 일만 큰 자리와 검은 버튼을 갖는다
   const first = !N, mid = ice && met, talkDone = said[2] && !mid, step = zz || !talkDone ? 'talk' : !typed[2] ? 'type' : 'done', num = ['', '한', '두', '세', '네', '다섯'];
   const goal = (n, max, unit, hue) => `<p class="goal" role="img" aria-label="${max}${unit} 중 ${n}${unit}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'at' : ''}"></i>`).join('')}<span>${n ? `${num[max - n]} ${unit} 남았어요` : `${num[max]} ${unit}${unit === '문장' ? '이' : ''}면 돼요`}</span></p>`.replace('<p ', `<p style="--h:${hue}" `);
-  const orb = `<div class="orb"><button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p></div>`;
+  const orb = `<div class="orb"><button class="hit look" aria-label="${b.name} 쓰다듬기"></button><p class="say" lang="en"><span>${esc(hi[0])}</span>${hi[1] ? `<small lang="ko">${esc(hi[1])}</small>` : ''}</p>${sides()}</div>`;
   const going = run && !run.ended && dcat === cat && (run.at || run.pos), H = Brand.HEX[b.id];
   const head = ice ? (met ? [`${num[THAW - met]} 마디면<br>${ga(b)} 녹아요`, `${b.name}의 얼음이 녹고 있어요. 이어서 말을 건네보세요.`] : [first ? `${reul(b)} ${S.tried ? '진짜로' : '한번'}<br>녹여볼까요?` : `이번엔 ${reul(b)}<br>녹여볼까요?`, first && S.tried ? '아까는 연습이었어요. 이번엔 직접 쓴 영어로 녹여요.' : `${b.name}에게 영어로 말을 건네면 얼음이 녹아요.`])
     : [DEMO ? DEMO_GO[b.id] : sc.go, `${now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : `${b.name}${ko(b)} 이야기하며 오늘 할 말을 채워보세요.`}${st > 1 ? ` ${st}일째 이어가는 중이에요.` : ''}`];
@@ -278,7 +290,12 @@ function vHome(picked) {
   if ($('.hit')) stage($('.hit')); show3D(); paintMe(); let k = 0; const cold = !met;
   preview($('.pals'), id => { $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); $('.traits')?.style.setProperty('--at', BUDDIES.findIndex(x => x.id === id)); });
   if ($('.hit')) $('.hit').onclick = () => { if (zz) return Buddy.hop(); const x = $('.say'); x.lang = 'ko'; x.textContent = cold ? b.cold[2 + k++ % 3] : b.poke[k++ % b.poke.length]; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); Buddy.hop(); };
-  main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { S.buddy = x.dataset.b; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); $(`[data-b="${S.buddy}"]`).focus({ preventScroll: true }); if (cool()) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  // 폰: 친구 줄을 옆으로 넘기면 가운데 온 친구의 성격이 아래에 보인다
+  const row = $('.pals'); if (phone.matches) { const mid = () => $$('button', row).reduce((a, x) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) ? x : a), on = $('[aria-checked=true]', row);
+    row.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - row.clientWidth / 2; row.onscroll = () => { const id = mid().dataset.b; $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); }; }
+  const turnTo = (id, d) => { S.buddy = id; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); if (d) Motion.from($('.orb .alive>.bd'), d); };
+  if ($('.orb .hit')) swipe($('.orb'), d => turnTo(beside(d).id, d));
+  main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { const side = x.matches('.side'); turnTo(x.dataset.b, side ? (x.matches('.l') ? -1 : 1) : 0); (side ? $('.orb .hit') : $(`.pals [data-b="${S.buddy}"]`))?.focus({ preventScroll: true }); if (cool() || phone.matches && !side) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
     if (e.target.closest('#peek')) { peek++; const v = $('#first').value; $('.big1 .hd').innerHTML = coldHd(b); $('#first').value = v; ($('#peek') || $('#first')).focus({ preventScroll: true }); }
     if (e.target.closest('[data-hear]') && !DEMO) { draft = ''; auto = 'ask'; }
     if (e.target.closest('[data-drill]')) { if (!(run && !run.ended && dcat === cat)) begin(cat); location.hash = 'practice'; } };
@@ -653,7 +670,7 @@ const FIT = { polite: 'earl', neutral: 'puff', casual: 'pico', slang: 'zap' };
 function rows() {
   const f = FIL.find(x => x[0] === filt)[2], q = find.trim().toLowerCase(), [sk, sv] = sort.split(':'), all = Object.entries(words), r = all.filter(([, w]) => f(w) && (!sv || w[sk] === sv) && (!q || (w.en + w.ko).toLowerCase().includes(q))).sort((a, b) => b[1].at - a[1].at);
   $('#ls').innerHTML = r.length ? `<ul class="list">${r.slice(0, 300).map(([id, w]) => `<li class="t-${FIT[TW(w.tone)] || 'puff'}"><span class="fr" aria-hidden="true">${face(buddy(FIT[TW(w.tone)] || 'puff'))}</span><div><p class="en" lang="en">${esc(w.en)}</p><p class="row" style="gap:5px;margin-top:3px"><span class="tag">${KINDS[KW(w.kind)]}</span>${toneTag(TW(w.tone))}</p></div><div><p>${esc(w.ko) || '<span class="s">뜻을 적어주세요</span>'}</p>${w.ex ? `<p class="s" lang="en">${esc(w.ex)}</p>` : ''}</div><div class="row" style="flex-wrap:nowrap;gap:2px"><span class="lv" role="img" aria-label="${LV[+w.box]}, 외운 정도 4단계 중 ${+w.box}"><span>${LV[+w.box]}</span>${[1, 2, 3, 4].map(k => `<i class="${w.box >= k ? 'on' : ''}"></i>`).join('')}</span>${sayBtn(w.en)}<button class="ico" data-e="${esc(id)}" aria-label="고치기">${IC.more}</button></div></li>`).join('')}</ul>`
-    : q && !has(q) ? `<div class="panel empty"><h2>‘${esc(find.trim())}’은(는) 아직 없어요</h2><p>위의 담기를 누르면 새 표현으로 담을 수 있어요.</p></div>` : `<div class="panel empty"><h2>${all.length ? '여기에 맞는 표현이 없어요' : '아직 비어 있어요'}</h2><p>${all.length ? '다른 분류를 골라보세요.' : DEMO ? '친구의 대답 아래에 나오는 표현을 누르면 여기에 담겨요. ‘말의 온도’에서 골라 담아도 좋아요.' : '대화하다 모르는 단어를 누르거나, 위에 직접 적어보세요. ‘말의 온도’에서 골라 담아도 좋아요.'}</p>${all.length ? '' : '<button class="btn" data-tab="pair">말의 온도 보기</button>'}</div>`;
+    : q && !has(q) ? `<div class="panel empty"><h2>‘${esc(find.trim())}’은(는) 아직 없어요</h2><p>위의 담기를 누르면 새 표현으로 담을 수 있어요.</p></div>` : `<div class="panel empty">${all.length ? '' : `<span class="look" aria-hidden="true">${face(buddy(), iceOf(S.buddy))}</span>`}<h2>${all.length ? '여기에 맞는 표현이 없어요' : '아직 비어 있어요'}</h2><p>${all.length ? '다른 분류를 골라보세요.' : DEMO ? '친구의 대답 아래에 나오는 표현을 누르면 여기에 담겨요. ‘말의 온도’에서 골라 담아도 좋아요.' : '대화하다 모르는 단어를 누르거나, 위에 직접 적어보세요. ‘말의 온도’에서 골라 담아도 좋아요.'}</p>${all.length ? '' : '<button class="btn" data-tab="pair">말의 온도 보기</button>'}</div>`;
 }
 let sit = 0, mood = 0;
 const WHO = [['상사나 처음 만난 사람', 'earl'], ['동료나 아는 사람', 'puff'], ['친한 친구', 'zap']];
