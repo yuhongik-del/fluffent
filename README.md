@@ -27,7 +27,7 @@
 | `ko.js` | 체험판의 한국어 도움말: 다 알아들은 말만 영어로 바꾸고, 아니면 가까운 문장을 뜻과 함께 보여주기 |
 | `story.js`, `story.css` | 처음 온 사람이 친구를 녹여보며 이야기를 아는 네 장면. 여기서 건넨 말은 기록되지 않는다 |
 | `server/` | 공개 사이트용 대화 서버(무료 AI 연결, 하루 한도) |
-| `a/` | 친구 그림(`<이름>.webp`는 털, `<이름>-ice.webp`는 얼음), 공유 이미지, 글꼴 |
+| `a/` | 친구 그림(`<이름>.webp`는 다 녹은 털, `-mid`와 `-thaw`는 서리가 걷히는 털, `-frost`는 서리 앉은 털), 공유 이미지, 글꼴 |
 
 글꼴은 [Wanted Sans](https://github.com/wanteddev/wanted-sans)이고 SIL Open Font License(`a/OFL.txt`)를 따릅니다.
 
