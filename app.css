@@ -171,8 +171,8 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 @media(max-width:860px){
   #top{height:58px;padding:0 20px;grid-template-columns:1fr auto}
   .tools{grid-column:auto}
-  #nav{position:fixed;inset:auto 0 0;justify-content:space-around;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px var(--hair)}
-  #nav a{flex-direction:column;gap:2px;height:54px;font-size:var(--t6);padding:6px 4px;min-width:56px;white-space:nowrap}
+  #nav{position:fixed;inset:auto 0 0;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px var(--hair)}
+  #nav a{flex-direction:column;gap:2px;height:54px;font-size:var(--t6);padding:6px 2px;min-width:48px;white-space:nowrap}
   #nav a[aria-current]{background:none;color:var(--ink)}
   #nav a[aria-current] svg{fill:var(--ink)}
   #nav svg{display:block;width:22px;height:22px}
@@ -1129,11 +1129,20 @@ section.big{--at:84% 80%}
 .then div:first-child:not(:last-child) p{color:var(--mute)}
 .days div:not(:has(i))::before{content:"";width:min(100%,38px);aspect-ratio:1;border-radius:50%;background:var(--ice1)}
 @keyframes shim{50%{opacity:.45}}
-.daylight{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
-.daylight p{color:var(--soft);margin-top:4px}
-.rules ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.rules b{display:block;font-weight:700;color:var(--ink)}
-.rules li{color:var(--soft)}
+/* 설정: 이름과 설명은 왼쪽, 고르는 것은 오른쪽 */
+.sets{max-width:960px}
+.sets h1{margin-bottom:28px}
+.sets h2{font-size:var(--t2)}
+.sets>div{display:grid;gap:16px}
+.sets section{padding:30px 34px;border-radius:var(--r1);background:var(--paper);box-shadow:var(--ball)}
+.opt1{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;padding-top:20px}
+.opt1 h3,.sets dt{font-size:var(--t4);font-weight:700}
+.opt1 p,.sets dd{margin:3px 0 0;color:var(--soft)}
+.opt1 .seg{flex:none}
+.sets dl{margin:0}
+.sets dl>div{padding-top:18px}
+.also{margin-top:22px}
+.also .pill{margin-top:10px}
 .crew .bd{width:104%;margin:-2% -2% -6%}
 .pool{display:block;position:absolute;z-index:-1;left:-2%;right:-2%;top:0;margin-top:57%;aspect-ratio:3.4}
 .pool:has(+.low){margin-top:44%}
@@ -1176,7 +1185,10 @@ section.big{--at:84% 80%}
   .days{gap:3px;min-height:130px}
   .days span{font-size:var(--t6)}
   .days div:nth-child(odd) span{visibility:hidden}
-  .rules ul{grid-template-columns:1fr;gap:16px}
+  .sets section{padding:24px 20px}
+  .opt1{flex-direction:column;align-items:stretch}
+  .opt1 .seg{display:flex}
+  .opt1 .seg button{flex:auto;padding:0 10px}
   .crew button{border-radius:var(--r2);padding-bottom:14px}
   .grew{grid-template-columns:minmax(0,1fr)}
   .grew li{padding:16px 20px 18px}
