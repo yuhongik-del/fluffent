@@ -151,8 +151,9 @@ function moveIn() {
 const low = i => !S.looks[i]?.head || S.looks[i].head === 'bear' || S.looks[i].head === 'cloud'; // 머리 위에 아무것도 없으면 빈자리를 당긴다
 const josa = (w, a, b) => (w.charCodeAt(w.length - 1) - 44032) % 28 ? a : b;
 const Closet = Wardrobe({ get S() { return S; }, get view() { return view; }, $, $$, main, buddy, ko, ga, josa, saveS, casts, nowAt, paintMe: () => paintMe() });
-// 방금 한 말로 옷을 받았으면 알린다. 폰의 대화에서는 녹는 장면이 끝난 뒤에
-function gifted(id) { const x = Closet.got(id); if (!x) return; const show = () => toast(`${ga(buddy(id))} ${x.name}${josa(x.name, '을', '를')} 선물했어요!`, '입어보기', () => Closet.open(x.id), Me.thumb(x.id)); view === 'chat' && phone.matches && Motion.on() && S.met[id] === THAW ? setTimeout(show, 2400) : show(); }
+// 방금 한 말로 옷을 받았으면 알린다
+function gifted(id) { const x = Closet.got(id); if (!x) return; const m = view === 'chat' && S.buddy === id && chats[id]?.log.at(-1); if (m?.r === 'b') { m.gift = x.id; saveC(id); return; } // 대화 중에는 말을 가리지 않게 대답 아래에 둔다
+  toast(`${ga(buddy(id))} ${x.name}${josa(x.name, '을', '를')} 선물했어요!`, '입어보기', () => Closet.open(x.id), Me.thumb(x.id)); }
 const soonest = who => { const x = Closet.next(who); return x ? `${x.name}까지 ${Closet.left(x)}마디 남았어요.` : ''; };
 // 작은 얼굴은 한 번만 그려 여러 곳에 옮긴다. 큰 자리에는 움직이는 캐릭터를 놓는다
 const mini = document.createElement('canvas'); let miniOf = '';
@@ -320,8 +321,9 @@ const ways = m => { const c = m.c, x = [['polite', c.polite], ['neutral', c.good
 const dial = (names, v, id) => `<div class="dial"><input type="range" min="0" max="${names.length - 1}" step="1" value="${v}" ${id} aria-label="말투" aria-valuetext="${names[v]}"><div>${names.map((n, k) => `<b class="${k === v ? 'on' : ''}">${n}</b>`).join('')}</div></div>`;
 function turn(el, names) { const v = +el.value; el.setAttribute('aria-valuetext', names[v]); $$('b', el.parentNode).forEach((b, k) => b.classList.toggle('on', k === v)); return v; }
 const tap = t => DEMO ? esc(t) : esc(t).replace(/&#39;/g, "'").replace(/&[a-z]+;|([A-Za-z][A-Za-z'’-]*)([.,!?…]*)/g, (m, w, end) => w ? `<span class="nb"><button class="w" data-w="${w.replace(/'/g, '&#39;')}">${w}</button>${end}</span>` : m);
+const giftHTML = m => { const x = m.gift && Me.item(m.gift); return x ? `<p class="gift"><img src="${Me.thumb(x.id)}" alt=""><span>${ga(buddy())} ${x.name}${josa(x.name, '을', '를')} 선물했어요!</span><button class="pill mild" data-gift="${x.id}">입어보기</button></p>` : ''; };
 function msgHTML(m, i) {
-  if (m.r === 'b') return `<div class="m b" data-i="${i}"><div class="tx" lang="en">${tap(m.t)}</div>${m.shown && m.ko ? `<p class="ko">${esc(m.ko)}</p>` : ''}<div class="under">${sayBtn(m.t)}${m.ko ? `<button class="pill mild" data-ko="${i}">${m.shown ? '해석 숨기기' : '해석 보기'}</button>` : ''}</div>${m.items?.length ? `<div class="under">${m.items.map(w => saveBtn(w)).join('')}</div>` : ''}</div>`;
+  if (m.r === 'b') return `<div class="m b" data-i="${i}"><div class="tx" lang="en">${tap(m.t)}</div>${m.shown && m.ko ? `<p class="ko">${esc(m.ko)}</p>` : ''}<div class="under">${sayBtn(m.t)}${m.ko ? `<button class="pill mild" data-ko="${i}">${m.shown ? '해석 숨기기' : '해석 보기'}</button>` : ''}</div>${giftHTML(m)}${m.items?.length ? `<div class="under">${m.items.map(w => saveBtn(w)).join('')}</div>` : ''}</div>`;
   return `<div class="m u" data-i="${i}"><div class="mebub"><div class="tx" lang="en">${esc(m.t)}</div><canvas data-me aria-hidden="true"></canvas></div>${fixHTML(m, i)}</div>`;
 }
 // 교정은 한 줄로 보여주고, 누르면 이유와 말투가 펼쳐진다
@@ -343,7 +345,8 @@ function vWhy() {
   });
 }
 const FITS = { polite: '처음 만난 사람이나 일할 때 어울리는 말이에요.', casual: '친한 친구끼리 쓰기 좋은 말이에요.' };
-const whyOf = m => FITS[ways(m)[wayAt(m)][0]] || m.c.why;
+const reason = (t, c) => OPEN_WEB && !DEMO ? Coach.why(t, c) : c.why; // 무료 AI가 지어낸 설명 대신, 두 문장을 견주어 고른 설명을 보여준다
+const whyOf = m => FITS[ways(m)[wayAt(m)][0]] || reason(m.t, m.c);
 const wayAt = m => { const w = ways(m); return m.v ?? w.findIndex(x => x[0] === 'neutral'); };
 const wayNames = m => ways(m).map(x => MOOD.find(y => y[0] === x[0])[1]);
 // 고친 문장에서 내 말과 달라진 단어에 밑줄. 거의 다 바뀌었으면 긋지 않는다
@@ -405,6 +408,7 @@ function vChat() {
     else if (x = q('[data-near]')) { const k = help.list[+x.dataset.near]; help = { en: k.en, msg: `“${esc(k.ko)}”, 영어로는 이렇게 말해요` }; setSay(''); aid(); }
     else if (q('[data-close]')) { help = null; retryOf = null; aid(); if (!$('.type').hidden) ta.focus(); }
     else if (x = q('[data-use]')) setSay((ta.value ? ta.value.trimEnd() + ' ' : '') + x.dataset.use.split(',')[0] + ' ');
+    else if (x = q('[data-gift]')) Closet.open(x.dataset.gift);
     else if (x = q('[data-ko]')) { const m = c.log[x.dataset.ko]; m.shown = !m.shown; swap(+x.dataset.ko); }
     else if (x = q('[data-fix]')) { const i = +x.dataset.fix, old = openAt; openAt = old === i ? -1 : i; if (old >= 0 && old !== i) swap(old); swap(i); $(`[data-fix="${i}"]`).focus({ preventScroll: true }); $(`[data-i="${i}"] .open`)?.scrollIntoView({ block: 'nearest' }); below(); }
     else if (x = q('[data-deep]')) { deep1 = { m: c.log[+x.dataset.deep], id: S.buddy }; location.hash === '#why' ? route() : location.hash = 'why'; }
@@ -455,8 +459,16 @@ async function toEnglish(t) {
 const tellErr = t => { const k = t.indexOf('. ') + 1; return k ? `<p><b>${t.slice(0, k)}</b>${t.slice(k)}</p>` : `<p><b>${t}</b></p>`; }; // 무슨 일인지 먼저, 어떻게 하면 되는지는 그 아래
 const why = e => ({ day_limit: '오늘은 이야기를 많이 나눴어요. 아침 9시부터 다시 이어갈 수 있어요. 그동안 문장 잇기는 계속할 수 있어요.', site_limit: '오늘 준비된 대화를 모두가 다 썼어요. 아침 9시에 다시 열려요. 문장 잇기는 지금도 할 수 있어요.', rate_limited: '잠깐 쉬었다 가야 해요. 짧은 사이에 이야기를 많이 나눴어요. 조금 뒤에 다시 받아보세요. 보낸 말은 그대로 있어요.', not_granted: 'AI 사용을 허락해야 친구가 대답할 수 있어요.' })[e?.code || e?.name];
 const FORMAT = `Write the character's reply in English only, then a line containing only ===, then one JSON object on a single line, with no line breaks or indentation, and nothing else:
-{"ko":"natural Korean translation of your reply","coach":{"good":true or false,"fix":true if the learner's last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner's last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short","why":"one or two warm, specific Korean sentences (해요체) on what changes and why it sounds more native; if good is true say what worked","polite":"the same thing in formal/polite English","casual":"the same thing in English between close friends, contractions or slang welcome"},"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}],"starts":[{"en":"first 3-5 words of a possible answer to your reply, cut right before the part the learner fills in, so the direction is clear (\"I've been watching\", never just \"It has\" or \"I was\")","ko":"Korean meaning of the whole answer it could begin, short"}]}
+{"ko":"your reply as you would say it in Korean","coach":{"good":true or false,"fix":true if the learner's last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner's last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short",${OPEN_WEB ? '' : '"why":"one or two warm, specific Korean sentences (해요체) on what changes and why it sounds more native; if good is true say what worked",'}"polite":"the same thing in formal/polite English","casual":"the same thing in English between close friends, contractions or slang welcome"},"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}],"starts":[{"en":"first 3-5 words of a possible answer to your reply, cut right before the part the learner fills in, so the direction is clear (\"I've been watching\", never just \"It has\" or \"I was\")","ko":"Korean meaning of the whole answer it could begin, short"}]}
 "starts" holds exactly 3 clearly different answers the learner could give.`;
+// 해석의 말투: 편한 자리에서는 모두 반말, Earl만 늘 존댓말. 일이나 가게에서는 해요체
+const chummy = (c, b) => b.id !== 'earl' && scene(c).tone === 'casual', KOS = {
+  pico: ['"Ooh, ramen! Who picked the place?" is "우와, 라면! 가게는 누가 골랐어?"', '"Ooh, good choice! Which size would you like?" is "우와, 잘 고르셨어요! 사이즈는 뭐로 드릴까요?"'],
+  puff: ['"Only four hours. Hope you can rest soon." is "네 시간밖에 못 잤구나. 얼른 푹 쉬면 좋겠다."', '"Take your time. No rush." is "천천히 하세요. 안 급해요."'],
+  zap: ['"Bet you still passed, nerd." is "그래도 붙었을걸, 범생아."', '"Bold choice. I like it." is "과감하시네요. 마음에 들어요."'],
+  earl: ['"A splendid choice. May I ask who paid the bill?" is "훌륭한 선택입니다. 계산은 어느 분이 하셨는지요?"'],
+  momo: ['"Then something moved under the blanket. What was it?" is "그때 이불 밑에서 뭔가 꿈틀했어. 뭐였을까?"', '"The lobby lights flickered. Which room was it?" is "로비 불이 깜빡였어요. 몇 호실이었나요?"']
+};
 // 이번 차례에 친구가 할 일. 같은 틀이 되풀이되지 않게 차례마다 조금씩 다르다
 const MOVE = {
   pico: ['Pick the oddest little detail in it and get excited about that, then two quick questions.', 'Guess something about it out loud, then two quick questions to check your guess.', 'Say what it makes you wonder, then two quick questions.'],
@@ -502,6 +514,9 @@ Write the reply like this:
 4. At most ${LONG[b.id]} words in all. ${MIND[b.id]}
 5. Leave out anything a general chatbot could have said to anyone.
 
+How ${b.name} sounds in "ko": ${chummy(c, b) ? '반말 in every sentence, like a close friend. Never end with 요 or 니다' : b.id === 'earl' ? '정중한 존댓말 in every sentence, dry and courteous' : '친절한 해요체 in every sentence'}. Say what the English means, the way a Korean would really put it, not word by word. Leave out 너, 네가 and 당신. No English words except names.
+${KOS[b.id][chummy(c, b) || b.id === 'earl' ? 0 : 1]}
+
 ${FORMAT}`;
 }
 // 써먹은 말 찾기: 시제나 소유격이 바뀌어도 알아본다 (hang out → hung out, ran out of)
@@ -519,7 +534,8 @@ function bitOf(raw, key) {
 function finish(id, c, mine, reply, j) {
     const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '', eng = x => HAN.test(str(x)) ? '' : str(x); // 영어 칸에 한국어가 오면 버린다
     if (k && (k.good === true || eng(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: eng(k.better), mean: kor(k.mean), why: kor(k.why), polite: eng(k.polite), casual: eng(k.casual) };
-    c.log.push({ r: 'b', t: reply, ...extras(j) });
+    const said = extras(j); if (!DEMO) said.ko = Coach.ko(said.ko, chummy(c, buddy(id)));
+    c.log.push({ r: 'b', t: reply, ...said });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
     if (DEMO && S.dots.some(d => BUDDIES[d[0]]?.id === id && d[1] === mine.t.slice(0, 160))) { if (!mine.w) thaw(id, mine.t); saveS(); show3D(); Buddy.hop(); return; } // 체험판에서 같은 말을 다시 쓰면 점은 그대로
     if (mine.w) { if (mine.c?.good) S.total.good++; delete mine.w; saveC(id); saveS(); return; } // 홈에서 녹인 말은 이미 셌다
@@ -612,7 +628,7 @@ async function ask() {
     } });
     all = r.text; let j = {}; try { j = JSON.parse(raw().slice(raw().indexOf('{'), raw().lastIndexOf('}') + 1)); } catch {}
     if (!m) { if (!cut(all)) throw { code: 'empty' }; land(j); return; }
-    Object.assign(m, extras({ ko: m.ko, ...j })); saveC(id);
+    const more = extras(j); Object.assign(m, more, { ko: m.ko || Coach.ko(more.ko, chummy(c, b)) }); saveC(id);
     const i = c.log.indexOf(m), l = live(), e = l && i >= 0 && $(`[data-i="${i}"]`, l); if (!e) return;
     const still = i === c.log.length - 1 && !e.contains(document.activeElement) && Math.abs(l.scrollTop - top0) < 2;
     if (m.items.length) e.insertAdjacentHTML('beforeend', `<div class="under">${m.items.map(w => saveBtn(w)).join('')}</div>`); aid(); if (still) rest(); else below();
@@ -785,7 +801,7 @@ let dcat = 'phrasal', run = null; const runs = {}; const SET = 5;
 const small1 = t => /^I\b/.test(t) ? t : t.toLowerCase(); // I, I'm은 늘 크게 쓴다
 const letter = ch => /[a-z0-9]/i.test(ch);
 function deal(cat) { // 덜 해본 문장부터 다섯 개. 고칠 말이 있으면 그 말부터 하고 나머지를 오늘 문장으로 채운다
-  if (cat === 'again') { const mine = todo().slice(-SET).map(f => ({ en: f.b, ko: '', s: f.b.replace(/[’]/g, "'"), sk: f.t, tip: f.why, kind: 'expression', tone: 'neutral', who: f.id, fix: f })); return [...mine, ...deal(todayDrill()).map(x => ({ ...x, who: DRILLS[todayDrill()].who }))].slice(0, SET); }
+  if (cat === 'again') { const mine = todo().slice(-SET).map(f => ({ en: f.b, ko: '', s: f.b.replace(/[’]/g, "'"), sk: f.t, tip: reason(f.t, { better: f.b, why: f.why }), kind: 'expression', tone: 'neutral', who: f.id, fix: f })); return [...mine, ...deal(todayDrill()).map(x => ({ ...x, who: DRILLS[todayDrill()].who }))].slice(0, SET); }
   const all = cat === 'mine' ? Object.values(words).filter(w => w.ex && norm(w.ex).split(' ').length > 2 && !/[가-힣]/.test(w.ex)).map(w => ({ en: w.en, ko: w.ko, s: w.ex, sk: w.ko, tip: w.tip, kind: w.kind, tone: w.tone })) : DRILLS[cat].list.map(([en, ko, s, sk, tip]) => ({ en, ko, s, sk, tip, kind: DRILLS[cat].kind, tone: DRILLS[cat].tone }));
   return all.map((x, i) => [S.prac[x.s] || 0, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, SET).map(x => x[2]);
 }

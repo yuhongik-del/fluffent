@@ -120,6 +120,7 @@
   .k-top{top:6px;left:6px;right:64px;justify-items:start;pointer-events:none}
   .k-top:has(.k-form:not([hidden])){left:6px;right:64px}
   .k-top>*{pointer-events:auto}
+  .v-closet .tools>:not(a){display:none}
   .k-grow{top:7px;right:56px;min-height:44px;padding:0 14px;font-size:var(--t5)}
   .k-name>svg:first-child,.k-name .word{height:26px}
   .k-name{gap:8px;min-height:44px;max-width:calc(100% - 6.4em)}

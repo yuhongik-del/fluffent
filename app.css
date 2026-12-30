@@ -727,6 +727,9 @@ section.drill{--sn:35%}
 .under>*{flex:none}
 .m .under{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center;padding:0;box-shadow:none;background:none}
 .m .under .save{max-width:100%;flex:0 1 auto}
+.gift{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:8px 0;padding:6px 6px 6px 10px;border-radius:var(--r3);background:var(--ice1);font-size:var(--t5);font-weight:700;line-height:1.35}
+.gift img{flex:none;width:40px;height:40px}
+.gift .pill{flex:none;background:var(--paper)}
 .ko{font-size:var(--t5);color:var(--soft);padding:6px 4px 0 19px}
 .dots i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:currentColor;animation:dot 1s infinite alternate}
 .dots i:nth-child(2){animation-delay:.2s}
@@ -833,7 +836,6 @@ section.drill{--sn:35%}
   .open{padding:16px 18px 18px}
   .open .en,.help .en{font-size:var(--t3)}
   .start{padding:2px 0 8px}
-  .v-chat #toast{bottom:auto;top:calc(88px + env(safe-area-inset-top))}
   .fix{font-size:var(--t4)}
 }
 @media(max-width:350px){
@@ -896,7 +898,9 @@ section.drill{--sn:35%}
   .chat:not(.fresh) .start:not(.say)>p{display:none}
   .kb .start:not(.say),.kb .down{display:none}
   .v-chat .oops{padding:5px 0 0;margin:0}
-  .v-chat #toast div{background:var(--paper);color:var(--ink);box-shadow:var(--ball),0 6px 20px -8px #4f739966}
+  /* 알림은 대화가 아니라 친구 옆의 머리말 자리에 뜬다 */
+  .v-chat #toast{inset:calc(8px + env(safe-area-inset-top)) 10px auto calc(48px + 25vw);translate:0 var(--vt,0);width:auto;max-width:none}
+  .v-chat #toast div{padding:9px 14px;font-size:var(--t5);line-height:1.35;background:var(--paper);color:var(--ink);box-shadow:var(--ball),0 6px 20px -8px #4f739966}
   .v-chat #toast button{background:var(--ice2)}
   dialog .pals5{margin:0 0 0 -6px}
   dialog .pals5 [aria-pressed=true]{background:var(--ice1)}
