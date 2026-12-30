@@ -260,6 +260,12 @@ function wake(v) {
   const p = $(`.pals [data-b="${id}"]`); if (p) { $('.rn', p).innerHTML = face(b); $('small', p).textContent = b.tag; p.setAttribute('aria-label', `${b.name}, ${b.tag}`); }
 }
 function setSaying(k) { const x = $('.say'); x.lang = 'en'; x.innerHTML = `<span>${esc(k[0])}</span><small lang="ko">${esc(k[1])}</small>`; x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); }
+// 폰에서 글자를 크게 쓰면 첫 화면이 넘친다. 넘칠 때만 말풍선을 넓히고 제목을 한 줄로 줄여, 친구 얼굴과 버튼 아래 안내까지 한 화면에 담는다
+function snug() {
+  const two = $('.h1home .two'), hd = $('.h1home .big1 .hd'), nav = $('nav'); if (!two || !hd) return; two.classList.remove('snug', 'snug2');
+  for (const c of ['snug', 'snug2']) if (phone.matches && nav && hd.getBoundingClientRect().bottom + scrollY > nav.getBoundingClientRect().top + 1) two.classList.add(c);
+}
+addEventListener('resize', snug); document.fonts?.ready.then(snug);
 const reul = b => b.name + (/[lp]$/i.test(b.name) && b.name !== 'Puff' ? '을' : '를');
 function vHome(picked) {
   woke = null; peek = 0; const cool = () => asleep(S.buddy);
@@ -296,6 +302,7 @@ function vHome(picked) {
   // 폰: 친구 줄을 옆으로 넘기면 가운데 온 친구의 성격이 아래에 보인다
   const row = $('.pals'); if (phone.matches) { const mid = () => $$('button', row).reduce((a, x) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) ? x : a), on = $('[aria-checked=true]', row);
     row.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - row.clientWidth / 2; row.onscroll = () => { const id = mid().dataset.b; $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); }; }
+  snug();
   const turnTo = (id, d) => { S.buddy = id; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); if (d) Motion.from($('.orb .alive>.bd'), d); };
   if ($('.orb .hit')) swipe($('.orb'), d => turnTo(beside(d).id, d));
   main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { const side = x.matches('.side'); turnTo(x.dataset.b, side ? (x.matches('.l') ? -1 : 1) : 0); (side ? $('.orb .hit') : $(`.pals [data-b="${S.buddy}"]`))?.focus({ preventScroll: true }); if (cool() || phone.matches && !side) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
