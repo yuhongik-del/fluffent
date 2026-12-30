@@ -15,9 +15,9 @@
 #tale{padding:0 13px}
 .tools{gap:8px}
 }
-.v-story{background:linear-gradient(#d9e7f3,var(--snow1) 52%)}
+.v-story{background:linear-gradient(var(--sky),var(--snow1) 52%)}
 .tale{--c:#b5d6f3;position:relative;isolation:isolate;overflow:clip;min-height:100dvh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:98px 40px 30px;transition:--warm .9s var(--out),--c .5s var(--out)}
-.tale::before{content:"";position:absolute;z-index:-1;border-radius:50%;left:-14%;width:86%;bottom:-40%;height:82%;background:linear-gradient(#e9f1f8,var(--paper) 40%)}
+.tale::before{content:"";position:absolute;z-index:-1;border-radius:50%;left:-14%;width:86%;bottom:-40%;height:82%;background:linear-gradient(var(--hillA),var(--paper) 40%)}
 .tale::after{content:"";position:absolute;z-index:-1;border-radius:50%;height:82%}
 .tale::after{left:12%;width:110%;bottom:-46%;background:radial-gradient(closest-side at 38% 26%,color-mix(in srgb,var(--c) calc(8% + var(--warm)*18%),var(--paper)),var(--paper) 74%)}
 .tale .tell{text-align:center;display:grid;justify-items:center;gap:12px}
@@ -34,6 +34,7 @@
 .five{display:flex;justify-content:center;align-items:end;gap:0;padding-bottom:12px}
 .five button{position:relative;width:min(20%,230px,38dvh);aspect-ratio:1;border-radius:var(--r1);transition:transform .2s var(--out)}
 .five .bd{display:block;width:100%;scale:1.42}
+.five .f-zap{scale:1.26}
 .half{position:absolute;z-index:2;left:50%;top:-6%;translate:-50% -50%;padding:7px 16px;border-radius:99px;background:var(--paper);box-shadow:0 0 0 1px var(--hair);color:var(--soft);font-size:var(--t5);font-weight:650;white-space:nowrap}
 @media(hover:hover) and (pointer:fine){
 .five button:hover{transform:translateY(-6px)}
@@ -61,7 +62,7 @@
 .ctl .path{grid-column:1;grid-row:1}
 .ctl [data-skip]{grid-column:3;grid-row:1;justify-self:end;min-height:44px}
 .path{display:flex;gap:8px}
-.path i{width:10px;height:10px;border-radius:50%;background:#c3d3e2;transition:background .3s ease}
+.path i{width:10px;height:10px;border-radius:50%;background:var(--track);transition:background .3s ease}
 .path i.on{background:var(--ink)}
 .hint{font-size:var(--t4);font-weight:700;margin:0}
 .chips2{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -82,6 +83,7 @@
 .tale[data-at="0"] .ctl{min-height:92px}
 .half{font-size:var(--t5);top:-7%}
 .five .bd{scale:1.62}
+.five .f-zap{scale:1.42}
 .line2 b{font-size:var(--t4)}
 .ctl{grid-template-columns:1fr 1fr;min-height:164px;align-content:end;gap:8px}
 .acts{grid-column:1/-1;grid-row:1;align-self:center}
@@ -101,7 +103,7 @@
 /* 친구를 누르면: 왼쪽에 그 친구, 오른쪽에 성격과 능력치. 화면이 그 친구의 색으로 물든다 */
 .half b{color:var(--ink)}
 .stat:empty{display:none}
-.tale[data-at=who]{background:linear-gradient(color-mix(in srgb,var(--c) 7%,#dce9f4),var(--paper) 78%)}
+.tale[data-at=who]{background:linear-gradient(color-mix(in srgb,var(--c) 7%,var(--sky)),var(--paper) 78%)}
 .stat .bars{gap:14px 34px;grid-template-columns:auto auto;justify-content:start}
 .stat .how{min-height:0;margin:0;color:var(--soft);font-size:var(--t4)}
 .line2 .when{margin-bottom:2px;font-weight:650}
