@@ -81,8 +81,9 @@ button,input,select,textarea{font:inherit;color:inherit}
   .pill.mild:hover{background:var(--ice2)}
 }
 .seg{display:inline-flex;border-radius:99px;padding:3px;background:var(--ice2);box-shadow:none}
-.seg button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:var(--t5);color:var(--soft)}
-.seg button[aria-checked=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #1111131f}
+.seg button,.duo a{min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:var(--t5);color:var(--soft)}
+.duo a{display:flex;align-items:center;min-height:48px;padding:0 22px;font-size:var(--t3);font-weight:800;text-decoration:none}
+.seg button[aria-checked=true],.duo a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #1111131f}
 .save,.ico{min-height:44px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:var(--t5);text-align:left;transition:transform .16s var(--out),background-color .16s ease}
 .save{padding:5px 16px 5px 12px;background:var(--paper);box-shadow:var(--ball)}
 .save svg{width:17px;height:17px}
@@ -1196,6 +1197,7 @@ section.big{--at:84% 80%}
   .opt1{flex-direction:column;align-items:stretch}
   .opt1 .seg{display:flex}
   .opt1 .seg button{flex:auto;padding:0 10px}
+  .duo a{padding:0 15px}
   .crew button{border-radius:var(--r2);padding-bottom:14px}
   .grew{grid-template-columns:minmax(0,1fr)}
   .grew li{padding:16px 20px 18px}

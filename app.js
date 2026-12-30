@@ -655,8 +655,8 @@ const FIL = [['all', '전체', () => 1], ['learn', '외우는 중', w => w.box <
 let sort = ''; const SORTS = [['종류', KINDS, 'kind'], ['말투', TONES, 'tone']];
 function vWords() {
   stage(null); const n = due().length;
-  main.innerHTML = `<div class="wrap"><div class="head"><h1>${tab === 'mine' ? `모은 표현 ${Object.keys(words).length}개` : '같은 뜻, 다른 말투'}</h1>${n ? `<a class="btn" href="#review">오늘 복습 ${n}개</a>` : ahead().length ? '<a class="btn q" href="#review">미리 복습하기</a>' : ''}</div>
-  <div class="tabs"><button class="tab" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현장</button><button class="tab" data-tab="pair" aria-pressed="${tab === 'pair'}">말의 온도</button></div><div id="body"></div></div>`;
+  main.innerHTML = `<div class="wrap"><div class="head">${duo('words')}${n ? `<a class="btn" href="#review">오늘 복습 ${n}개</a>` : ahead().length ? '<a class="btn q" href="#review">미리 복습하기</a>' : ''}</div>
+  <div class="tabs"><button class="tab" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현 ${Object.keys(words).length}개</button><button class="tab" data-tab="pair" aria-pressed="${tab === 'pair'}">말의 온도</button></div><div id="body"></div></div>`;
   tab === 'mine' ? mine() : pairs();
   main.onclick = e => { const q = s => e.target.closest(s); let x; if (x = q('[data-tab]')) { tab = x.dataset.tab; vWords(); } else if (x = q('[data-f]')) { filt = x.dataset.f; mine(); $(`[data-f="${filt}"]`).focus(); } else if (x = q('[data-e]')) edit(x.dataset.e); };
 }
@@ -744,14 +744,14 @@ function every(ds, go) {
 // ---------- 설정: 어디서나 똑같이 적용되는 것과 알아둘 것. 지금 대화에만 해당하는 친구, 상황, 말투는 대화 설정에 둔다
 function vSettings() {
   const pick = (id, name, list, now, note) => `<div class="opt1"><div><h3>${name}</h3><p>${note}</p></div><div class="seg" role="radiogroup" aria-label="${name}">${list.map(x => `<button role="radio" data-${id}="${x[0]}" aria-checked="${now === x[0]}">${x[1]}</button>`).join('')}</div></div>`;
-  const lv = () => `${LEVELS.find(x => x[0] === S.level)[2]}. 친구들이 이 수준에 맞춰 말해요.`, co = () => `${COACH.find(x => x[0] === S.coach)[2]} 알려줘요.`, facts = L => `<dl>${L.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
+  const lv = () => `${LEVELS.find(x => x[0] === S.level)[2]}. 친구들이 이 수준에 맞춰 말해요.`, co = () => `${COACH.find(x => x[0] === S.coach)[2]} 알려줘요.`, hw = () => how() === 'type' ? '자판으로 한 글자씩 쳐요.' : '다음에 올 말을 보기에서 골라요.', facts = L => `<dl>${L.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
   main.innerHTML = `<div class="page sets"><h1>설정</h1><div>
-  ${DEMO ? '' : `<section><h2>영어 연습</h2>${pick('lv', '내 영어 수준', LEVELS, S.level, lv())}${pick('co', '코칭 강도', COACH, S.coach, co())}</section>`}
+  <section><h2>영어 연습</h2>${DEMO ? '' : pick('lv', '내 영어 수준', LEVELS, S.level, lv()) + pick('co', '코칭 강도', COACH, S.coach, co())}${pick('how', '문장 잇기 방법', [['type', '직접 치기'], ['pick', '골라 넣기']], how(), hw())}</section>
   <section><h2>화면</h2>${pick('sky', '화면 밝기', [['auto', '기기 설정대로'], ['day', '낮'], ['night', '밤']], Sky.get(), '밤에는 화면이 어두워져서 눈이 편해요. 이 기기에만 적용돼요.')}</section>
   <section><h2>쉬어도 괜찮아요</h2>${facts([[`${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요`, '추워하거나 언 친구에게 건넨 첫마디는 얼음을 녹이는 데 쓰여서, 옷 선물에는 세지 않아요.'], ['한 마디면 다시 녹아요', '얼음 속에 품은 말을 쓰면 그 말도 옷 선물에 세어줘요. 다른 말도 괜찮아요.'], ['얻은 건 그대로 있어요', '받은 옷과 건넨 말은 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.']])}</section>
   <section><h2>기록과 AI</h2>${facts([['기록 저장', db ? 'Claude 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.' : '이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 브라우저의 사이트 데이터를 지우면 함께 사라져요.'], ...(OPEN_WEB && !DEMO ? [['개인 정보', '대답을 만들려고 건넨 말을 AI 서버로 보내요. 이름이나 연락처 같은 개인 정보는 적지 말아주세요.']] : []), [DEMO ? '친구들의 대답' : 'AI의 대답', OOPS.replace(/<[^>]+>/g, '')]])}${OPEN_WEB || db ? '<div class="opt1"><div><h3>기록 모두 지우기</h3><p>모든 기록을 지우고 처음부터 다시 시작해요.</p></div><button class="btn q" data-wipe>기록 지우기</button></div>' : ''}</section></div></div>`;
   stage(null);
-  main.onclick = e => { if (e.target.closest('[data-wipe]')) return wipe(); const x = e.target.closest('.sets [role=radio]'); if (!x) return; const d = x.dataset; if (d.sky) Sky.set(d.sky); else { if (d.lv) S.level = d.lv; else S.coach = d.co; saveS(); $('p', x.closest('.opt1')).textContent = d.lv ? lv() : co(); } $$('button', x.parentNode).forEach(y => y.setAttribute('aria-checked', y === x)); };
+  main.onclick = e => { if (e.target.closest('[data-wipe]')) return wipe(); const x = e.target.closest('.sets [role=radio]'); if (!x) return; const d = x.dataset; if (d.sky) Sky.set(d.sky); else { if (d.lv) S.level = d.lv; else if (d.co) S.coach = d.co; else S.how = d.how; saveS(); $('p', x.closest('.opt1')).textContent = d.lv ? lv() : d.co ? co() : hw(); } $$('button', x.parentNode).forEach(y => y.setAttribute('aria-checked', y === x)); };
 }
 
 function wipe() {
@@ -777,6 +777,9 @@ async function erase() {
   S = fresh(); words = {}; chats = {}; draft = ''; pick = run = rnd = deep1 = backTo = null; for (const k in runs) delete runs[k]; S.dots = []; S.had = []; casts(); return true;
 }
 
+// 연습은 문장 잇기와 표현장 둘이다. 제목 자리에서 바로 오간다
+const duo = on => `<h1 class="sr">${TITLE[on]}</h1><nav class="seg duo" aria-label="연습">${['practice', 'words'].map(v => `<a href="#${v}"${v === on ? ' aria-current="page"' : ''}>${TITLE[v]}</a>`).join('')}</nav>`;
+
 // ---------- 문장 잇기: 뜻을 보고 다음 단어를 하나씩 잇는다
 let dcat = 'phrasal', run = null; const runs = {}; const SET = 5;
 const small1 = t => /^I\b/.test(t) ? t : t.toLowerCase(); // I, I'm은 늘 크게 쓴다
@@ -793,12 +796,11 @@ function skip() { const s = cur().s; while (run.pos < s.length && !letter(s[run.
 const wordAt = (s, p) => { let a = p, b = p; while (a > 0 && s[a - 1] !== ' ') a--; while (b < s.length && s[b] !== ' ') b++; return [a, b]; };
 function vPractice() {
   stage(null); if (!run || run.ended || !run.set.length) begin(todo().length ? 'again' : dcat); const cats = [...(todo().length || dcat === 'again' ? [['again', '내가 한 말']] : []), ...Object.entries(DRILLS).map(([k, d]) => [k, d.name]), ['mine', '내 표현']];
-  main.innerHTML = `<div class="wrap"><div class="head"><h1>문장 잇기</h1><div class="seg" role="radiogroup" aria-label="연습 방법">${[['type', '직접 치기'], ['pick', '골라 넣기']].map(x => `<button role="radio" data-how="${x[0]}" aria-checked="${how() === x[0]}">${x[1]}</button>`).join('')}</div></div>
+  main.innerHTML = `<div class="wrap"><div class="head">${duo('practice')}</div>
   <div class="tabs">${cats.map(c => `<button class="tab" data-cat="${c[0]}" aria-pressed="${c[0] === dcat}">${c[1]}</button>`).join('')}</div><section class="big drill" id="drill"></section></div>`;
   drawDrill(matchMedia('(pointer:fine)').matches); // 휴대폰은 직접 눌러야 자판이 열린다
   main.onclick = e => { const q = s => e.target.closest(s); let x;
     if (x = q('[data-cat]')) { runs[dcat] = run; const old = runs[x.dataset.cat]; if (old && !old.ended && old.set.length && x.dataset.cat !== 'mine') { dcat = x.dataset.cat; run = old; } else begin(x.dataset.cat); $$('[data-cat]').forEach(y => y.setAttribute('aria-pressed', y === x)); drawDrill(true); }
-    else if (x = q('[data-how]')) { S.how = x.dataset.how; saveS(); $$('[data-how]').forEach(y => y.setAttribute('aria-checked', y === x)); drawDrill(true); }
     else if (q('#hint')) { const s = cur().s, [, b] = wordAt(s, run.pos); while (run.pos < b) { if (letter(s[run.pos])) reveal(run.pos).classList.add('shown'); run.pos++; } run.miss++; moved(); }
     else if (x = q('[data-next]')) { if (norm(x.textContent) === norm(cur().s.slice(...wordAt(cur().s, run.pos)))) { run.pos = wordAt(cur().s, run.pos)[1]; moved(); } else { run.miss++; x.classList.add('no'); x.disabled = true; $('#dfoot .tip').innerHTML = `<b lang="en">${x.innerHTML}</b> 말고 다른 말이에요. 다시 골라보세요.`; $('.nexts button:not(:disabled)')?.focus({ preventScroll: true }); } }
     else if (q('#nexts')) { run.at++; if (run.at >= run.set.length) { run.ended = true; warmUp(); } else load1(); drawDrill(true); }
@@ -856,7 +858,7 @@ function route() {
   if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; named(view); paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
-  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat', growth: 'closet' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'practice', why: 'chat', growth: 'closet', words: 'practice' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; named(view); paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
   if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }
