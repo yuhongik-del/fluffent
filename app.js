@@ -19,7 +19,7 @@ const kor = x => typeof x === 'string' ? x.split(/(?<=[.!?])\s+/).filter(t => !/
 const main = $('#main'), pop = $('#pop');
 const IC = {
   say: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3.500l4.500 4V6L7.500 10zM15.500 9.300a4 4 0 0 1 0 5.400M18 7a7.500 7.500 0 0 1 0 10"/></svg>',
-  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>', plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
   send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>', mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></svg>', set: '<svg viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg>', more: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>'
 };
@@ -109,13 +109,13 @@ function grow(n, key) {
   const old = Object.keys(S.days).sort(); while (old.length > 150) delete S.days[old.shift()];
   saveS(); show3D(); paintCount(); Buddy.hop();
 }
-// 한마디 = 무늬 하나. [친구 번호, 한 말, 날짜, 외운 표현을 썼는지, 반짝이지 않는지]
+// 건넨 말 한마디. [친구 번호, 한 말, 날짜, 외운 표현을 썼는지, 옷 선물에 세지 않는지]
 function drop(id, t, used, dull) {
   S.dots.push([BUDDIES.findIndex(b => b.id === id), t.slice(0, 160), day(), used ? 1 : 0, dull ? 1 : 0]);
   const far = S.dots.length - 400; if (far > 0 && S.dots[far - 1][1]) S.dots[far - 1][1] = '';
   if (S.met[id] === THAW && !(view === 'chat' && phone.matches && !DEMO)) toast(`${buddy(id).name}의 얼음이 다 녹았어요!`);
-  const n = S.dots.length, got = OPEN.find(o => o[2] === n); casts(); if (got) toast(`이제 ${got[1]}을 고를 수 있어요.`, '고르기', () => dress(got[0]));
-  if (n % ROUND === 0) toast('내 캐릭터 한 명을 완성했어요!', '보러 가기', () => { rnd = null; location.hash = 'growth'; });
+  casts(); if (!dull) gifted(id);
+  if (S.dots.length % ROUND === 0) toast('내 캐릭터 한 명을 완성했어요!', '보러 가기', () => { rnd = null; location.hash = 'growth'; });
 }
 const slug = s => { let h = 5381; for (const c of s.toLowerCase().trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '-' + h.toString(36); };
 const KW = k => KINDS[k] ? k : 'expression', TW = t => TONES[t] ? t : 'neutral';
@@ -131,7 +131,7 @@ const due = () => Object.entries(words).filter(([, w]) => w.due <= day()).sort((
 let up = null, wait1 = null; // 지금 보이는 알림과, 차례를 기다리는 버튼 알림
 function toast(...x) { if (x[1] && up && !up.x[1]) { wait1 = x; clearTimeout(up.end); up.end = setTimeout(next1, 1900); return; } if (!x[1] && up?.x[1]) wait1 = up.x; show1(x); }
 function next1() { up?.remove(); up = null; const x = wait1; wait1 = null; if (x) show1(x); }
-function show1(x) { up?.remove(); clearTimeout(up?.end); const [t, btn, fn] = x, d = up = document.createElement('div'); d.x = x; d.textContent = t; if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { clearTimeout(d.end); next1(); fn(); }; d.append(b); } $('#toast').append(d); d.end = setTimeout(next1, btn ? 7000 : wait1 ? 1900 : 3600); }
+function show1(x) { up?.remove(); clearTimeout(up?.end); const [t, btn, fn] = x, d = up = document.createElement('div'); d.x = x; d.textContent = t; if (x[3]) { const i = new Image(); i.src = x[3]; i.alt = ''; i.className = 'toastpic'; d.prepend(i); } if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { clearTimeout(d.end); next1(); fn(); }; d.append(b); } $('#toast').append(d); d.end = setTimeout(next1, btn ? 7000 : wait1 ? 1900 : 3600); }
 function hush() { clearTimeout(up?.end); wait1 = null; next1(); }
 const paintCount = () => { const n = $('#count'); $('#tale').classList.toggle('new', !S.told); n.hidden = !S.buddy; n.innerHTML = `<canvas data-me aria-hidden="true"></canvas>${S.dots.length}마디`; paintMe(); n.setAttribute('aria-label', `내가 한 말 ${S.dots.length}마디 보기`); };
 const face = (b, ice = 0) => Buddy.html(b, ice);
@@ -139,37 +139,30 @@ function show3D(b = buddy(), ice = iceOf(b.id)) { Buddy.set(b, ice); }
 const badge = id => { const m = temp(id); return m === 'chill' ? Brand.mark(id, { color: `color-mix(in srgb,${Brand.hue(id)} 58%,#e4e4ea)`, face: '#111', cut: 'var(--cut,var(--paper))' }) : sym(id, !iceOf(id)); };
 const coldWord = id => ({ chill: '추워해요', ice: '얼었어요' })[temp(id)];
 const sym = (id, on = true) => Brand.mark(id, { color: on ? Brand.hue(id) : `color-mix(in srgb,${Brand.hue(id)} 42%,#e3f0fc)`, face: on ? '#111' : '#25404f', cut: 'var(--cut,var(--paper))' });
-// ---------- 내 캐릭터: 말이 길수록 큰 무늬, 색은 이야기한 친구, 테는 외운 표현을 써먹은 말
-// 말한 만큼 고를 수 있는 것이 열린다. 체험판은 모두 15마디라 세 마디마다 연다
-const OPEN = [['name', '이름', 0], ...[['eyes', '눈'], ['shape', '모양'], ['prop', '소품'], ['tone', '털색']].map((o, i) => [...o, (i + 1) * (DEMO ? 3 : 10)])];
-const nowAt = () => Math.max(0, Math.ceil(S.dots.length / ROUND) - 1), part = i => S.dots.slice(i * ROUND, i * ROUND + ROUND), ink = ds => ds.map(d => [BUDDIES[d[0]]?.id || 'pico', big(d), d[3], !d[4]]);
+// ---------- 내 캐릭터: 한 명마다 입은 옷이 따로 있고, 옷은 closet.js가 연다
+Me.ITEMS.forEach(x => x.need = x.who ? (DEMO ? [1, 2, THAW] : [THAW, 10, 30])[x.tier] : 0); // 체험판은 친구마다 세 마디까지라 한 마디에 하나씩
+const nowAt = () => Math.max(0, Math.ceil(S.dots.length / ROUND) - 1), part = i => S.dots.slice(i * ROUND, i * ROUND + ROUND);
 function casts() { while (S.looks.length <= Math.floor(S.dots.length / ROUND)) S.looks.push({ ...(S.looks[S.looks.length - 1] || Me.PLAIN) }); } // 새 캐릭터는 앞 캐릭터의 모습에서 시작한다
-const low = i => /^(plain|bear|cloud)$/.test(S.looks[i]?.shape || 'plain') && S.looks[i]?.prop !== 'phones'; // 머리 위에 아무것도 없으면 빈자리를 당긴다
-const drawMe = (cv, i, w) => Me.draw(cv, S.looks[i], ink(part(i)), w || cv.getBoundingClientRect().width || 120);
-// 작은 얼굴은 한 번만 그려 여러 곳에 옮긴다
+// 옷장이 생기기 전의 모습을 옮긴다. 그때 이미 고를 수 있던 것은 그대로 옷장에 남는다
+function moveIn() {
+  if (S.had) return; const N = S.dots.length, was = S.looks.flatMap(o => [o.shape, o.prop]); S.had = Me.OLD.filter(x => N >= (DEMO ? 3 : 10) * (x.slot === 'head' ? 2 : 3) || was.includes(x.id)).map(x => x.id); S.looks = S.looks.map(Me.renew); saveS();
+  if (N) setTimeout(() => toast(`내 캐릭터에게 옷장이 생겼어요. 옷 ${Closet.mine().length}벌이 있어요.`, '열어보기', () => Closet.open()), 1200);
+}
+const low = i => !S.looks[i]?.head || S.looks[i].head === 'bear' || S.looks[i].head === 'cloud'; // 머리 위에 아무것도 없으면 빈자리를 당긴다
+const josa = (w, a, b) => (w.charCodeAt(w.length - 1) - 44032) % 28 ? a : b;
+const Closet = Wardrobe({ get S() { return S; }, get view() { return view; }, $, $$, IC, pop, buddy, ko, ga, josa, saveS, casts, nowAt, paintMe: () => paintMe(), grown: () => vGrowth(), talk() { if (view === 'chat') vChat(); else location.hash = 'chat'; } });
+// 방금 한 말로 옷을 받았으면 알린다. 폰의 대화에서는 녹는 장면이 끝난 뒤에
+function gifted(id) { const x = Closet.got(id); if (!x) return; const show = () => toast(`${ga(buddy(id))} ${x.name}${josa(x.name, '을', '를')} 선물했어요!`, '입어보기', () => Closet.open(x.id), Me.thumb(x.id)); view === 'chat' && phone.matches && Motion.on() && S.met[id] === THAW ? setTimeout(show, 2400) : show(); }
+const soonest = who => { const x = Closet.next(who); return x ? `${x.name}까지 ${Closet.left(x)}마디 남았어요.` : ''; };
+// 작은 얼굴은 한 번만 그려 여러 곳에 옮긴다. 큰 자리에는 움직이는 캐릭터를 놓는다
 const mini = document.createElement('canvas'); let miniOf = '';
 function paintMe() {
   const copy = () => $$('canvas[data-me]').forEach(c => { if (!mini.width || !miniOf) return; c.width = c.height = mini.width; c.getContext('2d').drawImage(mini, 0, 0); });
-  const i = nowAt(), sig = JSON.stringify([S.looks[i], ink(part(i))]); if (sig === miniOf) return copy();
-  Me.draw(mini, S.looks[i], ink(part(i)), 128).then(ok => { if (ok) { miniOf = sig; copy(); } }); copy();
+  const o = S.looks[nowAt()], sig = JSON.stringify(o); $$('.mine3').forEach(e => { if (e.dataset.of !== sig) { e.dataset.of = sig; e.innerHTML = Me.doll(o); } }); if (sig === miniOf) return copy();
+  Me.draw(mini, o, 128).then(ok => { if (ok) { miniOf = sig; copy(); } }); copy();
 }
-let tabAt = 'name';
-function dress(tab, i = nowAt()) { // 꾸미기
-  casts(); const N = S.dots.length; tabAt = tab || (S.name ? [...OPEN].reverse().find(o => N >= o[2])[0] : 'name');
-  pop.innerHTML = `<div class="dress"><h2 id="popt" class="sr">내 캐릭터 꾸미기</h2><canvas id="doll" role="img" aria-label="내 캐릭터"></canvas><div id="dname"></div><div class="seg" role="radiogroup" aria-label="꾸밀 것">${OPEN.map(o => `<button role="radio" data-tab="${o[0]}">${o[1]}</button>`).join('')}</div><div id="opts"></div><button class="btn" data-x>다 됐어요</button></div>`;
-  const doll = () => { $('#doll').classList.toggle('low', low(i)); drawMe($('#doll'), i); }, nm = () => $('#dname').innerHTML = S.name.trim() ? Brand.word(S.name.trim()) : '';
-  const opts = () => { const o = OPEN.find(x => x[0] === tabAt), box = $('#opts'); $$('[data-tab]').forEach(b => b.setAttribute('aria-checked', b.dataset.tab === tabAt));
-    if (tabAt === 'name') { box.innerHTML = `<input id="who" lang="en" maxlength="10" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="영어 이름" aria-describedby="whoh" placeholder="영어 이름" value="${esc(S.name)}"><p class="s" id="whoh">영어 소문자로 열 글자까지 쓸 수 있어요.</p>`; const f = $('#who'), set = e => { if (e.isComposing) return; const v = f.value.toLowerCase().replace(/[^a-z ]/g, ''); if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(f.value)) $('#whoh').textContent = '한/영 키를 눌러 영어로 바꿔주세요.'; if (v !== f.value) f.value = v; S.name = v; saveS(); nm(); }; f.oninput = set; f.addEventListener('compositionend', () => setTimeout(() => set({}))); f.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) pop.close(); }; return; }
-    if (N < o[2]) { box.innerHTML = `<p class="shut"><b>${o[2] - N}마디만 더 하면 골라요</b>${o[1]}은 ${o[2]}마디부터 고를 수 있어요.</p>`; return; }
-    box.innerHTML = `<div class="opts" role="radiogroup" aria-label="${o[1]}">${Me.PICK[tabAt].map(x => `<button role="radio" data-v="${x[0]}" aria-checked="${S.looks[i][tabAt] === x[0]}"><canvas aria-hidden="true"></canvas>${x[1]}</button>`).join('')}</div>`;
-    $$('#opts button').forEach(b => Me.draw($('canvas', b), { ...S.looks[i], prop: 'none', [tabAt]: b.dataset.v }, [], 84)); };
-  pop.onclick = e => { const t = e.target.closest('[data-tab]'), v = e.target.closest('[data-v]'); if (e.target.closest('[data-x]')) return pop.close();
-    if (t) { tabAt = t.dataset.tab; opts(); } if (v) { S.looks[i][tabAt] = v.dataset.v; saveS(); $$('#opts button').forEach(b => b.setAttribute('aria-checked', b === v)); doll(); paintMe(); } };
-  if (!pop.open) pop.showModal(); nm(); opts(); doll();
-  pop.addEventListener('close', () => { if (view !== 'growth') return; const y = scrollY; vGrowth(); scrollTo(0, y); $('[data-dress]')?.focus({ preventScroll: true }); }, { once: true });
-}
-document.addEventListener('click', e => { if (e.target.closest('[data-dress]')) dress('', view === 'growth' ? seen() : nowAt()); });
-const HUE = d => Brand.HEX[BUDDIES[d[0]]?.id] || '#111', big = d => Math.min(1, Math.max(.25, (d[1] || 'xxxxxxxxxxxxxxxxxxxx').length / 70));
+document.addEventListener('click', e => { const x = e.target.closest('[data-dress]'); if (x) Closet.open(x.dataset.dress, view === 'growth' ? seen() : nowAt()); });
+const HUE = d => Brand.HEX[BUDDIES[d[0]]?.id] || '#111';
 const bars = b => `<div class="bars" style="--c:${Brand.hue(b.id)}">${BARS.map((n, i) => `<div><span>${n}</span><b role="img" aria-label="5단계 중 ${b.bars[i]}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= b.bars[i] ? 'on' : ''}"></i>`).join('')}</b></div>`).join('')}</div>`;
 // 친구 성격: 마우스를 올리거나 초점이 간 친구를 보여주고, 떠나면 고른 친구로 돌아온다. 다섯 장을 겹쳐 두어 높이가 흔들리지 않는다
 const plain = t => esc(t.replace(/[“”]/g, ''));
@@ -245,11 +238,11 @@ let peek = 0, woke = null;
 const slots = t => t.split(' ').map(w => `<span>${[...w].map((c, j) => j < peek ? `<i>${esc(c)}</i>` : '<i class="off"></i>').join('')}</span>`).join('');
 function coldHd(b) {
   const m = temp(b.id), n = away(b.id), h = heldBy(b.id), sh = woke?.shine;
-  if (woke) return `<h1 tabindex="-1">${ga(b)} ${woke.was === 'ice' ? '녹았어요!' : '따뜻해졌어요!'}</h1><div class="gave"><div class="tx" lang="en">${esc(woke.t)}</div><b style="--hue:${Brand.hue(b.id)}"><i class="${sh ? 'sh' : ''}"></i>${sh ? '반짝이는 무늬를 얻었어요' : '무늬를 하나 얻었어요'}</b></div>
-    <p>${woke.held ? `얼음 속에 있던 말 <b lang="en">${esc(woke.h.en)}</b>, 잊지 않고 꺼내 썼네요.` : woke.h ? `품고 있던 말은 이거였어요. <b lang="en">${esc(woke.h.en)}</b>, ${esc(woke.h.ko)}. 다음 말부터 다시 반짝여요.` : '다음 말부터 다시 반짝여요.'}</p>
+  if (woke) return `<h1 tabindex="-1">${ga(b)} ${woke.was === 'ice' ? '녹았어요!' : '따뜻해졌어요!'}</h1><div class="gave"><div class="tx" lang="en">${esc(woke.t)}</div><b style="--hue:${Brand.hue(b.id)}"><i class="${sh ? 'sh' : ''}"></i>${sh ? '옷 선물에 한 마디 더 가까워졌어요' : '이 말의 온기로 녹았어요'}</b></div>
+    <p>${woke.held ? `얼음 속에 있던 말 <b lang="en">${esc(woke.h.en)}</b>, 잊지 않고 꺼내 썼네요.` : woke.h ? `품고 있던 말은 이거였어요. <b lang="en">${esc(woke.h.en)}</b>, ${esc(woke.h.ko)}. 다음 말부터 다시 옷 선물에 세어줘요.` : '다음 말부터 다시 옷 선물에 세어줘요.'}</p>
     ${`<a class="btn xl" href="#chat" data-hear>${DEMO ? '이어 말하기' : `${b.name}의 대답 듣기`}</a>`}`;
   return `<h1>${ga(b)} ${m === 'ice' ? '다시 얼었어요' : '추워해요'}</h1><p>${m === 'ice' ? `${n}일 동안 기다리다 얼었어요. 한 마디면 녹아요.` : `한 마디만 건네면 다시 따뜻해져요. ${FREEZE - n}일 더 쉬면 얼어요.`}</p>
-    ${h ? `<div class="held"><h2>얼음 속에 품은 말: ${esc(h.ko)}</h2><div class="word0" lang="en" role="img" aria-label="${h.en.split(' ').length}단어${peek ? ', 앞 글자 ' + esc(h.en.split(' ').map(w => w.slice(0, peek)).join(', ')) : ''}">${slots(h.en)}</div><p>${esc(h.do)}. 쓰면 무늬가 반짝여요.</p>${peek < Math.max(...h.en.split(' ').map(w => w.length)) ? `<button type="button" class="pill" id="peek">${peek ? '글자 더 보기' : '첫 글자 보기'}</button>` : ''}</div>` : ''}
+    ${h ? `<div class="held"><h2>얼음 속에 품은 말: ${esc(h.ko)}</h2><div class="word0" lang="en" role="img" aria-label="${h.en.split(' ').length}단어${peek ? ', 앞 글자 ' + esc(h.en.split(' ').map(w => w.slice(0, peek)).join(', ')) : ''}">${slots(h.en)}</div><p>${esc(h.do)}. 쓰면 옷 선물에도 한 마디로 세어줘요.</p>${peek < Math.max(...h.en.split(' ').map(w => w.length)) ? `<button type="button" class="pill" id="peek">${peek ? '글자 더 보기' : '첫 글자 보기'}</button>` : ''}</div>` : ''}
     <form class="ask"><input id="first" maxlength="800" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" aria-label="${b.name}에게 영어로 말하기" aria-describedby="tell2" placeholder="영어로 말해보세요"><button class="btn send" aria-label="보내기">${IC.send}</button></form><p class="tell2" id="tell2" role="status"></p>`;
 }
 function wake(v) {
@@ -284,13 +277,13 @@ function vHome(picked) {
   const days = st > 1 ? `${st}일째 이어가는 중이에요.` : '';
   const head = talked ? [wait ? `${ga(b)} 할 말이<br>있대요` : spent ? `${b.name}${ko(b)}<br>세 마디를 나눴어요` : `${ga(b)} 대답을<br>기다려요`, days]
     : ice ? [first ? `${reul(b)} ${S.tried ? '진짜로' : '한번'}<br>녹여볼까요?` : `이번엔 ${reul(b)}<br>녹여볼까요?`, first && S.tried ? '아까는 연습이었어요. 이번엔 직접 쓴 영어로 녹여요.' : `${b.name}에게 영어로 말을 건네면 얼음이 녹아요.`]
-    : [DEMO ? DEMO_GO[b.id] : sc.go, `${now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : `${b.name}${ko(b)} 이야기하며 오늘 할 말을 채워보세요.`} ${days}`];
+    : [DEMO ? DEMO_GO[b.id] : sc.go, `${now === ROUND ? '내 캐릭터 한 명을 완성했어요!' : soonest(b.id) || `${b.name}${ko(b)} 이야기하며 오늘 할 말을 채워보세요.`} ${days}`];
   const talkNow = () => `<div class="big1${zz ? ' zz' : ''}"><div class="hd">${zz ? coldHd(b) : `<p class="kick">지금 할 일</p><h1>${head[0].replace('<br>', ' <br>')}</h1>${head[1] ? `<p>${head[1]}</p>` : ''}${talked ? `<p class="mylast"><small>내 마지막 말</small><span class="mybub" lang="en">${esc(mine.t)}</span></p>` : ''}${ice ? goal(met, THAW, '마디', H) : goal(said[0], said[1], '마디', H)}
       <a class="btn xl" href="#chat"${talked ? '' : ' data-open'}>${talked ? spent ? '나눈 대화 보기' : '이어서 대화하기' : `${b.name}${ko(b)} 대화 시작하기`}</a>${talked ? '<a class="pill" href="#chat" data-new>새 대화 시작하기</a>' : ''}`}${OOPS}</div>${orb}</div>`;
   const drillNow = () => `<div class="big1 write"><div class="hd"><p class="kick">지금 할 일</p>${fx ? `<h1>${when(fx)} 한 말, <br>고쳐볼까요?</h1>${bub(fx)}<p>${host.name}에게 한 말이에요. 밑줄 친 곳을 고쳐봐요.</p>` : `<h1 class="gap" lang="en">${blank(one)}</h1><p>${esc(one.sk)}</p>`}${goal(typed[0], typed[1], '문장', Brand.hue(host.id))}<button class="btn xl" data-drill>${going ? '이어서 하기' : fx ? '고쳐 쓰기 시작' : '문장 잇기 시작'}</button></div><div class="orb"><div class="seat"><div class="still look" aria-hidden="true">${face(host, iceOf(host.id))}</div></div></div></div>`;
-  const doneNow = () => `<div class="big1 fin"><div class="hd"><p class="kick">오늘 할 일 끝</p><h1>오늘도 <br>포근했어요</h1><p>대화와 문장 잇기를 모두 마쳤어요. ${now === ROUND ? '내 캐릭터 한 명도 완성했어요!' : '오늘 한 말은 내 캐릭터의 무늬가 됐어요.'}</p><a class="btn xl" href="#growth">내 캐릭터 보기</a><a class="pill" href="#chat">더 이야기하기</a></div><div class="orb"><div class="seat"><canvas data-me role="img" aria-label="내 캐릭터"></canvas></div></div></div>`;
-  const drillNext = () => `<div class="big2"><p class="kick">그다음 할 일</p>${fx ? `<h2>${when(fx)} 한 말 <br>고쳐 쓰기</h2>${bub(fx)}` : `<h2>문장 잇기</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p>`}<button class="btn q" data-drill>${going ? '이어서 하기' : fx ? '고쳐 쓰러 가기' : '문장 잇기 하러 가기'}${IC.next}</button>${fx && N ? '<div class="host mine0" aria-hidden="true"><canvas data-me></canvas></div>' : `<div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div>`}</div>`;
-  const talkNext = () => `<div class="big2 ok"><p class="kick">${IC.ok}마쳤어요</p>${now === ROUND ? '<h2>내 캐릭터 한 명을 <br>완성했어요!</h2><p>오늘 건넨 말이 마지막 무늬가 됐어요.</p><a class="btn q" href="#growth">내 캐릭터 보기</a>' : `<h2>대화 ${said[0]}마디</h2><p>오늘 건넨 말은 내 캐릭터의 무늬가 됐어요.</p><a class="btn q" href="#chat">더 이야기하기</a>`}<div class="host mine0" aria-hidden="true"><canvas data-me></canvas></div></div>`;
+  const doneNow = () => `<div class="big1 fin"><div class="hd"><p class="kick">오늘 할 일 끝</p><h1>오늘도 <br>포근했어요</h1><p>대화와 문장 잇기를 모두 마쳤어요. ${now === ROUND ? '내 캐릭터 한 명도 완성했어요!' : soonest() || '친구들의 옷도 다 모았어요.'}</p><a class="btn xl" href="#growth">내 캐릭터 보기</a><a class="pill" href="#chat">더 이야기하기</a></div><div class="orb"><div class="seat"><span class="mine3" role="img" aria-label="내 캐릭터"></span></div></div></div>`;
+  const drillNext = () => `<div class="big2"><p class="kick">그다음 할 일</p>${fx ? `<h2>${when(fx)} 한 말 <br>고쳐 쓰기</h2>${bub(fx)}` : `<h2>문장 잇기</h2><p class="gap" lang="en">${blank(one)}</p><p>${esc(one.sk)}</p>`}<button class="btn q" data-drill>${going ? '이어서 하기' : fx ? '고쳐 쓰러 가기' : '문장 잇기 하러 가기'}${IC.next}</button>${fx && N ? '<div class="host mine0" aria-hidden="true"><span class="mine3"></span></div>' : `<div class="host look" aria-hidden="true">${face(host, iceOf(host.id))}</div>`}</div>`;
+  const talkNext = () => `<div class="big2 ok"><p class="kick">${IC.ok}마쳤어요</p>${now === ROUND ? '<h2>내 캐릭터 한 명을 <br>완성했어요!</h2><p>오늘 건넨 말로 ${ROUND}마디를 채웠어요.</p><a class="btn q" href="#growth">내 캐릭터 보기</a>' : `<h2>대화 ${said[0]}마디</h2><p>${soonest() || '친구들의 옷도 다 모았어요.'}</p><a class="btn q" href="#chat">더 이야기하기</a>`}<div class="host mine0" aria-hidden="true"><span class="mine3"></span></div></div>`;
   const phrase = `<div class="today"><h2>오늘의 표현</h2><p class="phrase" lang="en">${esc(d[0])}</p><p><b>${d[1]}.</b> ${d[5]}</p><div class="row">${sayBtn(d[4])}${saveBtn(w, '표현장에 담기')}</div></div>`;
   const kept = Object.keys(words).length, newest = Object.values(words).sort((x, y) => y.at - x.at)[0];
   main.innerHTML = `<div class="page h1home"><section class="two s-${step}">${step === 'talk' ? talkNow() + drillNext() : step === 'type' ? drillNow() + talkNext() : doneNow() + `<div class="big2 pick1">${phrase}</div>`}</section>
@@ -529,11 +522,11 @@ function finish(id, c, mine, reply, j) {
     c.log.push({ r: 'b', t: reply, ...extras(j) });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
     if (DEMO && S.dots.some(d => BUDDIES[d[0]]?.id === id && d[1] === mine.t.slice(0, 160))) { if (!mine.w) thaw(id, mine.t); saveS(); show3D(); Buddy.hop(); return; } // 체험판에서 같은 말을 다시 쓰면 점은 그대로
-    if (mine.w) { if (mine.c?.good) S.total.good++; delete mine.w; saveC(id); saveS(); return; } // 홈에서 녹인 말은 무늬를 이미 받았다
+    if (mine.w) { if (mine.c?.good) S.total.good++; delete mine.w; saveC(id); saveS(); return; } // 홈에서 녹인 말은 이미 셌다
     reward(id, mine);
 }
 // 고쳐준 말은 한 번 쓰고 사라지지 않는다: 모아뒀다가 문장 잇기에서 다시 쓰고, 성장에서 달라진 모습을 본다
-// { t: 한 말, b: 고친 말, why, id: 친구, n: 무늬 번호, d: 한 날, ok: 다시 쓴 날 }
+// { t: 한 말, b: 고친 말, why, id: 친구, n: 몇 번째 말, d: 한 날, ok: 다시 쓴 날 }
 const todo = () => (S.fixes || []).filter(f => !f.ok), mended = () => (S.fixes || []).filter(f => f.ok);
 const when = f => f.d === day() ? '아까' : '지난번에';
 const bub = f => `<span class="mybub" lang="en">${marked(f.b, f.t)}</span>`;
@@ -541,7 +534,7 @@ function keepFix(id, m) {
   const c = m.c; if (!c || c.good || c.fix !== true || !c.better || HAN.test(m.t) || c.better.length > 90 || norm(c.better) === norm(m.t)) return;
   S.fixes = (S.fixes || []).filter(f => f.ok || norm(f.b) !== norm(c.better)).slice(-59); S.fixes.push({ t: m.t.slice(0, 160), b: c.better, why: c.why || '', id, n: S.dots.length - 1, d: day(), ok: '' });
 }
-function mend(f) { if (f.ok) return; f.ok = day(); const d = S.dots[f.n]; if (d) { d[3] = 2; d[4] = 0; } saveS(); }
+function mend(f) { if (f.ok) return; f.ok = day(); const d = S.dots[f.n]; if (d) { const dull = d[4]; d[3] = 2; d[4] = 0; if (dull) gifted(f.id); } saveS(); }
 function reward(id, mine) {
     const th = thaw(id, mine.t), dull = !th.shine; Motion.gift(Brand.HEX[id]);
     S.total.msg++; S.met[id] = (S.met[id] || 0) + 1; drop(id, mine.t, th.held || Object.values(words).some(w => norm(w.en) && (' ' + norm(mine.t) + ' ').includes(' ' + norm(w.en) + ' ')), dull); if (mine.c?.good) S.total.good++; keepFix(id, mine);
@@ -549,7 +542,7 @@ function reward(id, mine) {
     const rec = { t: mine.t, d: day(), better: mine.c && !mine.c.good ? mine.c.better : '' }; if (/[a-z]/i.test(mine.t) && !/[가-힣]/.test(mine.t)) { S.first ||= rec; if (mine.t.split(' ').length > 3) S.last = rec; }
     let bonus = 0; const said = ' ' + norm(mine.t) + ' ';
     Object.entries(words).forEach(([wid, w]) => { if (w.used !== day() && said.includes(' ' + norm(w.en) + ' ') && norm(w.en)) { w.used = day(); w.box = Math.min(4, w.box + 1); w.due = day([1, 2, 4, 8, 20][w.box]); saveW(wid); S.total.used++; bonus += 5; toast(`외우던 ‘${w.en}’, 직접 써봤네요!`); } });
-    if (view === 'chat' && /chill|ice/.test(th.was)) toast(`${ga(buddy(id))} 다시 ${th.was === 'ice' ? '녹았어요' : '따뜻해졌어요'}!${th.held ? ` 품고 있던 ‘${th.h.en}’, 꺼내 써서 무늬가 반짝여요.` : ''}`);
+    if (view === 'chat' && /chill|ice/.test(th.was)) toast(`${ga(buddy(id))} 다시 ${th.was === 'ice' ? '녹았어요' : '따뜻해졌어요'}!${th.held ? ` 품고 있던 ‘${th.h.en}’, 잊지 않고 꺼내 썼네요.` : ''}`);
     grow(2 + (mine.c?.good ? 1 : 0) + bonus, 'msg'); return th;
 }
 const over = id => (chats[id]?.log || []).filter(m => m.r === 'u' && !m.w).length >= DEMO_TALK[id].length, fresher = () => BUDDIES.find(b => !over(b.id));
@@ -727,24 +720,24 @@ function grew() {
   return `<section class="grew"><div class="gt"><h2>${done.length ? `내 영어가<br>이렇게 달라졌어요` : '고쳐 쓰면<br>여기에 쌓여요'}</h2>${left.length ? `<p>다시 써볼 말이 ${left.length}마디 있어요.</p><button class="btn" data-again>고쳐 쓰러 가기</button>` : `<p>고쳐준 말 ${done.length}마디를 모두 다시 써봤어요.</p>`}</div><ul>${[...done.slice(0, 4).map(f => `<li><s lang="en">${esc(f.t)}</s><b lang="en">${marked(f.t, f.b)}</b></li>`), ...left.slice(-Math.max(0, 4 - done.length)).map(f => `<li class="left"><b lang="en">${marked(f.b, f.t)}</b><span>아직 고쳐 쓰지 않았어요</span></li>`)].join('')}</ul></section>`;
 }
 function vGrowth() {
-  const m = metrics(), N = S.dots.length, full = Math.floor(N / ROUND), at = seen(), ds = part(at), next = OPEN.find(o => o[2] > N); let n = ds.length - 1;
+  const m = metrics(), N = S.dots.length, full = Math.floor(N / ROUND), at = seen(), ds = part(at), next = Closet.next(); let n = ds.length - 1;
   const days = Array.from({ length: 14 }, (_, k) => day(k - 13)), v = days.map(d => S.days[d]?.msg || 0), TOP = 8;
   const pile = (d, c) => { const own = S.dots.filter(x => x[2] === d).map(HUE); while (own.length < c) own.unshift('var(--track)'); return own.slice(0, TOP).map(h => `<i style="background:${h}"></i>`).join(''); };
   const talk = Object.values(words).filter(w => w.used).length, now = S.last && S.last.t !== S.first?.t ? S.last : null;
-  main.innerHTML = `<div class="page grown"><section class="mine"><div class="gh"><h1>${N ? `내가 한 말<br>${N}마디` : '첫 무늬를<br>만들어볼까요?'}</h1><p>말 한마디가 내 무늬 하나예요. ${mended().length ? `${mended().length}마디는 고쳐 써서 테를 둘렀어요. ` : ''}${next ? `${next[2] - N}마디만 더 하면 ${next[1]}을 고를 수 있어요.` : `${ROUND}마디가 모이면 캐릭터 한 명이 완성돼요.`}${ds.some(d => d[4]) ? ` 지금 캐릭터의 무늬 ${ds.length}개 중 ${ds.filter(d => !d[4]).length}개가 반짝여요.` : ''}</p></div>
-  <div class="plate"><span class="pool" aria-hidden="true">${[...new Set(ds.map(d => Brand.HEX[BUDDIES[d[0]]?.id]).filter(Boolean))].slice(-4).map(h => `<i style="--h:${h}"></i>`).join('')}</span><div class="doll${low(at) ? ' low' : ''}"><canvas id="mine" role="img" aria-label="내 캐릭터"></canvas>${Me.hits(ink(ds), d => Brand.hue(d[0]))}</div><div class="named">${S.name.trim() ? Brand.word(S.name.trim()) : ''}<button class="btn q" data-dress>${S.name.trim() ? '꾸미기' : '이름 짓고 꾸미기'}</button></div></div>
+  main.innerHTML = `<div class="page grown"><section class="mine"><div class="gh"><h1>${N ? `내가 한 말<br>${N}마디` : '첫 마디를<br>건네볼까요?'}</h1><p>${mended().length ? `${mended().length}마디는 고쳐 썼어요. ` : ''}친구들과 이야기할수록 내 캐릭터의 옷이 늘어요. 옷 ${Closet.all().length}벌 중 ${Closet.mine().length}벌을 모았어요.</p></div>
+  <div class="plate"><span class="pool" aria-hidden="true">${[...new Set(ds.map(d => Brand.HEX[BUDDIES[d[0]]?.id]).filter(Boolean))].slice(-4).map(h => `<i style="--h:${h}"></i>`).join('')}</span><button class="doll${low(at) ? ' low' : ''}" aria-label="내 캐릭터 쓰다듬기">${Me.doll(S.looks[at])}</button><div class="named">${S.name.trim() ? Brand.word(S.name.trim()) : ''}<button class="btn q" data-dress>${S.name.trim() ? '꾸미기' : '이름 짓고 꾸미기'}</button></div>${next ? `<button class="nextg iced" data-dress="${next.id}"><img src="${Me.thumb(next.id)}" alt=""><span><b>${next.name}</b><small>${buddy(next.who).name}에게 ${Closet.left(next)}마디 더 하면 받아요</small></span></button>` : ''}</div>
   <div class="said">${ds.length ? `<div id="one" aria-live="polite"></div><div class="row"><button class="ico step" data-step="-1" aria-label="앞의 말">${IC.prev}</button><button class="ico step" data-step="1" aria-label="다음 말">${IC.next}</button><button class="pill" id="all">${ds.length}마디 모두 보기</button></div>` : `<p class="lead">영어로 건넨 말이 여기 하나씩 모여요.</p><a class="btn" href="#chat">첫 마디 건네기</a>`}</div></section>
   ${full ? `<section class="shelf"><h2>완성한 캐릭터 ${full}명</h2><div>${Array.from({ length: full + (N % ROUND ? 1 : 0) }, (_, i) => `<button data-r="${i}" aria-pressed="${i === at}"><canvas aria-hidden="true"></canvas><span>${i < full ? i + 1 + '번째' : '채우는 중'}</span></button>`).join('')}</div></section>` : ''}
   ${S.fixes?.length ? grew() : S.first ? `<section class="then"><div><h2>처음 건넨 말</h2><p lang="en">${esc(S.first.t)}</p></div>${now ? `<div><h2>요즘 건넨 말</h2><p lang="en">${esc(now.t)}</p></div>` : ''}</section>` : ''}
   <section class="lately"><div><h2>최근 2주</h2><p class="s">${m.best > 1 ? `가장 길게는 ${m.best}일을 이어갔어요.` : '하루에 건넨 말이 점으로 쌓여요.'}</p><div class="days" role="img" aria-label="최근 14일 동안 하루에 한 말: ${v.join(', ')}마디">${days.map((d, k) => `<div class="${k === 13 ? 't' : ''}">${v[k] > TOP ? `<b class="num">+${v[k] - TOP}</b>` : ''}${pile(d, v[k])}<span>${+d.slice(8)}</span></div>`).join('')}</div></div>
   <div><h2>표현장</h2><p class="tell">${m.words ? `모은 표현 <b>${m.words}개</b> 중 <b>${m.mastered}개</b>를 다 외웠고, <b>${talk}개</b>는 대화에서 써봤어요.` : '아직 모은 표현이 없어요.'}</p><a class="btn q" href="#words">표현장 보기</a></div></section>
   <section class="crew"><h2>친구마다 나눈 말</h2><div>${BUDDIES.map(x => { const n = S.met[x.id] || 0, ice = iceOf(x.id); return `<button data-b="${x.id}" aria-label="${x.name}${ko(x)} 이야기하기. ${n}마디${n ? '' : ', 아직 얼어 있어요'}${asleep(x.id) ? ', ' + coldWord(x.id) : ''}">${face(x, ice)}${Brand.word(x.id)}<small>${coldWord(x.id) || n + '마디'}</small></button>`; }).join('')}</div></section>
-  <section class="rules"><h2>쉬어도 괜찮아요</h2><ul><li><b>${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요</b>추워하거나 언 친구에게 건넨 첫마디는 반짝이지 않는 무늬로 남아요.</li><li><b>한 마디면 다시 녹아요</b>얼음 속에 품은 말을 쓰면 그 무늬도 반짝여요. 다른 말도 괜찮아요.</li><li><b>얻은 건 그대로 있어요</b>이미 남긴 무늬와 꾸미기는 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.</li></ul></section>
+  <section class="rules"><h2>쉬어도 괜찮아요</h2><ul><li><b>${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요</b>추워하거나 언 친구에게 건넨 첫마디는 얼음을 녹이는 데 쓰여서, 옷 선물에는 세지 않아요.</li><li><b>한 마디면 다시 녹아요</b>얼음 속에 품은 말을 쓰면 그 말도 옷 선물에 세어줘요. 다른 말도 괜찮아요.</li><li><b>얻은 건 그대로 있어요</b>받은 옷과 건넨 말은 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.</li></ul></section>
   <section class="daylight"><div><h2>낮 눈밭, 밤 눈밭</h2><p>밤에는 화면이 어두워져서 눈이 편해요.</p></div><div class="seg" role="radiogroup" aria-label="화면 밝기">${[['auto', '기기 설정대로'], ['day', '낮'], ['night', '밤']].map(x => `<button role="radio" data-sky="${x[0]}" aria-checked="${Sky.get() === x[0]}">${x[1]}</button>`).join('')}</div></section></div>`;
-  stage(null); drawMe($('#mine'), at); $$('.shelf [data-r]').forEach(b => drawMe($('canvas', b), +b.dataset.r));
-  const lit = k => { if (!ds.length) return; n = (k + ds.length) % ds.length; const d = ds[n], b = BUDDIES[d[0]] || BUDDIES[0], fx = mended().find(f => f.n === at * ROUND + n); $$('.plate [data-n]').forEach(c => c.classList.toggle('on', +c.dataset.n === n)); $('#one').innerHTML = `<p class="line1" lang="en">${fx ? esc(fx.b) : d[1] ? esc(d[1]) : '<span lang="ko">예전에 나눈 말</span>'}</p><p class="by">${sym(b.id)}<span>${b.name}에게${d[2] ? ', ' + dated(d[2]) : ''}${fx ? `<br>처음엔 “${esc(fx.t)}”` : d[3] ? '<br>외운 표현을 썼어요' : ''}</span></p>`; };
+  stage(null); $$('.shelf [data-r]').forEach(b => Me.draw($('canvas', b), S.looks[+b.dataset.r], 132));
+  const lit = k => { if (!ds.length) return; n = (k + ds.length) % ds.length; const d = ds[n], b = BUDDIES[d[0]] || BUDDIES[0], fx = mended().find(f => f.n === at * ROUND + n); $('#one').innerHTML = `<p class="line1" lang="en">${fx ? esc(fx.b) : d[1] ? esc(d[1]) : '<span lang="ko">예전에 나눈 말</span>'}</p><p class="by">${sym(b.id)}<span>${b.name}에게${d[2] ? ', ' + dated(d[2]) : ''}${fx ? `<br>처음엔 “${esc(fx.t)}”` : d[3] ? '<br>외운 표현을 썼어요' : ''}</span></p>`; };
   const mk = ds.map((d, i) => mended().some(f => f.n === at * ROUND + i) ? i : -1).filter(i => i >= 0).at(-1); lit(mk ?? n);
-  main.onclick = e => { const q = s => e.target.closest(s); let x; if (q('[data-again]')) { begin('again'); location.hash = 'practice'; } else if (x = q('.plate [data-n]')) { $('.plate').classList.add('pickd'); lit(+x.dataset.n); } else if (x = q('[data-step]')) { $('.plate').classList.add('pickd'); lit(n + +x.dataset.step); } else if (q('#all')) every(ds, k => { $('.plate').classList.add('pickd'); lit(k); }); else if (x = q('[data-r]')) { rnd = +x.dataset.r; const y = scrollY; vGrowth(); scrollTo(0, y); $(`[data-r="${rnd}"]`)?.focus({ preventScroll: true }); } else if (x = q('[data-sky]')) { Sky.set(x.dataset.sky); $$('[data-sky]').forEach(y => y.setAttribute('aria-checked', y === x)); } else if (x = q('.crew [data-b]')) { S.buddy = x.dataset.b; saveS(); location.hash = 'chat'; } };
+  main.onclick = e => { const q = s => e.target.closest(s); let x; if (q('[data-again]')) { begin('again'); location.hash = 'practice'; } else if (q('.doll')) Me.pat($('.doll .pup')); else if (x = q('[data-step]')) lit(n + +x.dataset.step); else if (q('#all')) every(ds, lit); else if (x = q('[data-r]')) { rnd = +x.dataset.r; const y = scrollY; vGrowth(); scrollTo(0, y); $(`[data-r="${rnd}"]`)?.focus({ preventScroll: true }); } else if (x = q('[data-sky]')) { Sky.set(x.dataset.sky); $$('[data-sky]').forEach(y => y.setAttribute('aria-checked', y === x)); } else if (x = q('.crew [data-b]')) { S.buddy = x.dataset.b; saveS(); location.hash = 'chat'; } };
 }
 function every(ds, go) {
   pop.innerHTML = `<h2 id="popt">내가 한 말 ${ds.length}마디</h2><ol class="every">${ds.map((d, i) => `<li><button data-n="${i}">${sym(BUDDIES[d[0]]?.id || 'pico')}<span><b lang="en">${d[1] ? esc(d[1]) : '예전에 나눈 말'}</b><small>${dated(d[2])}${d[3] ? (d[2] ? ', ' : '') + (d[3] === 2 ? '고쳐 썼어요' : '외운 표현을 썼어요') : ''}</small></span></button></li>`).reverse().join('')}</ol><div class="row"><button class="btn" data-x>닫기</button></div>`;
@@ -792,7 +785,7 @@ const steps = () => `<div class="steps" role="img" aria-label="${run.set.length}
 function drawDrill(focus) {
   const el = $('#drill'), d = DRILLS[dcat], host = buddy((!run.ended && cur()?.who) || (d ? d.who : S.buddy)), who = DEMO && run.ended && over(host.id) ? fresher() || host : host, spent = DEMO && over(who.id);
   if (!run.set.length) { el.innerHTML = `<div class="none"><h2>아직 연습할 표현이 없어요</h2><p>표현장에 예문과 함께 담은 말이 여기로 와요.</p><a class="btn" href="#words">표현장 가기</a></div>`; return; }
-  if (run.ended) { el.innerHTML = `${steps()}<h2 class="fin">${run.set.some(w => w.fix) ? `내가 한 말 ${run.set.filter(w => w.fix).length}마디를<br>고쳐 썼어요` : run.miss ? `${run.set.length}문장을 이었어요` : `한 번도 막히지 않고 ${run.set.length}문장!`}</h2><ul class="got">${run.set.map(w => w.fix ? `<li class="ba"><s lang="en">${esc(w.fix.t)}</s><b lang="en">${marked(w.fix.t, w.fix.b)}</b></li>` : `<li><b lang="en">${esc(w.en)}</b><span>${esc(w.ko)}</span></li>`).join('')}</ul><div class="foot"><p class="tip">${DEMO ? spent ? '담아두면 표현장에서 다시 볼 수 있어요.' : `${who.name}${ko(who)} 이야기하며 써볼 차례예요.` : `이제 진짜 대화에서 써볼 차례예요. ${who.name}에게 써먹으면 테를 두른 무늬가 남아요.`}</p><div class="row">${spent ? '' : `<a class="btn" href="#chat" id="usego">${who.name}${ko(who)} 이야기하기</a>`}<button class="btn ${spent ? '' : 'q'}" id="more">다음 다섯 문장</button><button class="btn q" id="allin">모두 담기</button></div></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
+  if (run.ended) { el.innerHTML = `${steps()}<h2 class="fin">${run.set.some(w => w.fix) ? `내가 한 말 ${run.set.filter(w => w.fix).length}마디를<br>고쳐 썼어요` : run.miss ? `${run.set.length}문장을 이었어요` : `한 번도 막히지 않고 ${run.set.length}문장!`}</h2><ul class="got">${run.set.map(w => w.fix ? `<li class="ba"><s lang="en">${esc(w.fix.t)}</s><b lang="en">${marked(w.fix.t, w.fix.b)}</b></li>` : `<li><b lang="en">${esc(w.en)}</b><span>${esc(w.ko)}</span></li>`).join('')}</ul><div class="foot"><p class="tip">${DEMO ? spent ? '담아두면 표현장에서 다시 볼 수 있어요.' : `${who.name}${ko(who)} 이야기하며 써볼 차례예요.` : `이제 진짜 대화에서 써볼 차례예요. ${who.name}에게 써먹어보세요.`}</p><div class="row">${spent ? '' : `<a class="btn" href="#chat" id="usego">${who.name}${ko(who)} 이야기하기</a>`}<button class="btn ${spent ? '' : 'q'}" id="more">다음 다섯 문장</button><button class="btn q" id="allin">모두 담기</button></div></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
     if (!spent) $('#usego').onclick = () => { S.buddy = who.id; S.use = run.set.filter(w => !w.fix).map(w => w.en).slice(0, 5); saveS(); }; if (focus) $(spent ? '#more' : '#usego').focus({ preventScroll: true }); Motion.drill(); setTimeout(() => Motion.kick($('.drill .pal .bd'), 'jump'), 900); return; }
   const w = cur(); let i = 0;
   const sent = w.s.split(' ').map(t => { const h = [...t].map(ch => { const k = i++; return letter(ch) ? `<i data-l="${k}">${esc(ch)}</i>` : `<u>${esc(ch)}</u>`; }).join(''); i++; return `<span>${h}</span>`; }).join(' ');
@@ -812,7 +805,7 @@ function moved(first) {
   const wi = s.slice(0, run.pos).split(' ').length; if (!first && wi > (run.wi || 1) && run.pos < s.length) Motion.kick($('.drill .pal .bd'), 'hop'); run.wi = wi;
   if (run.pos >= s.length && !run.done) { Motion.kick($('.drill .pal .bd'), 'jump'); run.done = true; S.prac[s] = (S.prac[s] || 0) + 1; S.total.typed = (S.total.typed || 0) + 1; if (w.fix) mend(w.fix); grow(2, 'type'); }
   const f = $('#dfoot');
-  if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); $('.ready')?.remove(); $('.slots').classList.add('done'); f.innerHTML = `${w.fix ? '<p class="mend"><canvas data-me aria-hidden="true"></canvas><b>고쳐 썼어요! 그때 남긴 무늬에 테를 둘렀어요.</b></p>' : `<p class="okay">${IC.ok}${run.miss === run.miss0 ? '막힘없이 이었어요!' : '문장을 완성했어요'}</p><p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p>`}<p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${w.fix ? '' : saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>${how() === 'type' ? '<p class="s enter">엔터를 눌러도 넘어가요.</p>' : ''}`; if (w.fix) paintMe(); $('#nexts').focus({ preventScroll: true }); return; }
+  if (run.done) { $('#heard').textContent = s; $('#keys')?.remove(); $('.ready')?.remove(); $('.slots').classList.add('done'); f.innerHTML = `${w.fix ? '<p class="mend"><canvas data-me aria-hidden="true"></canvas><b>고쳐 썼어요! 성장 화면에 고친 말로 남겨둘게요.</b></p>' : `<p class="okay">${IC.ok}${run.miss === run.miss0 ? '막힘없이 이었어요!' : '문장을 완성했어요'}</p><p class="mean"><b lang="en">${esc(w.en)}</b> ${esc(w.ko)}</p>`}<p class="tip">${esc(w.tip || '')}</p><div class="row"><button class="btn" id="nexts">${run.at + 1 < run.set.length ? '다음 문장' : '마치기'}</button>${sayBtn(s)}${w.fix ? '' : saveBtn({ en: w.en, ko: w.ko, kind: w.kind, tone: w.tone, ex: s, tip: w.tip }, '표현장에 담기')}</div>${how() === 'type' ? '<p class="s enter">엔터를 눌러도 넘어가요.</p>' : ''}`; if (w.fix) paintMe(); $('#nexts').focus({ preventScroll: true }); return; }
   if (how() === 'pick') {
     const [a, b] = wordAt(s, run.pos), clean = t => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''), right = clean(s.slice(a, b)), pool = [...new Set([...s.slice(b).split(' '), ...run.set.filter(x => x !== w).flatMap(x => x.s.split(' '))].map(clean).filter(t => t && t.toLowerCase() !== right.toLowerCase()).map(small1))]; if (w.fix) { const A = w.fix.t.split(/\s+/).map(clean), B = s.split(' ').map(x => norm(x)), k = s.slice(0, a).split(' ').length - 1, x = A[k ? A.findIndex(y => norm(y) === B[k - 1]) + 1 : 0]; if (x && !B.includes(norm(x))) pool.unshift(small1(x)); } pool.splice(2);
     const opts = [small1(right), ...pool].map((t, i) => [(t.charCodeAt(0) * 7 + t.length * 13 + run.pos * 5 + i) % 11, t]).sort((x, y) => x[0] - y[0]);
@@ -827,7 +820,7 @@ const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '�
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, practice: vPractice, why: vWhy };
 function route() {
   if (pop.open) pop.close(); hush(); Deep.stop(); main.onclick = main.onkeydown = null; $('#nav').hidden = !S.buddy;
-  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, round: ROUND, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
+  if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; named(view); paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
   $$('#nav a').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -835,9 +828,9 @@ function route() {
   if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }
 function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화는 문장째로, 나머지는 횟수만큼
-  if (S.dots) return casts(); S.dots = []; const kept = [];
+  if (S.dots) { casts(); return moveIn(); } S.dots = []; const kept = [];
   BUDDIES.forEach((b, i) => { const mine = (chats[b.id]?.log || []).filter(m => m.r === 'u' && m.t), n = Math.max(S.met[b.id] || 0, mine.length); for (let k = mine.length; k < n; k++) S.dots.push([i, '', '', 0]); mine.forEach(m => kept.push([i, String(m.t).slice(0, 160), '', 0])); });
-  S.dots.push(...kept); casts();
+  S.dots.push(...kept); casts(); moveIn();
 }
 function settle() { // 이 규칙이 생기기 전에 녹인 친구는 오늘부터 센다
   let n = 0; BUDDIES.forEach(b => { if (S.met[b.id] && !S.seen[b.id]) { S.seen[b.id] = day(); n++; } }); if (n) saveS();

@@ -11,18 +11,21 @@ const Story = (() => {
   const WARM = { pico: ['Hi hi hi! What’s your name?', '안녕 안녕! 넌 이름이 뭐야?'], puff: ['Mm… so warm. Hi.', '음… 참 따뜻하다. 안녕~'], zap: ['Yo! I’m back!', '야! 나 돌아왔어!'], earl: ['How do you do? What a pleasure.', '처음 뵙겠습니다. 정말 반갑습니다.'], momo: ['And so, spring came.', '그렇게, 봄이 왔어.'] };
   const $ = s => document.querySelector(s), OUT = 'cubic-bezier(.23,1,.32,1)';
   // at: 장면, id: 고른 친구, left: 아직 건네지 않은 말
-  function open(main, { ga, bars, round, exit, pick }) {
+  function open(main, { ga, bars, exit, pick }) {
     const END = pick ? '이야기하러 가기' : '친구 고르러 가기'; let at = 0, met = false, id = pick || 'pico', said = [], far = 0, busy = false; const B = () => BUDDIES.find(b => b.id === id), hue = () => Brand.HEX[id];
     main.innerHTML = `<div class="tale" data-at="0"><div class="tell"><h1 tabindex="-1"></h1><p></p><div class="stat"></div></div>
       <div class="scene"><div class="five">${BUDDIES.map((b, i) => `<button type="button" class="look" data-pick="${b.id}" style="--i:${i}" aria-label="${b.name} ${b.tag}, 어떤 친구인지 보기"><span class="half"><b>${b.name}</b> ${b.tag}</span>${Buddy.html(b, 1)}</button>`).join('')}</div>
-        <div class="hero1 look" aria-hidden="true"><span class="floor"></span></div><p class="line2" role="status"></p><div class="doll1" aria-hidden="true"><canvas></canvas></div></div>
+        <div class="hero1 look" aria-hidden="true"><span class="floor"></span></div><p class="line2" role="status"></p><div class="doll1" aria-hidden="true"></div></div>
       <div class="ctl"><div class="acts"></div><div class="path" role="img"></div><button type="button" class="pill mild" data-skip>${pick ? '홈으로' : '건너뛰기'}</button></div></div>`;
     const T = $('.tale'), tell = (h, p, name) => { const t = $('.tell h1'); t.innerHTML = h; name ? t.setAttribute('aria-label', name) : t.removeAttribute('aria-label'); $('.stat').innerHTML = ''; $('.tell p').innerHTML = p; }, line = (x, ask) => { $('.line2').innerHTML = x ? `${ask ? `<small class="when">${ask}</small>` : ''}<b lang="en">${x[0]}</b><small>${x[1]}</small>` : ''; if (x && Motion.on()) $('.line2').animate([{ transform: 'translateY(10px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: OUT }); };
     const acts = h => { $('.acts').innerHTML = h; }, next = t => `<button type="button" class="btn" data-next>${t}</button>`, seg = (name, list, on) => `<div class="seg" role="radiogroup" aria-label="${name}">${list.map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === on}">${t}</button>`).join('')}</div>`;
     const chips = list => `<div class="chips2">${list.map(t => `<button type="button" class="chip2" data-say2="${t}" lang="en" ${said.includes(t) ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
     const warmth = n => T.style.setProperty('--warm', n);
-    function doll(n) { // 세 마디: 방금 만난 친구의 색. 다 모으면: 다섯 친구의 색
-      const cv = $('.doll1 canvas'), dots = Array.from({ length: n }, (_, i) => [n > 3 ? BUDDIES[i * 2 % 5].id : id, (i * 37 % 10) / 10, 0]); return Me.draw(cv, n > 3 ? { eyes: 'smile', shape: 'bear', prop: 'phones' } : {}, dots, cv.getBoundingClientRect().width || 300);
+    // 이 친구가 n마디까지 주는 옷을 모두 입힌다. 마지막에 받은 옷이 내려앉는다
+    const gifts = () => Me.ITEMS.filter(x => x.who === id).sort((a, b) => a.tier - b.tier), josa = (w, a, b) => (w.charCodeAt(w.length - 1) - 44032) % 28 ? a : b;
+    const about = n => { const x = gifts()[n - 1], w = `${x.name}${josa(x.name, '을', '를')}`; return [`친구가 녹으면 옷을 선물해요.<br>${ga(B())} ${w} 줬어요.`, `이 친구와 열 마디를 나누면<br>${w} 하나 더 받아요.`, `서른 마디면 단짝만 받는 고급 옷,<br>${w} 받아요.`][n - 1]; };
+    function doll(n) {
+      const o = {}, L = gifts().slice(0, n); L.forEach(x => o[x.slot] = x.id); $('.doll1').innerHTML = Me.doll(o); if (L.length) Me.wear($('.doll1 .pup'), L.at(-1).slot);
     }
     function show(focus) {
       T.dataset.at = at || !met ? at : 'who'; T.style.setProperty('--c', `var(--hue-${id},${hue()})`); T.style.setProperty('--mate', `var(--mate-${id})`); $('.path').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i <= at ? 'on' : ''}"></i>`).join(''); $('.path').setAttribute('aria-label', `네 장면 중 ${at + 1}번째`); $('[data-skip]').hidden = false;
@@ -30,7 +33,7 @@ const Story = (() => {
       if (at === 0 && met) { const b = B(); warmth(.45); Buddy.set(b, 1, true); tell(Brand.word(id), `<b>${b.type}</b><br>${b.want} 잘 맞아요.`, b.name); $('.stat').innerHTML = `${bars(b)}<p class="how">${b.how}</p>`; line(b.tired, '“I’m tired.”라고 하면');
         acts(`<div class="swap" role="radiogroup" aria-label="다른 친구 보기">${BUDDIES.map(x => `<button type="button" role="radio" class="look" data-see="${x.id}" aria-checked="${x.id === id}" aria-label="${x.name}, ${x.tag}" style="--h:${Brand.HEX[x.id]}">${Buddy.html(x, 1)}</button>`).join('')}</div>${next(`${b.name} 녹이러 가기`)}`); }
       if (at === 1) { said = []; warmth(.15); Buddy.set(B(), 1, true); tell('세 마디면<br>얼음이 녹아요', '아래 말을 하나씩 눌러 건네보세요.'); line(ICY[id][0]); acts(chips(SAY)); }
-      if (at === 2) { warmth(1); line(null); tell('건넨 말은<br>내 무늬가 돼요', '말 한마디에 무늬 하나, 이야기한 친구의 색으로 물들어요.'); acts(seg('모은 마디', [['3', '세 마디'], [String(round), `${round}마디`]], '3') + next('다음')); doll(0).then(() => gift()); }
+      if (at === 2) { warmth(1); line(null); tell('말할수록<br>내 옷장이 차요', about(1)); acts(seg('건넨 마디', [['1', '세 마디'], ['2', '열 마디'], ['3', '서른 마디']], '1') + next('다음')); doll(0); gift(); }
       if (at === 3) { far = 0; warmth(1); Buddy.set(B(), 0, true); tell('오래 쉬면<br>친구도 추워져요', '날짜를 넘겨보세요.'); line(WARM[id]); acts(seg('쉰 날', [['0', '오늘'], [String(CHILLY), `${CHILLY}일 뒤`], [String(FREEZE), `${FREEZE}일 뒤`]], '0')); }
       if (focus) $('.tell h1').focus({ preventScroll: true });
       if (Motion.on()) [...document.querySelectorAll('.tell>*')].forEach((e, i) => e.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, delay: i * 60, easing: OUT, fill: 'backwards' }));
@@ -42,20 +45,20 @@ const Story = (() => {
     }
     async function speak(b) {
       if (busy) return; busy = true; const t = b.dataset.say2, stay = at; b.disabled = true; await fly(b, $('.hero1')); if (!T.isConnected || at !== stay) return void (busy = false); busy = false; Buddy.hop();
-      if (at === 3) { far = 0; Buddy.set(B(), 0, true); warmth(1); line(WARM[id]); tell('한 마디면<br>다시 따뜻해져요', `${ga(B())} 다시 얼어도 모아둔 무늬는 사라지지 않아요.<br>이제 진짜 말을 건네러 가볼까요?`); acts(next(END)); $('[data-skip]').hidden = true; $('[data-next]').focus({ preventScroll: true }); return; }
+      if (at === 3) { far = 0; Buddy.set(B(), 0, true); warmth(1); line(WARM[id]); tell('한 마디면<br>다시 따뜻해져요', `${ga(B())} 다시 얼어도 받은 옷은 사라지지 않아요.<br>이제 진짜 말을 건네러 가볼까요?`); acts(next(END)); $('[data-skip]').hidden = true; $('[data-next]').focus({ preventScroll: true }); return; }
       said.push(t); const n = said.length; warmth(.15 + n * .28); Buddy.set(B(), n === 3 ? 0 : 1 - n / 3, true);
       if (n < 3) { line(ICY[id][n]); $('.tell p').textContent = n === 1 ? '조금 녹았어요. 두 마디 남았어요.' : '거의 다 녹았어요. 마지막 한 마디!'; $('.chip2:not(:disabled)')?.focus({ preventScroll: true }); }
       else { line(WARM[id]); tell(`${ga(B())}<br>녹았어요!`, '완벽한 문장이 아니어도 괜찮아요.<br>말을 건넨 만큼 친구는 따뜻해지고, 영어는 편해져요.'); acts(next('다음')); $('[data-next]').focus({ preventScroll: true }); }
     }
-    async function gift() { // 세 마디가 무늬 세 점이 된다
-      const cv = $('.doll1 canvas'); if (Motion.on()) { const r = cv.getBoundingClientRect(); await Promise.all([0, 1, 2].map(i => { const d = document.createElement('span'); d.className = 'bit'; d.style.cssText = `width:26px;height:26px;background:${hue()}`; document.body.append(d); const x = r.x + r.width * (.4 + i * .1), y = r.y + r.height * .45; return d.animate([{ transform: `translate(${x + (i - 1) * 150}px,${innerHeight + 20}px)` }, { transform: `translate(${x + (i - 1) * 60}px,${y - 60}px)`, offset: .65 }, { transform: `translate(${x}px,${y}px) scale(.7)` }], { duration: 760, delay: 250 + i * 150, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards' }).finished.catch(() => {}).then(() => d.remove()); })); }
-      if (at !== 2 || !cv.isConnected || $('.seg [data-v="3"]')?.getAttribute('aria-checked') !== 'true') return; await doll(3); if (Motion.on()) cv.animate([{ transform: 'scale(1.1,.86)' }, { transform: 'none' }], { duration: 600, easing: OUT });
+    async function gift() { // 녹은 친구가 건넨 옷이 날아와 내 캐릭터가 입는다
+      const to = $('.doll1'); if (Motion.on()) { const r = to.getBoundingClientRect(), i = new Image(), s = 96; i.src = Me.thumb(gifts()[0].id); i.alt = ''; i.className = 'bit'; i.style.cssText = `width:${s}px;height:${s}px;border-radius:0`; document.body.append(i); const x = r.x + r.width / 2 - s / 2, y = r.y + r.height * .3; await i.animate([{ transform: `translate(${x - 220}px,${innerHeight + 20}px) scale(.5)` }, { transform: `translate(${x - 70}px,${y - 60}px) scale(1.25)`, offset: .6 }, { transform: `translate(${x}px,${y}px) scale(.8)`, opacity: .3 }], { duration: 900, delay: 300, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards' }).finished.catch(() => {}); i.remove(); }
+      if (at === 2 && to.isConnected && $('.seg [data-v="1"]')?.getAttribute('aria-checked') === 'true') doll(1);
     }
     // 누른 자리에서 그 친구가 커지며 앞으로 나온다
     function grow(a) { if (!Motion.on()) return; const h = $('.hero1'), z = h.getBoundingClientRect(); h.animate([{ transform: `translate(${a.x + a.width / 2 - z.x - z.width / 2}px,${a.y + a.height / 2 - z.y - z.height / 2}px) scale(${a.width * 1.3 / z.width})` }, { transform: 'none' }], { duration: 460, easing: OUT }); document.querySelectorAll('.stat .on').forEach((e, i) => e.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 160 + i * 28, easing: OUT, fill: 'backwards' })); }
     function turn(v) {
       document.querySelectorAll('.acts [data-v]').forEach(x => x.setAttribute('aria-checked', x.dataset.v === v));
-      if (at === 2) { doll(+v); $('.tell p').textContent = v === '3' ? '말 한마디에 무늬 하나, 이야기한 친구의 색으로 물들어요.' : '눈, 모양, 소품도 하나씩 열려요. 세상에 하나뿐인 내 캐릭터가 완성돼요.'; }
+      if (at === 2) { doll(+v); $('.tell p').innerHTML = about(+v); }
       if (at === 3) { far = +v; Buddy.set(B(), far >= FREEZE ? 1 : far >= CHILLY ? 'chill' : 0, true); warmth(far >= FREEZE ? 0 : far ? .4 : 1); line(far >= FREEZE ? ICY[id][0] : far ? LONE[id] : WARM[id]); $('.tell p').textContent = far >= FREEZE ? `${ga(B())} 다시 얼었어요. 말을 건네볼까요?` : far ? `${ga(B())} 추워하기 시작했어요.` : '날짜를 넘겨보세요.';
         $('.chips2')?.remove(); if (far >= FREEZE) { said = []; $('.acts .seg').insertAdjacentHTML('afterend', chips(['I’m back!'])); } }
     }

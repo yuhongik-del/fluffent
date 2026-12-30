@@ -40,7 +40,7 @@ const Motion = (() => {
     const h = document.createElement('span'); h.className = 'halo'; h.style.background = hue; bd.append(h); h.animate([{ transform: 'scale(.6)', opacity: .5 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 900, easing: OUT }).onfinish = () => h.remove();
     bd.animate([{ transform: 'scale(.8,.86)' }, { transform: 'none' }], { duration: 900, easing: SP });
   }
-  function gift(hue) { // 건넨 말이 무늬 한 점이 되어 내 캐릭터로 날아간다
+  function gift(hue) { // 건넨 말이 온기 한 점이 되어 내 캐릭터로 날아간다
     if (!on()) return; setTimeout(() => { const from = $('.gave>b i') || $$('.m.u .tx').at(-1), to = [$('.tally canvas'), $('#count canvas')].find(e => e && box(e).width && box(e).bottom > 0 && box(e).top < innerHeight); if (!from || !to) return; const a = box(from), z = box(to), s = 26, b = document.createElement('span'); b.className = 'bit'; b.style.cssText = `width:${s}px;height:${s}px;background:${hue}`; document.body.append(b);
       const x0 = a.x + a.width / 2 - s / 2, y0 = a.y + a.height / 2 - s / 2, x1 = z.x + z.width / 2 - s / 2, y1 = z.y + z.height / 2 - s / 2, K = []; for (let i = 0; i <= 14; i++) { const t = i / 14, up = Math.sin(t * Math.PI) * 90; K.push({ transform: `translate(${x0 + (x1 - x0) * t}px,${y0 + (y1 - y0) * t - up}px) scale(${.4 + Math.sin(Math.min(1, t * 1.5) * Math.PI * .72) * .9})` }); }
       b.animate(K, { duration: 780, easing: 'cubic-bezier(.5,.05,.4,1)' }).onfinish = () => { b.remove(); if (!to.isConnected) return; bits(x1 + s / 2, y1 + s / 2, 7, 9, hue, 34); to.animate([{ transform: 'scale(1.35,.72)' }, { transform: 'none' }], { duration: 650, easing: SP }); to.parentNode.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 500, easing: SP }); }; }, 120);
