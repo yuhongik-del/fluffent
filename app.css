@@ -18,8 +18,10 @@
 --go:#111113;--go2:#34343a;--on:#fff;--sky:#d9e7f3;--hillA:#e9f1f8;--hillB:#f0f5fa;--rime:#dce9f5;
 /* 눈 언덕 윗면에 드는 달빛과 뒤쪽 언덕. 낮에는 언덕과 같은 색이라 보이지 않는다 */
 --moon:var(--paper);--far:#eef4f9;
-/* 친구 색이 배경에 비치는 정도, 그림 밝기 */
---t1c:15%;--t2c:8%;--t3c:14%;--lit:none;
+/* 온기 그라디언트의 진하기(친구 색, 이웃 색), 그림 밝기 */
+--g1:30%;--g2:30%;--lit:none;
+/* 녹으면서 친구 색 옆에 번지는 이웃 색 */
+--mate-pico:#ffa24d;--mate-puff:#2fd6b4;--mate-zap:#ff9a52;--mate-earl:#3fd8e4;--mate-momo:#ff74bd;
 --fixed:#ff8fc9;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23111113' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");--hue-zap:#ffdc00;--hue-earl:#2f74ff;--hue-momo:#8a3bff;
 --out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1);
 --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
@@ -29,7 +31,7 @@
 --ice1:#2e4057;--ice2:#36495f;--ice3:#4a617c;--ice:#5f86aa;--track:#4b5f78;--dot:#93a4b8;
 --ball:0 0 0 1px var(--line);
 --go:#d5dfe9;--go2:#e6edf4;--on:#111820;--sky:#0d1624;--hillA:#31445b;--hillB:#1d2b3d;--rime:#7f98b3;--moon:#b4c6d9;--far:#3d536d;
---t1c:9%;--t2c:5%;--t3c:9%;--lit:brightness(.9);--fixed:#d6187f;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23e6ecf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");--hue-zap:#ffb060;--hue-earl:#5f95ff;--hue-momo:#a878ff;--hex-earl:var(--hue-earl);--hex-momo:var(--hue-momo)}
+--g1:46%;--g2:34%;--mate-pico:#8f6bff;--mate-zap:#c45cff;--lit:brightness(.9);--fixed:#d6187f;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23e6ecf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");--hue-zap:#ff9a62;--hue-earl:#5f95ff;--hue-momo:#a878ff;--hex-earl:var(--hue-earl);--hex-momo:var(--hue-momo)}
 @media(min-width:861px) and (max-height:860px){:root{--t1:min(4.2vw,54px)}}
 @media(min-width:861px) and (max-width:1100px){:root{--t1:36px}}
 @media(max-width:860px){:root{--t1:34px;--t2:25px;--t3:19px;--t4:16px;--r1:30px}}
@@ -240,12 +242,13 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 /* 온기: 흰색은 눈밭, 색은 온기. 언 친구 둘레에는 그 친구의 색이 옅게 비치고, 녹으면 바닥과 칸으로 진하게 번진다
    재질 셋: 눈밭(바탕), 눈덩이(누르거나 읽는 칸), 온기(친구가 있는 칸) */
 @property --c{syntax:"<color>";inherits:true;initial-value:#b5d6f3}
+@property --heat{syntax:"<number>";inherits:true;initial-value:0}
 /* 어떤 친구가 있는 칸인가. 옅어지며 나가는 친구는 세지 않는다 */
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted,.side *)),.meet:has(.p-pico[aria-checked=true]){--own:#ff2fa3;--c:#ff2fa3}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted,.side *)),.meet:has(.p-puff[aria-checked=true]){--own:#9fe32e;--c:#9fe32e}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted,.side *)),.meet:has(.p-zap[aria-checked=true]){--own:var(--hue-zap);--c:var(--hue-zap)}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted,.side *)),.meet:has(.p-earl[aria-checked=true]){--own:var(--hue-earl);--c:var(--hue-earl)}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted,.side *)),.meet:has(.p-momo[aria-checked=true]){--own:var(--hue-momo);--c:var(--hue-momo)}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-pico:not(.ghosted,.side *)),.meet:has(.p-pico[aria-checked=true]){--own:#ff2fa3;--c:#ff2fa3;--mate:var(--mate-pico);--heat:1}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-puff:not(.ghosted,.side *)),.meet:has(.p-puff[aria-checked=true]){--own:#9fe32e;--c:#9fe32e;--mate:var(--mate-puff);--heat:1}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-zap:not(.ghosted,.side *)),.meet:has(.p-zap[aria-checked=true]){--own:var(--hue-zap);--c:var(--hue-zap);--mate:var(--mate-zap);--heat:1}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-earl:not(.ghosted,.side *)),.meet:has(.p-earl[aria-checked=true]){--own:var(--hue-earl);--c:var(--hue-earl);--mate:var(--mate-earl);--heat:1}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button,.fr,.last,.card):has(.f-momo:not(.ghosted,.side *)),.meet:has(.p-momo[aria-checked=true]){--own:var(--hue-momo);--c:var(--hue-momo);--mate:var(--mate-momo);--heat:1}
 /* 언 친구도 제 색을 품고 있다. 얼음물에 풀린 듯 옅다가, 한 마디씩 녹을수록 진해진다 */
 /* 눈발(--fl)과 언덕에 쌓인 눈(--sn): 언 친구 곁에만 내리고, 한 마디마다 잦아들다가 다 녹으면 그친다 */
 :is(.big1,.chat){--fl:0;--sn:35%}
@@ -260,12 +263,15 @@ section.drill{--sn:35%}
 @media(min-width:861px){.h1home .big1::after{-webkit-mask:linear-gradient(90deg,#0000 48%,#000 66%);mask:linear-gradient(90deg,#0000 48%,#000 66%)}.chat::after{display:none}}
 @keyframes snowing{to{transform:translateY(240px)}}
 .h1home .big1{isolation:isolate;overflow:clip}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c0:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 50%,var(--rime))}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c1:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 66%,var(--rime))}
-:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c2:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 82%,var(--rime))}
-:is(.big1,.big2,.who,.drill,section.big,.meet){transition:--c .8s var(--out)}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c0:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 50%,var(--rime));--heat:.4}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c1:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 66%,var(--rime));--heat:.6}
+:is(.big1,.big2,.who,.drill,section.big,.pals button,.crew button):has(.c2:not(.ghosted,.side *)){--c:color-mix(in srgb,var(--own) 82%,var(--rime));--heat:.8}
+:is(.big1,.big2,.who,.drill,section.big,.meet){transition:--c .9s var(--out),--heat .9s var(--out)}
+/* 온기 그라디언트: 발밑(--at)에서 친구 색이 번지고, 녹을수록(--heat) 이웃 색(--at2)이 함께 피어난다 */
+:is(.big1,.big2,.who,.drill,section.big,.card,.meet){--aura:radial-gradient(82% 80% at var(--at),color-mix(in srgb,var(--c) calc(var(--heat)*var(--g1)),transparent),color-mix(in srgb,var(--c) calc(var(--heat)*var(--g1)*.5),transparent) 36%,color-mix(in srgb,var(--c) calc(var(--heat)*var(--g1)*.14),transparent) 64%,transparent 88%),radial-gradient(74% 78% at var(--at2,100% 34%),color-mix(in srgb,var(--mate) calc((var(--heat) - .3)*var(--g2)*1.4),transparent),color-mix(in srgb,var(--mate) calc((var(--heat) - .3)*var(--g2)*.6),transparent) 42%,transparent 84%)}
 /* 온기 칸: 친구 발밑에 색이 고인다 */
-.two>div,.who,section.big,.card{background:radial-gradient(circle at var(--at,72% 66%),color-mix(in srgb,var(--c) var(--t1c),var(--paper)) 0,color-mix(in srgb,var(--c) var(--t2c),var(--paper)) 20%,color-mix(in srgb,var(--c) 2%,var(--paper)) 40%,var(--paper) 56%);box-shadow:0 0 0 1px var(--hair),0 10px 22px -20px #4f739940}
+.big1{--at:72% 72%}
+.two>div,.who,section.big,.card{background:var(--aura,none) var(--paper);box-shadow:0 0 0 1px var(--hair),0 10px 22px -20px #4f739940}
 :is(.orb,.who .hit,.drill .pal,section.big>.pal,.cp)::before{content:"";position:absolute;z-index:0;left:14%;right:14%;bottom:11%;height:15%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 34%,transparent),color-mix(in srgb,var(--c) 16%,transparent) 45%,color-mix(in srgb,var(--c) 4%,transparent) 78%,transparent)}
 @media(max-width:860px){
   .two>div{border-radius:var(--r1);padding:22px 22px 20px}
@@ -287,6 +293,8 @@ section.drill{--sn:35%}
 .intro p{padding-top:12px;font-size:var(--t3);font-weight:500;color:var(--ink);line-height:1.5;max-width:20em}
 .line{position:relative;align-self:center;margin:-10px 0 -60px}
 .solo{display:none}
+.meet{--at:50% 78%;--at2:84% 60%}
+.line::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--aura);-webkit-mask:linear-gradient(#0000,#000 90px);mask:linear-gradient(#0000,#000 90px)}
 .picks{display:flex;justify-content:center}
 .picks button{position:relative;--w:min(26.2vw,54dvh);width:var(--w);flex:none;margin:0 calc(var(--w)*-.205);transition:transform .16s var(--out)}
 .picks .p-puff{margin:0 calc(var(--w)*-.135)}
@@ -443,7 +451,7 @@ section.drill{--sn:35%}
 .hd>p:where(:not(.kick,.goal,.oops,.tell2)),.big2>p:where(:not(.kick,.gap)){margin-top:14px;color:var(--soft);font-size:var(--t4)}
 .big2 h2{font-size:var(--t2);margin-top:10px}
 .gap{font-size:var(--t3);font-weight:700;letter-spacing:-.025em;line-height:1.42;margin-top:20px;word-break:normal}
-.gap i{display:inline-block;max-width:100%;line-height:1.15;border-radius:99px;user-select:none;background:color-mix(in srgb,var(--c) 18%,var(--track))}
+.gap i{display:inline-block;max-width:100%;line-height:1.15;border-radius:99px;user-select:none;background:linear-gradient(90deg,color-mix(in srgb,var(--own) 48%,var(--paper)),color-mix(in srgb,var(--mate) 48%,var(--paper)))}
 .big2 .xl{margin-top:22px;min-height:56px}
 .big2>*{position:relative;z-index:1}
 .big2 .host{position:absolute;z-index:0;right:-9%;bottom:-13%;width:min(84%,360px)}
@@ -508,13 +516,12 @@ section.drill{--sn:35%}
 @media(hover:hover) and (pointer:fine){
   :is(.set,.big1,.help,.start) .pill:not(.mild):hover{background:var(--ice3)}
 }
-.big2{--at:88% 92%}
+.big2{--at:88% 96%;--at2:40% 100%}
 .orb .hit{z-index:1}
 .page .under>div,.then>div,.lately>div{border-radius:var(--r1);padding:34px 36px 36px}
-.with .pals button,.crew button{background:color-mix(in srgb,var(--c) 7%,var(--paper));border-radius:var(--r1);overflow:hidden;transition:transform .16s var(--out),--c .8s;box-shadow:0 0 0 1px var(--hair)}
+.with .pals button,.crew button{background:radial-gradient(110% 80% at 50% 62%,color-mix(in srgb,var(--c) calc((.45 + var(--heat,0)*.55)*var(--g1)*.8),transparent),transparent 92%),radial-gradient(90% 60% at 100% 100%,color-mix(in srgb,var(--mate,transparent) calc((var(--heat,0) - .3)*var(--g2)),transparent),transparent) var(--paper);border-radius:var(--r1);overflow:hidden;transition:transform .16s var(--out),--c .8s;box-shadow:0 0 0 1px var(--hair)}
 .with .pals [aria-checked=true]{background:color-mix(in srgb,var(--c) 22%,var(--paper))}
 .page .under,.lately{align-items:stretch}
-.with .pals button:has(.cold:not(.chill)):not([aria-checked=true]),.crew button:has(.cold:not(.chill)){background:color-mix(in srgb,var(--c) 16%,var(--paper))}
 .with .pals [aria-checked=true] small{color:var(--ink)}
 /* 친구 성격: 카드 바로 아래에서 보인다. 꼭지가 지금 보고 있는 친구를 가리킨다 */
 .traits{grid-column:1/-1;position:relative;display:grid;margin-top:4px;background:var(--paper);border-radius:var(--r1);box-shadow:var(--ball)}
@@ -607,7 +614,6 @@ section.drill{--sn:35%}
   .word0{margin-top:4px}
   .gave{margin-top:12px}
   .page .under>div,.then>div,.lately>div{padding:26px 22px}
-  .big2{--at:88% 92%}
 }
 @media(min-width:861px){
   :is(.who,.talk,.with .pals button,.crew button){border-radius:var(--r1)}
@@ -645,10 +651,11 @@ section.drill{--sn:35%}
   :is(.seat,.h1home .orb .seat)>:is(.hit,.still,.bd,canvas){--d:min((100cqh - 46px)/var(--k),45cqw);position:absolute;inset:auto auto calc(34px - var(--d)*var(--sink,.63)) calc(50cqw - var(--d));width:calc(var(--d)*2)}
   .seat:has(>.bd.f-zap,>:is(.hit,.still) .f-zap){--k:1.27;--sink:.56}
   .h1home .two{gap:0;margin:0 -20px;grid-template-rows:1fr auto;min-height:calc(100dvh - 126px - env(safe-area-inset-bottom))}
-  .h1home .two>div.big1{display:grid;grid-template-rows:1fr auto;align-items:stretch;padding:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--snow1),color-mix(in srgb,var(--c) var(--t3c),var(--snow1)))}
+  .h1home .two>div.big1{display:grid;grid-template-rows:1fr auto;align-items:stretch;padding:0;border-radius:0;box-shadow:none;background:var(--snow1)}
   .h1home .orb{display:grid;grid-template:auto minmax(158px,1fr)/minmax(0,1fr);width:100%;margin:0;aspect-ratio:auto;touch-action:pan-y;transition:translate .2s var(--out)}
   .h1home .orb>.seat{grid-row:2}
-  .h1home .orb::before{display:none}
+  .h1home .big1{--at:50% 100%;--at2:92% 58%}
+  .h1home .big1 .orb::before{inset:0;height:auto;z-index:-1;background:var(--aura)}
   .h1home .say{position:relative;inset:auto;translate:none;justify-self:center;margin:4px 24px 0;padding:9px 20px 10px;max-width:min(330px,100% - 48px);font-size:var(--t5)}
   :is(.h1home .say,.solo .ne)::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;rotate:45deg}
   .h1home .orb .seat>canvas{--d:min(100cqh - 30px,62cqw);inset:auto auto 8px calc(50cqw - var(--d)/2);width:var(--d)}
@@ -790,7 +797,7 @@ section.drill{--sn:35%}
 .back{display:none}
 @media(max-width:860px){
   .logo .word{height:24px}
-  .chat{grid-template-columns:minmax(0,1fr);gap:0;grid-template-rows:auto minmax(0,1fr);height:var(--vh,100dvh);transform:translateY(var(--vt,0));padding:0;background:linear-gradient(var(--snow1),color-mix(in srgb,var(--tone) var(--t3c),var(--snow1)) 20dvh)}
+  .chat{grid-template-columns:minmax(0,1fr);gap:0;grid-template-rows:auto minmax(0,1fr);height:var(--vh,100dvh);transform:translateY(var(--vt,0));padding:0;background:var(--snow1)}
   .set{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overflow:visible}
   .set>*{flex:none}
   .set .pill{margin-left:0}
@@ -803,7 +810,7 @@ section.drill{--sn:35%}
   #nowset svg{width:20px;height:20px}
   .vibe{padding-top:0}
   .mebub canvas{width:58px;margin-right:-8px}
-  .who{overflow:visible;background:none;box-shadow:none;border-radius:0}
+  .who{overflow:visible;--at:24% 100%;--at2:86% 96%;background:var(--aura);box-shadow:none;border-radius:0}
   .who h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .who .kind,.who>.pill,.set{display:none}
   #nowset b{flex:none;font-size:var(--t5);white-space:nowrap}
@@ -830,7 +837,7 @@ section.drill{--sn:35%}
   .who .hit::before{display:none}
 }
 @media(min-width:861px){
-  .pals5 [aria-checked=true]{background:color-mix(in srgb,var(--hue) 16%,var(--paper));box-shadow:none}
+  .pals5 [aria-checked=true]{background:color-mix(in srgb,var(--hue) 26%,var(--paper));box-shadow:none}
 }
 @media(max-width:860px){
   .fresh .vibe>:first-child{display:none}
@@ -857,6 +864,7 @@ section.drill{--sn:35%}
   .fresh .who{--hh:clamp(124px,19dvh,162px)}
   .kb .chat .who{--hh:96px}
   .chat .who:has(.f-zap){--d:calc((var(--hh) - 40px)/1.3);--sink:.56}
+  .chat .who:has(.f-momo){--d:calc((var(--hh) - 40px)/1.45);--sink:.52;padding-left:calc(44px + var(--d)*1.7)}
   .chat .who .hit{position:absolute;left:calc(38px - var(--d)*.24);bottom:calc(34px - var(--d)*var(--sink,.63));width:calc(var(--d)*2);transform:none}
   .chat .who .back{position:absolute;left:6px;top:14px;z-index:3}
   .chat .who :is(#nowset,.pals5){grid-row:2}
@@ -1024,7 +1032,7 @@ section.big{--at:84% 80%}
 @media(max-width:860px){
   .slots{min-height:0;line-height:1.3;font-size:var(--t1b)}
 /* 친구가 눈 언덕 너머에서 우리말로 묻고, 답은 엄지가 닿는 눈밭에서 고른다 */
-  section.drill{display:grid;grid-template:auto auto auto auto 1fr/116px minmax(0,1fr);min-height:calc(100dvh - 268px);padding:16px 20px 20px;background:linear-gradient(var(--snow1),color-mix(in srgb,var(--c) var(--t3c),var(--snow1)) 160px)}
+  section.drill{display:grid;grid-template:auto auto auto auto 1fr/116px minmax(0,1fr);min-height:calc(100dvh - 268px);padding:16px 20px 20px;--at:22% 50%;--at2:86% 44%;background:var(--aura) 0 0/100% 260px no-repeat,var(--snow1)}
   .drill::before{content:"";grid-area:3/1/-1/-1;margin:-34px -20px -20px;border-radius:var(--hill);z-index:1}
   .drill>:not(.pal,.steps,.to){position:relative;z-index:2;grid-column:1/-1}
   .drill .steps{grid-area:1/1/2/3;margin:0}
@@ -1147,7 +1155,7 @@ dialog:has(.dress){width:min(560px,94vw)}
 .rules li{color:var(--soft)}
 .crew .bd{width:104%;margin:-2% -2% -6%}
 .pool{display:block;position:absolute;z-index:-1;left:-2%;right:-2%;bottom:14%;height:30%}
-.pool i{position:absolute;width:64%;height:62%;left:0;top:14%;background:radial-gradient(closest-side,color-mix(in srgb,var(--h) 34%,transparent),color-mix(in srgb,var(--h) 14%,transparent) 55%,transparent)}
+.pool i{position:absolute;width:64%;height:62%;left:0;top:14%;background:radial-gradient(closest-side,color-mix(in srgb,var(--h) 46%,transparent),color-mix(in srgb,var(--h) 20%,transparent) 55%,transparent)}
 .pool i:only-child{left:18%}
 .pool i:nth-child(2){left:36%;top:0}
 .pool i:nth-child(3){left:32%;top:38%}
@@ -1240,7 +1248,7 @@ dialog:has(.dress){width:min(560px,94vw)}
 .phrase .h1ch{will-change:auto}
 .bit{position:fixed;z-index:70;left:0;top:0;border-radius:50%;pointer-events:none}
 .who.moment{z-index:30;pointer-events:none}
-.veil{position:fixed;z-index:0;inset:-20px 0;display:grid;align-content:end;justify-items:center;gap:8px;padding-bottom:20dvh;background:radial-gradient(90vw 60vw at 50% 44%,color-mix(in srgb,var(--h) 26%,var(--paper)),var(--paper) 80%);font-size:var(--t2);font-weight:800}
+.veil{position:fixed;z-index:0;inset:-20px 0;display:grid;align-content:end;justify-items:center;gap:8px;padding-bottom:20dvh;background:radial-gradient(90vmax 60vmax at 50% 46%,color-mix(in srgb,var(--h) 40%,transparent),color-mix(in srgb,var(--h) 16%,transparent) 40%,transparent 80%),radial-gradient(80vmax 60vmax at 84% 14%,color-mix(in srgb,var(--mate) 40%,transparent),transparent 80%) var(--paper);font-size:var(--t2);font-weight:800}
 .veil .word{height:44px}
 .moment .hit{z-index:1}
 .moment .halo{background:radial-gradient(closest-side,color-mix(in srgb,var(--h,var(--c)) 34%,transparent),transparent)!important}

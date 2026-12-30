@@ -27,7 +27,7 @@ const Motion = (() => {
   // 폰의 대화 화면에서는 친구가 작으니, 녹는 순간만 화면 가운데로 크게 나왔다가 제자리로 돌아간다
   function moment(bd, hue, b) {
     const w = bd.closest('.who'), al = bd.parentNode, r = box(al), H = window.visualViewport?.height || innerHeight, k = Math.min(innerWidth * 1.25, H * .8) / r.width, x = innerWidth / 2 - r.x - r.width / 2, y = H * .44 - r.y - r.height / 2, at = `translate(${x}px,${y}px) scale(${k})`;
-    const v = document.createElement('div'); v.className = 'veil'; v.setAttribute('aria-hidden', 'true'); v.style.setProperty('--h', hue); v.innerHTML = `<b>${window.Brand ? Brand.word(b.id) : b.name}</b><span>다 녹았어요!</span>`; w.prepend(v); w.classList.add('moment');
+    const v = document.createElement('div'); v.className = 'veil'; v.setAttribute('aria-hidden', 'true'); v.style.setProperty('--h', hue); v.style.setProperty('--mate', `var(--mate-${b.id})`); v.innerHTML = `<b>${window.Brand ? Brand.word(b.id) : b.name}</b><span>다 녹았어요!</span>`; w.prepend(v); w.classList.add('moment');
     const T = 2300; al.animate([{ transform: 'none', easing: OUT }, { transform: at, offset: .17 }, { transform: at, offset: .82, easing: 'cubic-bezier(.77,0,.175,1)' }, { transform: 'none' }], { duration: T, composite: 'replace' }); bd.classList.add('cold', 'c2');
     setTimeout(() => { bd.classList.remove('cold', 'c2'); if (bd.isConnected) burst(bd, hue); }, T * .24);
     v.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: T, fill: 'forwards' }).onfinish = () => { v.remove(); w.classList.remove('moment'); };

@@ -19,7 +19,7 @@
 .tale{--c:#b5d6f3;position:relative;isolation:isolate;overflow:clip;min-height:100dvh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:98px 40px 30px;transition:--warm .9s var(--out),--c .5s var(--out)}
 .tale::before{content:"";position:absolute;z-index:-1;border-radius:50%;left:-14%;width:86%;bottom:-40%;height:82%;background:linear-gradient(var(--hillA),var(--paper) 40%)}
 .tale::after{content:"";position:absolute;z-index:-1;border-radius:50%;height:82%}
-.tale::after{left:12%;width:110%;bottom:-46%;background:radial-gradient(closest-side at 38% 26%,color-mix(in srgb,var(--c) calc(8% + var(--warm)*18%),var(--paper)),var(--paper) 74%)}
+.tale::after{left:12%;width:110%;bottom:-46%;background:radial-gradient(60% 60% at 34% 18%,color-mix(in srgb,var(--c) calc(6% + var(--warm)*30%),transparent),transparent 76%),radial-gradient(46% 60% at 66% 14%,color-mix(in srgb,var(--mate,transparent) calc(var(--warm)*34%),transparent),transparent 80%) var(--paper)}
 .tale .tell{text-align:center;display:grid;justify-items:center;gap:12px}
 .tale .tell h1{font-size:var(--t1);letter-spacing:-.04em;line-height:1.1;outline:none}
 .tale .tell p{font-size:var(--t3);line-height:1.5;min-height:3.1em;text-wrap:balance}

@@ -25,7 +25,7 @@ const Story = (() => {
       const cv = $('.doll1 canvas'), dots = Array.from({ length: n }, (_, i) => [n > 3 ? BUDDIES[i * 2 % 5].id : id, (i * 37 % 10) / 10, 0]); return Me.draw(cv, n > 3 ? { eyes: 'smile', shape: 'bear', prop: 'phones' } : {}, dots, cv.getBoundingClientRect().width || 300);
     }
     function show(focus) {
-      T.dataset.at = at || !met ? at : 'who'; T.style.setProperty('--c', hue()); $('.path').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i <= at ? 'on' : ''}"></i>`).join(''); $('.path').setAttribute('aria-label', `네 장면 중 ${at + 1}번째`); $('[data-skip]').hidden = false;
+      T.dataset.at = at || !met ? at : 'who'; T.style.setProperty('--c', `var(--hue-${id},${hue()})`); T.style.setProperty('--mate', `var(--mate-${id})`); $('.path').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i <= at ? 'on' : ''}"></i>`).join(''); $('.path').setAttribute('aria-label', `네 장면 중 ${at + 1}번째`); $('[data-skip]').hidden = false;
       if (at === 0 && !met) { warmth(0); tell('영어로 말할수록<br>친구도 나도 자라요', '꽁꽁 언 다섯 친구에게 영어로 말을 건네보세요.<br>친구는 따뜻하게 녹고, 내 영어 실력도 함께 늘어요.'); line(null); acts('<p class="hint">궁금한 친구를 눌러보세요</p>'); }
       if (at === 0 && met) { const b = B(); warmth(.45); Buddy.set(b, 1, true); tell(Brand.word(id), `<b>${b.type}</b><br>${b.want} 잘 맞아요.`, b.name); $('.stat').innerHTML = `${bars(b)}<p class="how">${b.how}</p>`; line(b.tired, '“I’m tired.”라고 하면');
         acts(`<div class="swap" role="radiogroup" aria-label="다른 친구 보기">${BUDDIES.map(x => `<button type="button" role="radio" class="look" data-see="${x.id}" aria-checked="${x.id === id}" aria-label="${x.name}, ${x.tag}" style="--h:${Brand.HEX[x.id]}">${Buddy.html(x, 1)}</button>`).join('')}</div>${next(`${b.name} 녹이러 가기`)}`); }
