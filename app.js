@@ -534,6 +534,7 @@ function bitOf(raw, key) {
 function finish(id, c, mine, reply, j) {
     const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '', eng = x => HAN.test(str(x)) ? '' : str(x); // 영어 칸에 한국어가 오면 버린다
     if (k && (k.good === true || eng(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: eng(k.better), mean: kor(k.mean), why: kor(k.why), polite: eng(k.polite), casual: eng(k.casual) };
+    if (OPEN_WEB && !DEMO && mine.c && (S.coach !== 'soft' || !mine.c.good) && Coach.slip(mine.t, mine.c.better)) Object.assign(mine.c, { good: false, fix: true });
     const said = extras(j); if (!DEMO) said.ko = Coach.ko(said.ko, chummy(c, buddy(id)));
     c.log.push({ r: 'b', t: reply, ...said });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
