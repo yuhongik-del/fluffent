@@ -849,14 +849,14 @@ function moved(first) {
 
 // ---------- 길 찾기
 let view = '';
-const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', closet: '꾸미기', settings: '설정', story: '친구들 이야기', meet: '친구 고르기' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a, #gear').forEach(a => a.removeAttribute('aria-current')); } };
+const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', closet: '내 캐릭터', settings: '설정', story: '친구들 이야기', meet: '친구 고르기' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a, #gear').forEach(a => a.removeAttribute('aria-current')); } };
 const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, closet: Closet.page, settings: vSettings, practice: vPractice, why: vWhy };
 function route() {
   if (pop.open) pop.close(); hush(); Deep.stop(); main.onclick = main.onkeydown = null; $('#nav').hidden = !S.buddy;
   if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: 'b', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; named(view); paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
-  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'words', why: 'chat', growth: 'closet' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; named(view); paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
   if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }
