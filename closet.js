@@ -36,17 +36,17 @@ const Wardrobe = A => {
       bar.innerHTML = `<div class="tx"><b>${w ? w.name : `옷장에 ${n}벌이 있어요`}</b><span>${w ? `${w.who ? `${ga(buddy(w.who))} ${w.need === THAW ? '녹으면서' : `${w.need}마디를 채운 날`} 준 선물이에요.` : '처음부터 있던 옷이에요.'} 한 번 더 누르면 벗어요.` : n < N ? `아직 얼어 있는 옷이 ${N - n}벌 남았어요.` : '모든 옷을 다 모았어요.'}</span></div>${from ? '<button class="btn" data-x>돌아가기</button>' : ''}`; };
     const show = (slot, fresh) => { paint(slot); rack(fresh); foot(); }, keep = () => { saveS(); paintMe(); };
     const nm = () => { const b = $('.k-name'); b.innerHTML = A.S.name.trim() ? Brand.word(A.S.name.trim()) + '<svg viewBox="0 0 24 24"><path d="M5 19h3.500L19 8.500 15.500 5 5 15.500zM13 7.500 16.500 11"/></svg>' : '이름 짓기'; b.classList.toggle('pill', !A.S.name.trim()); b.setAttribute('aria-label', A.S.name.trim() ? `이름 바꾸기, 지금은 ${A.S.name.trim()}` : '이름 짓기'); };
-    const f = $('#who'), hint = $('#whoh'), clean = e => { if (e.isComposing) return; if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(f.value)) hint.textContent = '한/영 키를 눌러 영어로 바꿔주세요.'; const v = Brand.fit(f.value); if (v !== f.value) f.value = v; A.S.name = v; saveS(); };
+    let was = A.S.name; const f = $('#who'), hint = $('#whoh'), clean = e => { if (e.isComposing) return; if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(f.value)) hint.textContent = '한/영 키를 눌러 영어로 바꿔주세요.'; const v = Brand.fit(f.value); if (v !== f.value) f.value = v; A.S.name = Mild.name(v) ? was : v; saveS(); };
     f.oninput = clean; f.addEventListener('compositionend', () => setTimeout(() => clean({})));
-    const done = back => { $('.k-form').hidden = true; $('.k-name').hidden = false; hint.textContent = ''; A.S.name = f.value.trim(); saveS(); nm(); if (back) $('.k-name').focus({ preventScroll: true }); };
-    $('.k-form').onsubmit = e => { e.preventDefault(); done(true); Me.pat(pup()); };
+    const done = back => { if (Mild.name(f.value)) { hint.textContent = '이 이름은 쓸 수 없어요. 다른 이름을 지어주세요.'; f.focus(); f.select(); return; } $('.k-form').hidden = true; $('.k-name').hidden = false; hint.textContent = ''; A.S.name = f.value.trim(); saveS(); nm(); if (back) $('.k-name').focus({ preventScroll: true }); };
+    $('.k-form').onsubmit = e => { e.preventDefault(); done(true); if ($('.k-form').hidden) Me.pat(pup()); };
     $('.k-tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const L = Me.SLOTS; tab = L[(L.findIndex(s => s[0] === tab) + d + L.length) % L.length][0]; trial = null; tabs(); show('', true); $('.k-tabs [aria-selected=true]').focus(); };
     main.onclick = e => {
       const q = s => e.target.closest(s); let x;
       if (q('[data-x]')) return history.back();
       if (x = q('[data-talk]')) { A.S.buddy = x.dataset.talk; saveS(); location.hash = 'chat'; return; }
       if (x = q('[data-tab]')) { tab = x.dataset.tab; const had = trial; trial = null; tabs(); if (had) paint(); rack(true); foot(); }
-      else if (q('.k-name')) { $('.k-name').hidden = true; $('.k-form').hidden = false; f.value = A.S.name; hint.textContent = '영어, 숫자, 기호로 열 글자까지 쓸 수 있어요.'; f.focus(); f.select(); }
+      else if (q('.k-name')) { $('.k-name').hidden = true; $('.k-form').hidden = false; was = f.value = A.S.name; hint.textContent = '영어, 숫자, 기호로 열 글자까지 쓸 수 있어요.'; f.focus(); f.select(); }
       else if (q('.k-me')) Me.pat(pup());
       else if (q('[data-mix]')) { trial = null; for (const s of Me.WEAR) { const c = ['', ...mine().filter(y => y.slot === s).map(y => y.id)].filter(v => v !== look[s]); look[s] = c[Math.floor(Math.random() * c.length)] || ''; if (Me.item(look[s])?.who) last = look[s]; } keep(); show('head'); $$('.k-me [data-l]').forEach((l, n) => setTimeout(() => Me.kick(l, 'on', 650), n * 70)); }
       else if (q('[data-off]')) { trial = null; for (const s of Me.WEAR) look[s] = ''; keep(); show(); Me.kick(pup(), 'hop', 700); }

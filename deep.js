@@ -80,7 +80,7 @@ const VIEW = {
 function draw(top) {
   if (!live()) return; const g = top ? keep() : null, was = wasLead, main = api.main; turnNo++;
   main.innerHTML = `<div class="dp">${VIEW[at]()}${api.oops}</div>`; friend(lead()); hear();
-  const f = $('.dp-form'); if (f) f.onsubmit = e => { e.preventDefault(); const t = $('#dpt').value.trim(); if (!t) { $('#dpt').focus(); return; } if (busy) return; typed = t; judge(); };
+  const f = $('.dp-form'); if (f) f.onsubmit = e => { e.preventDefault(); const t = $('#dpt').value.trim(); if (!t) { $('#dpt').focus(); return; } if (busy) return; if (Mild.hurts(t)) { res = ['보낼 수 없는 말이에요', '누군가를 다치게 하는 말은 빼고 다시 써보세요.', 0]; typed = t; draw(); $('#dpt').focus({ preventScroll: true }); return; } typed = Mild.hide(t); judge(); };
   if (f && !res?.[2]) $('#dpt').oninput = e => { typed = e.target.value; };
   if (top) { scrollTo(0, 0); main.focus({ preventScroll: true }); enter(); if (was && wasLead && was !== wasLead) fade(g); }
   else if (res && at === 'coach' && step === 3) { mo($('.dp-out'), { transform: 'translateY(6px)' }, { duration: 220 }); if (!res[2] && res[1]) nudge([{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .3 }, { transform: 'rotate(5deg)', offset: .65 }, { transform: 'none' }], { duration: 760 }); } way = 0;
