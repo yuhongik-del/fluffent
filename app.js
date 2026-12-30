@@ -347,7 +347,7 @@ function vWhy() {
 }
 const FITS = { polite: '처음 만난 사람이나 일할 때 어울리는 말이에요.', casual: '친한 친구끼리 쓰기 좋은 말이에요.' };
 const reason = (t, c) => OPEN_WEB && !DEMO ? Coach.why(t, c) : c.why; // 무료 AI가 지어낸 설명 대신, 두 문장을 견주어 고른 설명을 보여준다
-const whyOf = m => Mild.masked(m.t) ? Mild.soft(m.t) : FITS[ways(m)[wayAt(m)][0]] || reason(m.t, m.c);
+const whyOf = m => Mild.masked(m.t) ? '센 말을 빼고 순하게 바꾼 문장이에요.' : FITS[ways(m)[wayAt(m)][0]] || reason(m.t, m.c);
 const wayAt = m => { const w = ways(m); return m.v ?? w.findIndex(x => x[0] === 'neutral'); };
 const wayNames = m => ways(m).map(x => MOOD.find(y => y[0] === x[0])[1]);
 // 고친 문장에서 내 말과 달라진 단어에 밑줄. 거의 다 바뀌었으면 긋지 않는다
