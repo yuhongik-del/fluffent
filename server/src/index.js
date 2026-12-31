@@ -81,13 +81,15 @@ async function* free(env, prompt, signal, who) {
   yield first; yield* words;
 }
 
-// 대답은 오는 대로 흘려보내고, 교정은 다 되면 SEAM 사이에 넣어 한 번에 보낸다
-const SEAM = '\u001e';
-async function* mix(next, side) {
-  let word = next(), rest = side || null;
-  while (word || rest) {
-    const [from, t] = await Promise.race([word && word.then(t => ['word', t]), rest && rest.then(t => ['side', t])].filter(Boolean));
-    if (from === 'side') { rest = null; yield t; } else if (t === null) word = null; else { yield t; word = next(); }
+// 대답은 오는 대로 흘려보내고, 따로 물은 것(교정 coach, 해석과 낱말 more)은 다 되면 SEAM 사이에 이름을 붙여 한 번에 끼워 보낸다
+const SEAM = '\u001e', seam = (name, t = '') => SEAM + name + t.replaceAll(SEAM, '') + SEAM;
+async function* mix(next, first, side, more) {
+  let word = next(), reply = first; const rest = new Map(side ? [['side', side]] : []);
+  while (word || rest.size) {
+    const [from, t] = await Promise.race([...(word ? [word.then(t => ['word', t])] : []), ...[...rest].map(([k, v]) => v.then(t => [k, t]))]);
+    if (from !== 'word') { rest.delete(from); yield t; }
+    else if (t !== null) { reply += t; yield t; word = next(); }
+    else { word = null; if (more) { yield seam('done'); rest.set('more', more(reply)); } }
   }
 }
 
@@ -100,20 +102,22 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (req.method !== 'POST') return no('bad_request', 405);
     if (+req.headers.get('content-length') > LONGEST * 4) return no('bad_request', 413);
-    // prompt는 친구의 대답, coach는 내 문장의 교정을 부탁하는 글(없어도 된다). 둘을 나누어 동시에 물으면 첫 글자가 빨리 온다
-    const { prompt, coach = '' } = await req.json().catch(() => null) || {};
-    if (typeof prompt !== 'string' || typeof coach !== 'string' || !prompt.trim() || prompt.length + coach.length > LONGEST) return no('bad_request', 400);
+    // prompt는 친구의 대답, coach는 내 문장의 교정, after는 대답의 해석과 낱말을 부탁하는 글({{REPLY}}에 대답이 들어간다).
+    // 한꺼번에 시키면 AI가 오래 따져본 뒤에야 첫 글자를 써서, 나누어 묻는다. coach와 after는 없어도 되고, 셋이 한 마디로 세어진다
+    const { prompt, coach = '', after = '' } = await req.json().catch(() => null) || {};
+    if (typeof prompt !== 'string' || typeof coach !== 'string' || typeof after !== 'string' || !prompt.trim() || prompt.length + coach.length + after.length > LONGEST) return no('bad_request', 400);
 
     const full = await env.COUNTER.get(env.COUNTER.idFromName('all')).take(req.headers.get('cf-connecting-ip') || '', +env.PER_VISITOR, +env.PER_DAY);
     if (full) return no(full, 429);
 
     const stop = new AbortController(), who = {}, t0 = Date.now(), ai = env.ANTHROPIC_API_KEY && env.MODEL ? claude : free, words = ai(env, prompt, stop.signal, who);
-    const side = coach.trim() && (async () => { let t = ''; for await (const x of ai(env, coach, stop.signal, {})) t += x; return t; })().catch(e => { console.error('coach', e?.message); return 'null'; }).then(t => SEAM + t.replaceAll(SEAM, '') + SEAM);
+    const whole = async (name, p) => { let t = ''; try { for await (const x of ai(env, p, stop.signal, {})) t += x; } catch (e) { console.error(name, e?.message); t = ''; } return seam(name, t); };
+    const side = coach.trim() && whole('coach', coach), more = after.trim() && (reply => whole('more', after.replace('{{REPLY}}', () => JSON.stringify(reply.trim().slice(0, 1200)))));
     const next = async () => { for (;;) { const { done, value } = await words.next(); if (done) return null; if (value) return value; } };
     let first; // 첫 글자가 와야 답을 시작한다. 그 전에 실패하면 이유를 알려준다
     try { first = await next(); } catch (e) { stop.abort(); console.error('ai', e?.status || '', e?.message); return no(e?.code || 'failed', e?.code && e.status || 502); }
     if (!first) { stop.abort(); return no('failed', 502); }
-    const en = new TextEncoder(), all = mix(next, side);
+    const en = new TextEncoder(), all = mix(next, first, side, more);
     return new Response(new ReadableStream({
       start(c) { c.enqueue(en.encode(first)); },
       async pull(c) { try { const { done, value } = await all.next(); done ? c.close() : c.enqueue(en.encode(value)); } catch (e) { console.error('ai', e?.name); c.error(e); } },
