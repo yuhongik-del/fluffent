@@ -301,7 +301,7 @@ function vHome(picked) {
   const row = $('.pals'); if (phone.matches) { const mid = () => $$('button', row).reduce((a, x) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2) ? x : a), on = $('[aria-checked=true]', row);
     row.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - row.clientWidth / 2; row.onscroll = () => { const id = mid().dataset.b; $$('.trait').forEach(x => x.classList.toggle('on', x.dataset.t === id)); }; }
   snug();
-  const turnTo = (id, d) => { S.buddy = id; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); if (d) Motion.from($('.orb .alive>.bd'), d); };
+  const turnTo = (id, d) => { S.buddy = id; saveS(); const y = scrollY; vHome(true); scrollTo(0, y); Motion.soft($$('.big1 .hd>:not(.btn,.xl),.big1 .say')); if (d) Motion.from($('.orb .alive>.bd'), d); };
   if ($('.orb .hit')) swipe($('.orb'), d => turnTo(beside(d).id, d));
   main.onclick = e => { const x = e.target.closest('[data-b]'); if (x && x.dataset.b !== S.buddy) { const side = x.matches('.side'); turnTo(x.dataset.b, side ? (x.matches('.l') ? -1 : 1) : 0); (side ? $('.orb .hit') : $(`.pals [data-b="${S.buddy}"]`))?.focus({ preventScroll: true }); if (cool() || phone.matches && !side) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
     if (e.target.closest('#peek')) { peek++; const v = $('#first').value; $('.big1 .hd').innerHTML = coldHd(b); $('#first').value = v; ($('#peek') || $('#first')).focus({ preventScroll: true }); }
@@ -413,8 +413,8 @@ function vChat() {
     else if (q('[data-close]')) { help = null; retryOf = null; aid(); if (!$('.type').hidden) ta.focus(); }
     else if (x = q('[data-use]')) setSay((ta.value ? ta.value.trimEnd() + ' ' : '') + x.dataset.use.split(',')[0] + ' ');
     else if (x = q('[data-gift]')) Closet.open(x.dataset.gift);
-    else if (x = q('[data-ko]')) { const m = c.log[x.dataset.ko]; m.shown = !m.shown; swap(+x.dataset.ko); }
-    else if (x = q('[data-fix]')) { const i = +x.dataset.fix, old = openAt; openAt = old === i ? -1 : i; if (old >= 0 && old !== i) swap(old); swap(i); $(`[data-fix="${i}"]`).focus({ preventScroll: true }); $(`[data-i="${i}"] .open`)?.scrollIntoView({ block: 'nearest' }); below(); }
+    else if (x = q('[data-ko]')) { const m = c.log[x.dataset.ko]; m.shown = !m.shown; const i = +x.dataset.ko; Motion.shift($('#log'), () => swap(i), `[data-i="${i}"] .ko`); }
+    else if (x = q('[data-fix]')) { const i = +x.dataset.fix, old = openAt; openAt = old === i ? -1 : i; Motion.shift($('#log'), () => { if (old >= 0 && old !== i) swap(old); swap(i); $(`[data-fix="${i}"]`).focus({ preventScroll: true }); $(`[data-i="${i}"] .open`)?.scrollIntoView({ block: 'nearest' }); }, `[data-i="${i}"] .open`); below(); }
     else if (x = q('[data-deep]')) { deep1 = { m: c.log[+x.dataset.deep], id: S.buddy }; location.hash === '#why' ? route() : location.hash = 'why'; }
     else if (x = q('[data-again]')) { const m = c.log[retryOf = +x.dataset.again]; help = { en: ways(m)[wayAt(m)][1], msg: '이 문장을 보고 직접 써보세요' }; aid(); setSay(''); }
     else if (!DEMO && (x = q('[data-w]'))) look(x.dataset.w, c.log[+q('[data-i]').dataset.i].t);
@@ -787,7 +787,7 @@ function vGrowth() {
   const days = Array.from({ length: 14 }, (_, k) => day(k - 13)), v = days.map(d => S.days[d]?.msg || 0), TOP = 8;
   const pile = (d, c) => { const own = S.dots.filter(x => x[2] === d).map(HUE); while (own.length < c) own.unshift('var(--track)'); return own.slice(0, TOP).map(h => `<i style="background:${h}"></i>`).join(''); };
   const talk = Object.values(words).filter(w => w.used).length, now = S.last && S.last.t !== S.first?.t ? S.last : null;
-  main.innerHTML = `<div class="page grown"><section class="mine"><div class="gh"><h1>${N ? `내가 한 말<br>${N}마디` : '첫 마디를<br>건네볼까요?'}</h1><p>${mended().length ? `${mended().length}마디는 고쳐 썼어요. ` : ''}친구들과 이야기할수록 내 캐릭터의 옷이 늘어요. 옷 ${Closet.all().length}벌 중 ${Closet.mine().length}벌을 모았어요.</p></div>
+  main.innerHTML = `<div class="page grown"><section class="mine"><div class="gh"><h1>${N ? `내가 한 말 <br>${N}마디` : '첫 마디를<br>건네볼까요?'}</h1><p>${mended().length ? `${mended().length}마디는 고쳐 썼어요. ` : ''}친구들과 이야기할수록 내 캐릭터의 옷이 늘어요. 옷\u00a0${Closet.all().length}벌\u00a0중 ${Closet.mine().length}벌을 모았어요.</p></div>
   <div class="plate"><span class="pool" aria-hidden="true">${[...new Set(ds.map(d => Brand.HEX[BUDDIES[d[0]]?.id]).filter(Boolean))].slice(-4).map(h => `<i style="--h:${h}"></i>`).join('')}</span><button class="doll${low(at) ? ' low' : ''}" aria-label="내 캐릭터 쓰다듬기">${Me.doll(S.looks[at])}</button><div class="named">${S.name.trim() ? Brand.word(S.name.trim()) : ''}<button class="btn q" data-dress>${S.name.trim() ? '꾸미기' : '이름 짓고 꾸미기'}</button></div>${next ? `<button class="nextg iced" data-dress="${next.id}"><img src="${Me.thumb(next.id)}" alt=""><span><b>${next.name}</b><small>${buddy(next.who).name}에게 ${Closet.left(next)}마디 더 하면 받아요</small></span></button>` : ''}</div>
   <div class="said">${ds.length ? `<div id="one" aria-live="polite"></div><div class="row"><button class="ico step" data-step="-1" aria-label="앞의 말">${IC.prev}</button><button class="ico step" data-step="1" aria-label="다음 말">${IC.next}</button><button class="pill" id="all">${ds.length}마디 모두 보기</button></div>` : `<p class="lead">영어로 건넨 말이 여기 하나씩 모여요.</p><a class="btn" href="#chat">첫 마디 건네기</a>`}</div></section>
   ${full ? `<section class="shelf"><h2>완성한 캐릭터 ${full}명</h2><div>${Array.from({ length: full + (N % ROUND ? 1 : 0) }, (_, i) => `<button data-r="${i}" aria-pressed="${i === at}"><canvas aria-hidden="true"></canvas><span>${i < full ? i + 1 + '번째' : '채우는 중'}</span></button>`).join('')}</div></section>` : ''}
@@ -894,7 +894,7 @@ function drawDrill(focus) {
     if (!spent) $('#usego').onclick = () => { S.buddy = who.id; S.use = run.set.filter(w => !w.fix).map(w => w.en).slice(0, 5); saveS(); }; if (focus) $(spent ? '#more' : '#usego').focus({ preventScroll: true }); Motion.drill(); setTimeout(() => Motion.kick($('.drill .pal .bd'), 'jump'), 900); return; }
   const w = cur(); let i = 0;
   const sent = w.s.split(' ').map(t => { const h = [...t].map(ch => { const k = i++; return letter(ch) ? `<i data-l="${k}">${esc(ch)}</i>` : `<u>${esc(ch)}</u>`; }).join(''); i++; return `<span>${h}</span>`; }).join(' ');
-  el.innerHTML = `${steps()}${w.fix ? `<div class="to re"><p>${when(w.fix)} ${host.name}에게 한 말이에요. 이번엔 고쳐서 써볼까요?</p>${bub(w.fix)}</div>` : `<p class="to"><b>${esc(w.sk)}</b></p>`}<div class="sent slots" aria-hidden="true">${sent}</div><p class="sr" role="status" id="heard"></p><div class="foot" id="dfoot"></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
+  el.innerHTML = `${steps()}${w.fix ? `<div class="to re"><p>${when(w.fix)} ${host.name}에게 한 말, 이번엔 고쳐서 써볼까요?</p>${bub(w.fix)}</div>` : `<p class="to"><b>${esc(w.sk)}</b></p>`}<div class="sent slots" aria-hidden="true">${sent}</div><p class="sr" role="status" id="heard"></p><div class="foot" id="dfoot"></div><div class="pal look" aria-hidden="true">${face(who, iceOf(who.id))}</div>`;
   if (how() === 'type') { const k = document.createElement('input'); k.id = 'keys'; k.type = 'text'; k.autocomplete = 'off'; k.setAttribute('autocapitalize', 'off'); k.setAttribute('autocorrect', 'off'); k.spellcheck = false; k.setAttribute('aria-label', `${w.fix ? '고쳐 쓸 말: ' : ''}${w.sk}. 영어 문장을 한 글자씩 입력하세요`); $('.slots').after(k); k.oninput = typed; k.insertAdjacentHTML('afterend', `<p class="ready"><span>깜빡이는 자리부터 바로 치면 돼요. 띄어쓰기는 저절로 넘어가요.</span><button class="btn" id="tap">눌러서 치기 시작</button></p>`); }
   el.classList.toggle('byword', how() === 'pick'); hide(); moved(true); Motion.drill(); if (focus) $('#keys')?.focus({ preventScroll: true });
 }
@@ -940,7 +940,7 @@ function tidy() { // 예전 기록에서 원을 만든다: 남아 있는 대화�
 function settle() { // 이 규칙이 생기기 전에 녹인 친구는 오늘부터 센다
   let n = 0; BUDDIES.forEach(b => { if (S.met[b.id] && !S.seen[b.id]) { S.seen[b.id] = day(); n++; } }); if (n) saveS();
 }
-async function start(d) { draft = d?.draft || ''; await load(); tidy(); settle(); if (OPEN_WEB) $$('.tools > :not(a)').forEach(x => x.remove()); addEventListener('hashchange', route); route(); }
+async function start(d) { draft = d?.draft || ''; await load(); tidy(); settle(); if (OPEN_WEB) $$('.tools > :not(a)').forEach(x => x.remove()); addEventListener('hashchange', () => Motion.turn(route)); route(); Motion.soft([main], 320); }
 addEventListener('pagehide', () => Object.keys(queue).forEach(flush));
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ draft }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});

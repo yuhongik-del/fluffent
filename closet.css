@@ -127,16 +127,16 @@
 
   .k-me{--s:min(100cqw,100cqh*1.08);margin-top:9cqh}
   .k-hill{top:80cqh}
-  .k-act{bottom:10px;left:10px;right:10px;justify-content:space-between;pointer-events:none}
+  .k-act{bottom:10px;left:20px;right:20px;justify-content:space-between;pointer-events:none}
   .k-act .pill{pointer-events:auto;flex-direction:column;gap:1px;justify-content:center;min-width:54px;min-height:54px;padding:5px 7px;border-radius:18px;font-size:var(--t6);line-height:1.2}
   .k-act i{display:none}
   .k-rack{box-shadow:none}
-  .k-tabs{padding:8px 14px}
+  .k-tabs{padding:8px 20px}
   .k-tabs button{flex:none;min-width:46px;min-height:44px;padding:0 15px;font-size:var(--t5)}
-  .k-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 14px 16px}
+  .k-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 20px 16px}
   .k-it{padding:6px 4px 11px;border-radius:20px}
   .k-it .pic{width:min(100%,88px)}
-  .k-bar{min-height:84px;gap:10px;padding:10px 14px 10px}
+  .k-bar{min-height:84px;gap:10px;padding:10px 20px}
   .k-bar .btn{padding:9px 16px;font-size:var(--t5)}
 }
 /* 캐릭터가 놓이는 자리들 */
@@ -147,6 +147,7 @@
 .nextg{display:flex;align-items:center;gap:14px;margin:14px auto 0;padding:8px 22px 8px 10px;border-radius:var(--r2);background:var(--paper);box-shadow:var(--ball);text-align:left;transition:transform .16s var(--out)}
 .nextg:active{transform:scale(.97)}
 .nextg img{width:58px;height:58px;flex:none}
+.nextg small{text-wrap:balance}
 .nextg b{display:block;font-size:var(--t4);line-height:1.35}
 .nextg small{font-size:var(--t5);color:var(--soft)}
 .toastpic{width:46px;height:46px;margin:-6px 0 -6px -8px;flex:none}

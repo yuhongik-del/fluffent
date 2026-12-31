@@ -58,7 +58,8 @@ main{outline:0;display:block}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .num{font-variant-numeric:tabular-nums}
 canvas{display:block;aspect-ratio:1}
-.boot{padding:40vh 20px;text-align:center;font-weight:700;font-size:var(--t3)}
+/* 금방 열리면 이 글은 보이지 않는다 */
+.boot{animation:late .3s .5s backwards;padding:40vh 20px;text-align:center;font-weight:700;font-size:var(--t3)}
 .yap .mo{opacity:1;transform:none}
 .yap .smile{opacity:0}
 .sr{position:absolute;clip-path:inset(50%)}
@@ -122,6 +123,19 @@ legend{padding:0;font-weight:700;font-size:var(--t5);margin-bottom:6px}
 #toast button{flex:none;margin-right:-10px;padding:4px 14px;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:700;min-height:44px;white-space:nowrap}
 dialog{border:0;background:var(--paper);color:var(--ink);padding:26px;width:min(440px,92vw);max-height:86vh}
 dialog::backdrop{background:#11111366}
+/* 창은 아래에서 살짝 올라오며 뜨고, 닫힐 때는 조금 더 빨리 내려간다. 바탕도 같이 어두워진다 */
+dialog,dialog::backdrop{opacity:0;transition:opacity .16s ease,transform .16s var(--out),overlay .16s allow-discrete,display .16s allow-discrete}
+.go dialog{transform:translateY(16px)}
+dialog[open],dialog[open]::backdrop{opacity:1;transition-duration:.26s}
+.go dialog[open]{transform:none}
+@starting-style{dialog[open],dialog[open]::backdrop{opacity:0}.go dialog[open]{transform:translateY(16px)}}
+@keyframes late{from{opacity:0}}
+/* 폰에서 화면 넘기기(motion.js의 turn). 메뉴는 제자리에 있다 */
+@media(max-width:860px){#nav{view-transition-name:nav}}
+::view-transition{pointer-events:none}
+::view-transition-old(root){animation:120ms ease both leave}
+::view-transition-new(root){animation:240ms ease both late}
+@keyframes leave{to{opacity:0}}
 dialog h2{margin-bottom:6px;font-size:var(--t2)}
 dialog fieldset{margin-top:22px}
 dialog fieldset .s{margin-top:8px}
@@ -186,7 +200,7 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
   #notice{top:62px}
   body:not(.v-home,.v-meet,.v-story) #tale,body:not(.v-chat) #count{display:none}
 }
-@media(max-width:374px){
+@media(max-width:349px){
   .tools{gap:4px}
   #top{padding:0 12px}
 }
@@ -666,14 +680,14 @@ section.drill{--sn:35%}
   .h1home .side{display:block;position:absolute;z-index:0;width:150px;bottom:-22px;clip-path:circle(40%)}
   .h1home .side.l{left:-88px}
   .h1home .side.r{right:-88px}
-  .h1home .big1 .hd{order:2;position:relative;z-index:2;margin-top:-34px;padding:30px 22px 14px;border-radius:var(--hill)}
+  .h1home .big1 .hd{order:2;position:relative;z-index:2;margin-top:-34px;padding:30px 20px 14px;border-radius:var(--hill)}
   .h1home .big1 .kick,.h1home .big1 br{display:none}
   .h1home .big1 .hd h1:not(.gap){font-size:clamp(21px,7vw,30px);line-height:1.2;margin:0}
   .h1home .mylast{margin-top:10px}
   .h1home .big1 .btn+.pill{width:100%;justify-content:center;min-height:44px;margin:2px 0 0;background:none;color:var(--soft)}
   .h1home .hd .oops{margin-top:8px;text-align:center}
 /* 그다음 할 일은 눈밭 끝에 한 줄로. 줄 전체가 눌린다 */
-  .h1home .two>div.big2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0;padding:12px 22px 14px;border-radius:0 0 var(--r1) var(--r1);background:var(--paper);box-shadow:inset 0 1px var(--hair)}
+  .h1home .two>div.big2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0;padding:12px 20px 14px;border-radius:0 0 var(--r1) var(--r1);background:var(--paper);box-shadow:inset 0 1px var(--hair)}
   .h1home .big2:not(.pick1)>:not(.kick,h2,.btn),.h1home .big2 h2 br{display:none}
   .h1home .big2 .kick{font-size:var(--t6);font-weight:600;color:var(--soft)}
   .h1home .big2:not(.pick1) h2{grid-row:2;margin:0;font-size:var(--t4);letter-spacing:-.02em}
@@ -951,15 +965,15 @@ section.big{--at:84% 80%}
 .fr{display:block;position:relative;width:92px;height:92px;border-radius:var(--r2);overflow:hidden;background:color-mix(in srgb,var(--c) 16%,var(--paper))}
 .fr .bd{width:132%;margin:0 -16%;translate:0 -4%}
 @media(max-width:860px){
-  .wrap{padding:70px 16px 110px}
+  .wrap{padding:64px 20px 96px}
   .tone{grid-template-columns:minmax(0,1fr);gap:12px}
-  .sit{display:flex;overflow:auto;gap:6px;margin:0 -16px;padding:0 40px 0 16px;scrollbar-width:none}
+  .sit{display:flex;overflow:auto;gap:6px;margin:0 -20px;padding:0 40px 0 20px;scrollbar-width:none}
   .sit button{width:auto;flex:none;white-space:nowrap;padding:10px 16px;font-size:var(--t5);border-radius:99px}
   .big{padding:22px 22px 20px;min-height:calc(100dvh - 330px);border-radius:var(--r2)}
   .sent{font-size:var(--t1);min-height:3.4em;margin-top:8px}
   .pal{position:relative;right:auto;bottom:auto;width:min(90%,32dvh);margin:-8% auto -10%}
   .foot{width:100%;padding-top:8px}
-  .tabs{overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:3px 40px 3px 16px}
+  .tabs{overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:3px 40px 3px 20px}
   .tabs,.sit,.opens{mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
   .opens{padding-right:44px}
 }
@@ -1057,6 +1071,7 @@ section.big{--at:84% 80%}
   .drill .pal::before{display:none}
   .drill .to{grid-area:2/2;align-self:center;justify-self:start;margin:8px 0 38px;padding:10px 17px 11px;border-radius:var(--r2);background:var(--paper);font-size:var(--t4)}
   .drill .to.re{padding:0;background:none;gap:8px}
+  .drill .to.re .mybub{font-size:var(--t4);padding:9px 16px 11px}
   .drill .to.re p{font-size:var(--t5);padding-left:14px}
   .drill .slots{grid-row:3;margin-top:14px}
   .drill .ready,.drill .fin{grid-row:4}
@@ -1178,8 +1193,10 @@ section.big{--at:84% 80%}
 @media(max-width:860px){
   .mine{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px;padding:4px 0 0}
   .gh h1{font-size:var(--t1)}
+  .gh br{display:none}
   .gh p{font-size:var(--t4);margin-top:8px}
-  .plate{grid-column:1;grid-row:auto;justify-self:center;width:min(94%,40dvh);margin:8px 0}
+  .plate{grid-column:1;grid-row:auto;justify-self:center;width:min(94%,40dvh);margin:-4px 0 8px}
+  .plate .doll{margin-bottom:-12%}
   #one{min-height:112px}
   .line1{font-size:var(--t2)}
   .grown>section+section{margin-top:56px}

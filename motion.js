@@ -60,22 +60,31 @@ const Motion = (() => {
     },
     home(first) {
       const bd = $('.orb .alive>.bd'); if (first) { spring($('.big1 h1'), 'translateY(16px)', 500, 40); settle(bd, 1); $$('.orb .ring circle').forEach((c, i, a) => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center'; run(c, [{ transform: 'scale(0.01)' }, { transform: 'none' }], { duration: 520, delay: 380 + i / a.length * 620, easing: SP }); }); run($('.host'), [{ transform: 'translateY(16%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 260, easing: OUT }); }
-      const s = $('.big1 .say'); if (s) { s.style.transformOrigin = '50% 100%'; spring(s, 'translateY(14px) scale(.6)', 650, first ? 640 : 420); }
+      const s = $('.big1 .say'); if (s) { s.style.transformOrigin = '50% 100%'; spring(s, 'translateY(10px) scale(.92)', 560, first ? 180 : 60); }
       if (first) { seen($('.pals'), () => wave($$('.pals .rn'))); } const p = $('.today .phrase'); if (p && first) { const L = letters(p); L.forEach(c => c.style.opacity = on() ? 0 : ''); seen(p, () => L.forEach((c, i) => { c.style.opacity = ''; spring(c, 'translateY(.55em) scale(1.2,.3)', 800, i * 34); })); }
     },
-    chat() { const bd = $('.who .alive>.bd'); if (bd) settle(bd, 1); $$('.log .m,.log .vibe').slice(-3).forEach((e, i) => { e.style.transformOrigin = e.classList.contains('u') ? '100% 100%' : '0 100%'; spring(e, 'translateY(12px) scale(.86)', 560, 120 + i * 80); }); $$('.opens button').forEach((e, i) => spring(e, 'translateY(16px) scale(.9)', 560, 320 + i * 60)); },
-    practice() { drill(); }, words() { $$('.list li').slice(0, 8).forEach((e, i) => run(e, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 45, easing: OUT })); $$('.list li .lv').slice(0, 8).forEach((e, i) => [...e.children].forEach((d, k) => run(d, [{ transform: 'scale(.2)' }, { transform: 'none' }], { duration: 480, delay: 260 + i * 45 + k * 60, easing: SP }))); },
+    chat() { const bd = $('.who .alive>.bd'); if (bd) settle(bd, 1); $$('.log .m,.log .vibe').slice(-3).forEach((e, i) => { e.style.transformOrigin = e.classList.contains('u') ? '100% 100%' : '0 100%'; spring(e, 'translateY(10px) scale(.95)', 520, 30 + i * 60); }); $$('.opens button').forEach((e, i) => spring(e, 'translateY(12px) scale(.95)', 520, 140 + i * 50)); },
+    practice() { drill(); }, words() { $$('.list li').slice(0, 8).forEach((e, i) => run(e, [{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 45, easing: OUT })); $$('.list li .lv').slice(0, 8).forEach((e, i) => [...e.children].forEach((d, k) => run(d, [{ transform: 'scale(.2)' }, { transform: 'none' }], { duration: 480, delay: 260 + i * 45 + k * 60, easing: SP }))); },
     growth(first) {
       const d = $('.doll'); if (d && first) run(d, [{ transform: 'translateY(6%) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: OUT });
       seen($('.days'), () => $$('.days div').forEach((c, k) => { const b = $$('i', c), n = b.length; b.reverse().forEach((e, i) => run(e, [{ transform: 'translateY(-260px)', opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .62, easing: OUT }, { transform: `translateY(${-14 / (i + 1)}px) scale(.98,1.02)`, offset: .8, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none' }], { duration: 760, delay: k * 34 + i * 75 })); }));
       seen($('.crew'), () => wave($$('.crew .bd'), 90));
     }
   };
-  function drill() { const p = $('.drill .pal .bd'); if (p) settle(p, -1); $$('.slots i').forEach((e, i) => { e.style.setProperty('--n', i); run(e, [{ transform: 'scale(.1)' }, { transform: 'none' }], { duration: 480, delay: 90 + i * 16, easing: SP }); }); $$('.drill .got li').forEach((e, i) => spring(e, 'translateY(24px)', 650, 120 + i * 80)); if ($('.drill .fin')) { letters($('.drill .fin')).forEach((c, i) => spring(c, 'translateY(.6em) scale(1.2,.3)', 800, i * 28)); } }
+  function drill() { const p = $('.drill .pal .bd'); if (p) settle(p, -1); soft($$('.drill>.to,.drill>.foot')); $$('.slots i').forEach((e, i) => { e.style.setProperty('--n', i); run(e, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 30 + i * 8, easing: SP }); }); $$('.drill .got li').forEach((e, i) => spring(e, 'translateY(24px)', 650, 120 + i * 80)); if ($('.drill .fin')) { letters($('.drill .fin')).forEach((c, i) => spring(c, 'translateY(.6em) scale(1.2,.3)', 800, i * 28)); } }
+  // 화면 넘기기: 폰에서는 앞 화면이 옅어지면서 다음 화면이 겹쳐 나온다. 뚝 바뀌지 않는다
+  const turn = fn => { if (!on() || innerWidth > 860 || !document.startViewTransition || document.hidden) return fn(); const t = document.startViewTransition(fn); [t.ready, t.finished].forEach(p => p.catch(() => {})); };
+  // 같은 자리에서 글만 바뀔 때는 새 글이 배어 나온다
+  const soft = (list, ms = 280) => list.forEach(e => run(e, [{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' }));
+  // 펼치고 접기: 아래에 있던 것들이 순간이동하지 않고 새 자리로 미끄러진다. 새로 나온 것은 배어 나온다
+  function shift(host, fn, fresh) {
+    const key = e => e.dataset.i ?? e, pos = new Map([...host.children].map(e => [key(e), box(e).top])); fn(); if (!on()) return;
+    [...host.children].forEach(e => { const y = pos.get(key(e)), d = y === undefined ? 0 : y - box(e).top; if (Math.abs(d) > 1 && Math.abs(d) < innerHeight) run(e, [{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 260, easing: OUT }); }); soft($$(fresh, host));
+  }
   let was = '', wasN = null;
   function enter(view) { const first = view !== was; was = view; V[view]?.(first); // 지금 있는 자리의 밑줄이 미끄러진다
     const n = $('#nav a[aria-current]'); if (n && on() && innerWidth > 860) { const r = box(n); if (wasN && wasN.x !== r.x && r.width) n.animate([{ transform: `translateX(${wasN.x - r.x}px) scaleX(${(wasN.width - 34) / (r.width - 34)})` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.25,.4,1)', pseudoElement: '::after' }); if (r.width) wasN = r; } }
   let had = 0, hadOf = null; function said(log) { const m = $$('.m', log), k = m.length, u = m.at(-1); if (hadOf === log && k > had) m.slice(had).forEach((e, i) => { const me = e.classList.contains('u'); e.style.transformOrigin = me ? '100% 100%' : '0 100%'; spring(e, me ? 'translateY(70px) scale(.7)' : 'translateY(10px) scale(.6)', 620, i * 90); }); else if (hadOf === log && u && u.classList.contains('b') && !$('.dots', u)) { const t = $('.tx', u); t.style.transformOrigin = '0 50%'; run(t, [{ transform: 'scale(.55,.8)' }, { transform: 'none' }], { duration: 620, easing: SP }); } had = k; hadOf = log; }
   document.addEventListener('click', e => { if (e.target.closest('[data-say]')) { const p = e.target.closest('.today')?.querySelector('.phrase'); if (p && on()) say(p); } });
-  return { enter, from, swap, poke, melt, gift, lap, said, drill, kick, wave, on };
+  return { turn, soft, shift, enter, from, swap, poke, melt, gift, lap, said, drill, kick, wave, on };
 })();
