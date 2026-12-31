@@ -58,6 +58,7 @@ const Coach = (() => {
     [/ (do|did|does|doing) (a |an |some |many |the )?mistakes? /, / (make|made|makes|making) /, () => '!실수한다고 할 때는 ‘do’가 아니라 ‘make a mistake’라고 해요.'],
     [/ (make|made|making) (a )?(\w+ )?friend /, / (make|made|making) (\w+ )?friends /, () => '!친구를 사귄다고 할 때는 ‘make friends’처럼 뒤에 -s를 붙여요.'],
     [/ (although|though) .* but /, / (although|though) (?!.* but )/, () => '!‘although’와 ‘but’은 한 문장에 하나만 써요.'],
+    [/ many (homework|information|advice|furniture|money|equipment|news|luggage|baggage|traffic|work|knowledge|water|bread|rice)s? /, / (a lot of|lots of|much|some) (\w+) /, (a, b) => a[1] === b[2] && `!${quote(b[2])}${b[2] === 'information' ? '은' : '는'} 하나씩 세지 않는 말이라 ‘many’ 대신 ${quote(b[1] + ' ' + b[2])}처럼 말해요.`],
     [/ yesterday night /, / last night /, () => '!어젯밤은 ‘last night’이라고 해요.'],
     [/ today (morning|afternoon|evening) /, / this (morning|afternoon|evening) /, (a, b) => `!오늘 있었던 때는 ${quote('this ' + b[1])}처럼 말해요.`],
     [/ (promise|promises|appointment) /, / plans /, () => '친구와 만나기로 한 약속은 ‘plans’라고 해요. ‘promise’는 꼭 지키겠다는 다짐, ‘appointment’는 병원 같은 곳의 예약이에요.'],
