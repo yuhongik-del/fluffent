@@ -331,9 +331,9 @@ function msgHTML(m, i) {
   return `<div class="m u" data-i="${i}"><div class="mebub"><div class="tx" lang="en">${esc(m.t)}</div><canvas data-me aria-hidden="true"></canvas></div>${Mild.masked(m.t) ? `<p class="ko">${Mild.soft(m.t)}</p>` : ''}${fixHTML(m, i)}</div>`;
 }
 // 교정은 한 줄로 보여주고, 누르면 이유와 말투가 펼쳐진다
-let openAt = -1;
+const looking = new Set(); let openAt = -1; // 펼친 말과, 대답은 왔는데 교정이 아직인 말
 function fixHTML(m, i) {
-  const c = m.c, on = openAt === i; if (!c || !(c.good || c.better)) return '';
+  const c = m.c, on = openAt === i; if (!c && looking.has(m)) return '<p class="wait1" role="status">내 문장을 살펴보고 있어요</p>'; if (!c || !(c.good || c.better)) return '';
   return `<button class="fix" data-fix="${i}" aria-expanded="${on}"><small>${c.pass ? '뜻이 통해요' : c.good ? '자연스러워요' : c.fix === true ? '이렇게 고쳐요' : c.fix === false ? '이렇게도 말해요' : '이렇게 말해요'}</small>${c.good || on ? '' : `<span lang="en">${marked(m.t, c.better)}</span>`}${IC.down}</button>${on ? `<div class="open var">${variant(m, i)}${toward(m, i)}</div>` : i > chat().log.length - 3 ? toward(m, i) : ''}`;
 }
 // 깊은 코칭으로 가는 버튼: 방금 한 말과 펼친 말에만 둔다. 공개 사이트의 무료 AI로는 설명이 자주 틀려서 보여주지 않는다
@@ -569,10 +569,13 @@ function bitOf(raw, key) {
   const s = raw.slice(at.index + at[0].length); let deep = 0, q = false;
   for (let i = 0; i < s.length; i++) { const x = s[i]; if (q && x === '\\') { i++; continue; } if (x === '"') q = !q; else if (!q && x === '{') deep++; else if (!q && x === '}') deep--; if (!q && !deep) { try { return JSON.parse(s.slice(0, i + 1)); } catch { return; } } }
 }
+function coached(mine, j) {
+  const k = j && typeof j === 'object' ? j : null, str = x => typeof x === 'string' ? x : '', eng = x => HAN.test(str(x)) ? '' : str(x); // 영어 칸에 한국어가 오면 버린다
+  if (k && (k.good === true || eng(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: eng(k.better), mean: kor(k.mean), why: kor(k.why), polite: eng(k.polite), casual: eng(k.casual) };
+  if (!DEMO && mine.c && !Mild.masked(mine.t)) mine.c = Coach.judge(mine.t, mine.c, S.coach === 'soft', OPEN_WEB);
+}
 function finish(id, c, mine, reply, j) {
-    const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '', eng = x => HAN.test(str(x)) ? '' : str(x); // 영어 칸에 한국어가 오면 버린다
-    if (k && (k.good === true || eng(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: eng(k.better), mean: kor(k.mean), why: kor(k.why), polite: eng(k.polite), casual: eng(k.casual) };
-    if (!DEMO && mine.c && !Mild.masked(mine.t)) mine.c = Coach.judge(mine.t, mine.c, S.coach === 'soft', OPEN_WEB);
+    coached(mine, j.coach);
     const said = extras(j); if (!DEMO) said.ko = Coach.ko(said.ko, chummy(c, buddy(id)));
     c.log.push({ r: 'b', t: reply, ...said });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
@@ -585,9 +588,9 @@ function finish(id, c, mine, reply, j) {
 const todo = () => (S.fixes || []).filter(f => !f.ok), mended = () => (S.fixes || []).filter(f => f.ok);
 const when = f => f.d === day() ? '아까' : '지난번에';
 const bub = f => `<span class="mybub" lang="en">${marked(f.b, f.t)}</span>`;
-function keepFix(id, m) {
+function keepFix(id, m, n = S.dots.length - 1) {
   const c = m.c; if (!c || c.good || c.fix !== true || !c.better || HAN.test(m.t) || c.better.length > 90 || norm(c.better) === norm(m.t)) return;
-  S.fixes = (S.fixes || []).filter(f => f.ok || norm(f.b) !== norm(c.better)).slice(-59); S.fixes.push({ t: m.t.slice(0, 160), b: c.better, why: c.why || '', id, n: S.dots.length - 1, d: day(), ok: '' });
+  S.fixes = (S.fixes || []).filter(f => f.ok || norm(f.b) !== norm(c.better)).slice(-59); S.fixes.push({ t: m.t.slice(0, 160), b: c.better, why: c.why || '', id, n, d: day(), ok: '' });
 }
 function mend(f) { if (f.ok) return; f.ok = day(); const d = S.dots[f.n]; if (d) { const dull = d[4]; d[3] = 2; d[4] = 0; if (dull) gifted(f.id); } saveS(); }
 function reward(id, mine) {
@@ -660,26 +663,28 @@ async function ask() {
   const part = n => { const t = got[n]; if (t === undefined) return; try { return JSON.parse(Mild.hide(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))); } catch { return null; } };
   const raw = () => Mild.hide(all.slice(all.indexOf('==='))), show = () => { pending = null; if (live()) log(); else aid(); sendLook(); };
   // 대답과 교정이 오면 바로 보여주고 다음 말을 받는다. 표현과 이어 말하기는 뒤따라 채운다
-  const land = j => { finish(id, c, mine, cut(all), j); m = c.log.at(-1); if (ctl === my) ctl = null; show(); };
+  // 교정이 늦으면 대답부터 보여주고 다음 말을 받는다. 교정은 오는 대로 제자리에 넣는다
+  let slip, dot = 0;
+  const redraw = x => { const l = live(), i = c.log.indexOf(x), e = l && i >= 0 && $(`[data-i="${i}"]`, l); if (!e) return; const held = e.contains(document.activeElement), still = !held && !pending && Math.abs(l.scrollTop - top0) < 2; e.outerHTML = msgHTML(x, i); if (held) $(`[data-i="${i}"] button`, l)?.focus({ preventScroll: true }); if (x.r === 'u') paintMe(); if (still) rest(); else below(); };
+  const late = end => { if (!looking.has(mine)) return; const k = part('coach'); if (!k && !end) return; coached(mine, k); looking.delete(mine); if (mine.c?.good) S.total.good++; else { keepFix(id, mine, dot); for (const x of [S.first, S.last]) if (x?.t === mine.t && mine.c) x.better = mine.c.better; } saveC(id); saveS(); redraw(mine); };
+  const land = j => { clearTimeout(slip); finish(id, c, mine, cut(all), j); m = c.log.at(-1); if (ctl === my) ctl = null; show(); };
   try {
     const r = await sample(prompt(c, b), { cache: false, signal: my.signal, ...(apart && { coach: coachAsk(c, b), after: moreAsk(c, b) }), onText({ text, parts = {} }) {
-      if (m || my.signal.aborted) return; all = text; got = parts; const t = /\n\s*={3,}/.test(text) ? cut(text) : Mild.live(text.replace(/\n\s*=*\s*$/, '').replace(/\*+/g, '').trim()); if (!t || t === 'Thinking...') return; stopWait();
+      if (m) { got = parts; late(); return; } if (my.signal.aborted) return; all = text; got = parts; const t = /\n\s*={3,}/.test(text) ? cut(text) : Mild.live(text.replace(/\n\s*=*\s*$/, '').replace(/\*+/g, '').trim()); if (!t || t === 'Thinking...') return; stopWait();
       const done = got.done !== undefined || /\n\s*={3,}/.test(text), coach = done && (got.coach === undefined ? bitOf(raw(), 'coach') : part('coach')); if (coach || done && got.coach !== undefined) return land({ ko: bitOf(raw(), 'ko'), coach });
+      if (got.done !== undefined) slip ||= setTimeout(() => { if (m || my.signal.aborted) return; looking.add(mine); land({}); dot = S.dots.length - 1; }, 2000);
       if (live() && $('#live')) { const x = $('#live .tx'); if (x.textContent !== t) { x.textContent = t; Buddy.talk(); } look(done ? '내 문장을 살펴보고 있어요' : ''); const l = $('#log'); l.scrollTop = l.scrollHeight; }
     } });
     all = r.text; got = r.parts || {}; let j = {}; try { j = JSON.parse(raw().slice(raw().indexOf('{'), raw().lastIndexOf('}') + 1)); } catch {}
     j = { ...j, ...part('more'), coach: part('coach') || j.coach };
     if (!m) { if (!cut(all)) throw { code: 'empty' }; land(j); return; }
-    const more = extras(j); Object.assign(m, more, { ko: m.ko || Coach.ko(more.ko, chummy(c, b)) }); saveC(id);
-    const i = c.log.indexOf(m), l = live(), e = l && i >= 0 && $(`[data-i="${i}"]`, l); if (!e) return;
-    const still = i === c.log.length - 1 && !e.contains(document.activeElement) && Math.abs(l.scrollTop - top0) < 2;
-    const held = e.contains(document.activeElement); e.outerHTML = msgHTML(m, i); if (held) $(`[data-i="${i}"] button`, l)?.focus({ preventScroll: true }); aid(); if (still) rest(); else below();
+    late(true); const more = extras(j); Object.assign(m, more, { ko: m.ko || Coach.ko(more.ko, chummy(c, b)) }); saveC(id); redraw(m); if (live()) aid();
   } catch (e) {
-    if (m) return; // 뒤따르던 것만 놓쳤다. 대답과 교정은 이미 보여줬다
+    if (m) { late(true); return; } // 뒤따르던 것만 놓쳤다. 대답과 교정은 이미 보여줬다
     if (!my.signal.aborted && (got.done !== undefined || /\n\s*={3,}/.test(all)) && cut(all)) return land({ ko: bitOf(raw(), 'ko'), coach: part('coach') });
     full = /^(day|site)_limit$/.test(e?.code); fail = why(e) || (my.signal.aborted ? '대답을 멈췄어요. 보낸 말은 그대로 있어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요. 인터넷 연결을 확인하고 다시 받아보세요.');
     pending = null; if (live()) log(`<div class="err" role="alert">${tellErr(fail)}<div class="acts2">${full ? '<a class="btn" href="#practice">문장 잇기 하러 가기</a>' : ''}<button class="btn${full ? ' q' : ''}" id="redo">다시 받기</button></div></div>`); else aid(); sendLook();
-  } finally { stopWait(); }
+  } finally { stopWait(); clearTimeout(slip); }
 }
 function options() {
   pop.innerHTML = `<h2 id="popt">대화 설정</h2><fieldset class="phone"><legend>친구</legend><div class="pals5">${BUDDIES.map(x => `<button aria-pressed="${x.id === S.buddy}" aria-label="${x.name}, ${x.tag}" data-pal="${x.id}">${badge(x.id)}</button>`).join('')}</div></fieldset><fieldset class="phone"><legend>상황</legend><select id="pscene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === chat().scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select></fieldset><fieldset><legend>연습할 말투</legend><div class="row">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button class="tab" data-pt="${t[0]}" aria-pressed="${chat().tone === t[0]}">${t[1]}</button>`).join('')}</div><p class="s">친구와 상황에 맞춰 저절로 골라져요.</p></fieldset>${DEMO ? '' : `<div class="also"><p class="s">영어 수준(${LEVELS.find(x => x[0] === S.level)[1]})과 코칭 강도(${COACH.find(x => x[0] === S.coach)[1]})는 모든 대화에 똑같이 적용돼요.</p><button class="pill mild" data-set>설정에서 바꾸기</button></div>`}<div class="row"><button class="btn" data-x>다 됐어요</button><button class="btn q" data-new>대화 새로 시작</button></div>`;

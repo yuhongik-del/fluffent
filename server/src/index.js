@@ -50,8 +50,9 @@ async function* say(env, model, prompt, signal, run) {
 }
 // 물음이 가끔 통째로 묻힌다. QUIET 동안 아무 신호가 없으면, 또는 생각만 하다 LATE가 지나면 다음 모델에게도 묻는다.
 // 첫 글자를 먼저 보낸 쪽을 쓰고 늦은 쪽은 멈춘다.
-// 빠지거나 없어진 모델은 바로 건너뛴다. 한꺼번에 묻는 건 둘까지
-function race(env, prompt, signal, who) {
+// 빠지거나 없어진 모델은 바로 건너뛴다. 한꺼번에 묻는 건 둘까지.
+// full이면 첫 글자가 아니라 끝까지 먼저 다 쓴 쪽을 쓴다: 쓰다가 멈추는 때도 있다
+function race(env, prompt, signal, who, full) {
   const left = env.FREE_MODELS.split(',').map(s => s.trim()), runs = [];
   return new Promise((ok, no) => {
     let live = 0, over = false, late;
@@ -63,21 +64,21 @@ function race(env, prompt, signal, who) {
       signal.addEventListener('abort', () => stop.abort());
       (async () => {
         const words = say(env, model, prompt, stop.signal, run);
-        for (;;) { const { done, value } = await words.next(); if (done) throw new Error('empty'); if (value) return { first: value, words }; }
+        let text = ''; for (;;) { const { done, value } = await words.next(); if (done) { if (text) return { first: text, words: [] }; throw new Error('empty'); } if (value && !full) return { first: value, words }; text += value || ''; }
       })().then(r => end(() => { who.model = `${model} ${runs.indexOf(run) + 1}/${runs.length} ${runs.map(x => `[${x.seen ? x.seen - x.at : '-'} ${x.mused || 0}c ${Date.now() - x.at}]`).join('')}`; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
         live--; if (over) return; run.why = e?.message || ''; console.error('free', model, run.why);
         if (/3036|4006|daily free allocation/i.test(run.why)) return end(() => { runs.forEach(x => x.stop.abort()); no(oops('site_limit', 429)); });
         go();
       });
       if (runs.length > 1) return;
-      late = setTimeout(go, +env.QUIET || 3500);
-      run.wake = () => { if (runs.length < 2 && !over) { clearTimeout(late); late = setTimeout(go, Math.max(0, (+env.LATE || 8000) - (Date.now() - run.at))); } };
+      late = setTimeout(go, full ? +env.WHOLE || 4500 : +env.QUIET || 2500);
+      if (!full) run.wake = () => { if (runs.length < 2 && !over) { clearTimeout(late); late = setTimeout(go, Math.max(0, (+env.LATE || 3500) - (Date.now() - run.at))); } };
     };
     go();
   }).catch(e => { throw e || (/3040|capacity/i.test(runs.at(-1)?.why) ? oops('rate_limited', 429) : oops('failed')); });
 }
-async function* free(env, prompt, signal, who) {
-  const { first, words } = await race(env, prompt, signal, who);
+async function* free(env, prompt, signal, who, full) {
+  const { first, words } = await race(env, prompt, signal, who, full);
   yield first; yield* words;
 }
 
@@ -111,7 +112,7 @@ export default {
     if (full) return no(full, 429);
 
     const stop = new AbortController(), who = {}, t0 = Date.now(), ai = env.ANTHROPIC_API_KEY && env.MODEL ? claude : free, words = ai(env, prompt, stop.signal, who);
-    const whole = async (name, p) => { let t = ''; try { for await (const x of ai(env, p, stop.signal, {})) t += x; } catch (e) { console.error(name, e?.message); t = ''; } return seam(name, t); };
+    const whole = async (name, p) => { let t = ''; try { for await (const x of ai(env, p, stop.signal, {}, true)) t += x; } catch (e) { console.error(name, e?.message); t = ''; } return seam(name, t); };
     const side = coach.trim() && whole('coach', coach), more = after.trim() && (reply => whole('more', after.replace('{{REPLY}}', () => JSON.stringify(reply.trim().slice(0, 1200)))));
     const next = async () => { for (;;) { const { done, value } = await words.next(); if (done) return null; if (value) return value; } };
     let first; // 첫 글자가 와야 답을 시작한다. 그 전에 실패하면 이유를 알려준다
