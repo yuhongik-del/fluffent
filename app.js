@@ -875,8 +875,14 @@ function vPractice() {
   main.onmousedown = e => { if (e.target.closest('.sent') && $('#keys')) e.preventDefault(); }; // 문장을 눌러도 입력이 끊기지 않는다
 }
 // 아직 안 친 글자는 화면에 자리만 있고 글자는 없다: 긁거나 찾아도 정답이 나오지 않게
-function reveal(k) { const l = $(`[data-l="${k}"]`); if (!l.dataset.o) { l.dataset.o = 1; l.textContent = cur().s[k]; l.style.width = ''; } return l; }
-function hide() { const L = $$('.slots i'), em = parseFloat(getComputedStyle($('.slots')).fontSize), w = L.map(l => l.getBoundingClientRect().width / em); L.forEach((l, k) => { l.style.width = w[k].toFixed(3) + 'em'; l.textContent = '\u200b'; }); }
+function reveal(k) { const l = $(`[data-l="${k}"]`); if (!l.dataset.o) { l.dataset.o = 1; l.textContent = cur().s[k]; } return l; }
+function hide() { $$('.slots span').forEach(x => { x.dataset.w = x.getBoundingClientRect().width / parseFloat(getComputedStyle(x).fontSize); }); $$('.slots i').forEach(l => { l.textContent = '\u200b'; }); lines(); }
+// 점일 때와 글자일 때 중 넓은 쪽으로 줄을 미리 나눠서, 치는 동안 단어가 다른 줄로 옮겨 가지 않게 한다
+function lines() {
+  const el = $('.slots'); if (!el) return; $$('br', el).forEach(x => x.remove()); const em = parseFloat(getComputedStyle(el).fontSize), full = el.getBoundingClientRect().width / em; let at = 0;
+  $$('span', el).forEach(x => { const w = Math.max(x.dataset.w, $$('i', x).length * .5 + $$('u', x).length * .3); if (at && at + w > full) { x.before(document.createElement('br')); at = 0; } at += w + .5; });
+}
+addEventListener('resize', lines);
 // 입력칸을 벗어나 있어도 영어를 치면 바로 이어진다
 addEventListener('keydown', e => { const k = $('#keys'), a = document.activeElement; if (k && a !== k && !pop.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(a?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && letter(e.key)) k.focus({ preventScroll: true }); });
 const how = () => S.how || (S.level === 'a' || innerWidth < 861 ? 'pick' : 'type');

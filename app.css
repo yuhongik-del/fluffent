@@ -998,14 +998,16 @@ section.big{--at:84% 80%}
 .steps .on{background:var(--ink);box-shadow:none}
 .drill{min-height:min(600px,calc(100dvh - 270px))}
 .drill .to{color:var(--ink);font-size:var(--t2);letter-spacing:-.03em;line-height:1.3}
-.slots{font-size:var(--t1);line-height:1.24;max-width:15em;cursor:text;letter-spacing:-.02em}
-.slots span{white-space:nowrap}
+.slots{font-size:var(--t1);line-height:1.24;max-width:15em;cursor:text;letter-spacing:-.02em;word-spacing:.25em;white-space:nowrap}
 .slots i,.slots u{font-style:normal;text-decoration:none;position:relative;display:inline-block;transition:color .12s ease}
-.slots i{color:#0000}
+/* 점은 모두 같은 크기, 같은 간격이다. 글자가 되면 제 폭으로 돌아온다 */
+.slots i{color:#0000;width:.5em}
+.slots i.in,.slots i.peek{width:auto}
 .slots i.in{color:var(--ink)}
 .slots i.shown.in,.slots i.peek{color:var(--dot)}
-.slots i::before{content:"";position:absolute;left:50%;top:56%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;transition:transform .16s var(--out),opacity .12s ease;background:var(--dot);width:min(.36em,88%)}
+.slots i::before{content:"";position:absolute;left:50%;top:56%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;transition:transform .16s var(--out),opacity .12s ease;background:var(--dot);width:.34em}
 .slots i.in::before,.slots i.peek::before{opacity:0;transform:scale(.6)}
+.slots.done{word-spacing:0;transition:word-spacing .3s var(--out)}
 .slots:not(.done){user-select:none;-webkit-user-select:none}
 .drill:has(#keys:focus) .at::after{content:"";position:absolute;left:-.05em;top:8%;width:max(3px,.055em);height:92%;border-radius:99px;background:var(--ink);animation:caret 1.1s step-end infinite}
 @keyframes caret{50%{opacity:0}}
@@ -1032,7 +1034,7 @@ section.big{--at:84% 80%}
 .none{margin:auto;text-align:center}
 .none p{margin:8px 0 18px;color:var(--soft)}
 .big .mean{margin-bottom:4px}
-.slots u{color:var(--mute)}
+.slots u{color:var(--ink)}
 .slots .at::before{scale:1.3}
 .drill:has(#keys:focus) .at::before,.byword .aw i::before{background:var(--ink)}
 .steps .now{box-shadow:inset 0 0 0 5px var(--ink)}
@@ -1055,7 +1057,7 @@ section.big{--at:84% 80%}
   .drill .pal::before{display:none}
   .drill .to{grid-area:2/2;align-self:center;justify-self:start;margin:8px 0 38px;padding:10px 17px 11px;border-radius:var(--r2);background:var(--paper);font-size:var(--t4)}
   .drill .to.re{padding:0;background:none;gap:8px}
-  .drill .to.re p{font-size:var(--t5)}
+  .drill .to.re p{font-size:var(--t5);padding-left:14px}
   .drill .slots{grid-row:3;margin-top:14px}
   .drill .ready,.drill .fin{grid-row:4}
   .drill .fin{grid-row:3}
