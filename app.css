@@ -217,7 +217,8 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 .pop .chips{display:inline}
 .pop .chips circle{animation:chip .7s var(--out) forwards}
 @keyframes chip{from{transform:translate(calc(var(--x)*.55),calc(var(--y)*.55))}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-.bd::before{content:"";position:absolute;left:31%;right:31%;bottom:18.5%;height:5%;border-radius:50%;filter:blur(10px);background:color-mix(in srgb,var(--c) 45%,#16202e);opacity:.2}
+/* 바닥 그림자. 친구마다 흐림(filter)을 계산하면 폰에서 스크롤이 버벅여서 그라디언트로 그린다 */
+.bd::before{content:"";position:absolute;left:25%;right:25%;bottom:15%;height:12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,#16202e),transparent);opacity:.2}
 .bd .body,canvas{filter:var(--lit)}
 .face{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;stroke:none;fill:#111113;transition:transform .25s var(--out)}
 .face .ln{fill:none;stroke:#111113;stroke-width:3.400}
@@ -231,6 +232,8 @@ dialog label{display:grid;gap:5px;margin-top:12px;font-weight:650;font-size:var(
 .face .mo{opacity:0;transform:scaleY(.3);transform-box:fill-box;transform-origin:center}
 .face .mo,.face .smile{transition:opacity .09s linear,transform .14s var(--out)}
 .face .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.6s infinite}
+/* 눈을 깜빡이면 눈마다 층이 하나씩 생긴다. 폰에서는 화면의 주인공만 깜빡이고, 목록의 작은 친구는 가만히 있는다 */
+@media(max-width:860px){.face .eye:not(:is(.alive,.still,.solo,.drill .pal) *){animation:none}}
 @keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 .alive{display:block;transform-origin:50% 78%;animation:sway 5s var(--io) infinite alternate;position:relative}
 @keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
@@ -278,7 +281,8 @@ section.drill{--sn:35%}
 :is(.big1,.chat,section.drill):has(.c2:not(.side *)){--fl:.3;--sn:70%}
 .fall{position:absolute;z-index:-1;inset:0;overflow:clip;pointer-events:none;-webkit-mask:linear-gradient(#0000,#000 60px);mask:linear-gradient(#0000,#000 60px)}
 .fall::before,:is(.h1home .big1,.chat)::after{content:"";position:absolute;z-index:-1;inset:-240px 0 0;pointer-events:none;opacity:var(--fl);transition:opacity .9s ease;background:radial-gradient(circle at 18% 12%,#fff 1.6px,#fff0 2.4px),radial-gradient(circle at 72% 26%,#fff 2.4px,#fff0 4.6px),radial-gradient(circle at 42% 47%,#ffffffb0 1.3px,#fff0 2px),radial-gradient(circle at 90% 62%,#ffffff90 2.6px,#fff0 5px),radial-gradient(circle at 10% 76%,#fff 1.8px,#fff0 4px),radial-gradient(circle at 58% 90%,#ffffffa0 1.4px,#fff0 2.2px);background-size:190px 240px}
-.go .fall::before,.go :is(.h1home .big1,.chat)::after{animation:snowing 26s linear infinite}
+/* 눈이 보일 때만 움직인다. 투명해도 움직이면 화면만 한 층을 계속 그린다 */
+.go .fall::before,.go :is(.h1home .big1,.chat):has(.cold:not(.side *))::after{animation:snowing 26s linear infinite}
 /* 넓은 화면에서는 글이 왼쪽에 있어서 친구 쪽에만 내린다 */
 @media(min-width:861px){.h1home .big1::after{-webkit-mask:linear-gradient(90deg,#0000 48%,#000 66%);mask:linear-gradient(90deg,#0000 48%,#000 66%)}.chat::after{display:none}}
 @keyframes snowing{to{transform:translateY(240px)}}

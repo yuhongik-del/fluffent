@@ -205,6 +205,9 @@ document.addEventListener('keydown', e => {
   L[k].click(); $$('[role=radiogroup]').find(x => x.getAttribute('aria-label') === name)?.querySelectorAll('[role=radio]')[k]?.focus({ preventScroll: true });
 });
 
+// 폭이 바뀔 때만 부른다. 폰에서는 스크롤하다 주소창이 접혀도 resize가 와서, 그때마다 자리를 다시 재면 화면이 버벅인다
+function wide(fn) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; fn(); } }); }
+
 // 폰에서 키보드가 올라오면 남은 자리에 대화를 맞춘다. 두 손가락으로 확대했을 때는 건드리지 않는다
 const vv = window.visualViewport, fitKeys = e => { if (vv.scale > 1.05) return; const kb = innerWidth < 861 && innerHeight - vv.height > 120, r = document.documentElement; r.classList.toggle('kb', kb); r.style.setProperty('--vh', kb ? vv.height + 'px' : ''); r.style.setProperty('--vt', kb ? vv.offsetTop + 'px' : ''); if (kb && e.type === 'resize' && view === 'chat' && $('#log')) rest(); };
 if (vv) { vv.addEventListener('resize', fitKeys); vv.addEventListener('scroll', fitKeys); }
@@ -263,7 +266,7 @@ function snug() {
   const two = $('.h1home .two'), hd = $('.h1home .big1 .hd'), nav = $('nav'); if (!two || !hd) return; two.classList.remove('snug', 'snug2');
   for (const c of ['snug', 'snug2']) if (phone.matches && nav && hd.getBoundingClientRect().bottom + scrollY > nav.getBoundingClientRect().top + 1) two.classList.add(c);
 }
-addEventListener('resize', snug); document.fonts?.ready.then(snug);
+wide(snug); document.fonts?.ready.then(snug);
 const reul = b => b.name + (/[lp]$/i.test(b.name) && b.name !== 'Puff' ? '을' : '를');
 function vHome(picked) {
   woke = null; peek = 0; const cool = () => asleep(S.buddy);
@@ -900,7 +903,7 @@ function lines() {
   const el = $('.slots'); if (!el) return; $$('br', el).forEach(x => x.remove()); const em = parseFloat(getComputedStyle(el).fontSize), full = el.getBoundingClientRect().width / em; let at = 0;
   $$('span', el).forEach(x => { const w = Math.max(x.dataset.w, $$('i', x).length * .5 + $$('u', x).length * .3); if (at && at + w > full) { x.before(document.createElement('br')); at = 0; } at += w + .5; });
 }
-addEventListener('resize', lines);
+wide(lines);
 // 입력칸을 벗어나 있어도 영어를 치면 바로 이어진다
 addEventListener('keydown', e => { const k = $('#keys'), a = document.activeElement; if (k && a !== k && !pop.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(a?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && letter(e.key)) k.focus({ preventScroll: true }); });
 const how = () => S.how || (S.level === 'a' || innerWidth < 861 ? 'pick' : 'type');
