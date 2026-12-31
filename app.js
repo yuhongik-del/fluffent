@@ -815,26 +815,25 @@ function vSettings() {
   <section><h2>영어 연습</h2>${DEMO ? '' : pick('lv', '내 영어 수준', LEVELS, S.level, lv()) + pick('co', '코칭 강도', COACH, S.coach, co())}${pick('how', '문장 잇기 방법', [['type', '직접 치기'], ['pick', '골라 넣기']], how(), hw())}</section>
   <section><h2>화면</h2>${pick('sky', '화면 밝기', [['auto', '기기 설정대로'], ['day', '낮'], ['night', '밤']], Sky.get(), '밤에는 화면이 어두워져서 눈이 편해요. 이 기기에만 적용돼요.')}</section>
   <section><h2>쉬어도 괜찮아요</h2>${facts([[`${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요`, '추워하거나 언 친구에게 건넨 첫마디는 얼음을 녹이는 데 쓰여서, 옷 선물에는 세지 않아요.'], ['한 마디면 다시 녹아요', '얼음 속에 품은 말을 쓰면 그 말도 옷 선물에 세어줘요. 다른 말도 괜찮아요.'], ['얻은 건 그대로 있어요', '받은 옷과 건넨 말은 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.']])}</section>
-  ${OPEN_WEB ? '<section><h2>의견 보내기</h2><div class="opt1"><div><h3>써보니 어땠나요?</h3><p>헷갈린 곳이나 이상한 영어를 알려주세요. 이 사이트를 알려준 사람에게 보낼 글로 묶어드려요.</p></div><button class="btn q" data-tell>의견 쓰기</button></div></section>' : ''}
+  ${OPEN_WEB ? '<section><h2>의견과 문의</h2><div class="opt1"><div><h3>써보니 어땠나요?</h3><p>헷갈린 곳이나 이상한 영어, 궁금한 점을 메일로 알려주세요.</p></div><button class="btn q" data-tell>메일 쓰기</button></div></section>' : ''}
   <section><h2>기록과 AI</h2>${facts([['기록 저장', db ? 'Claude 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.' : '이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 브라우저의 사이트 데이터를 지우면 함께 사라져요.'], ...(OPEN_WEB && !DEMO ? [['개인 정보', '대답을 만들려고 건넨 말을 AI 서버로 보내요. 이름이나 연락처 같은 개인 정보는 적지 말아주세요.']] : []), [DEMO ? '친구들의 대답' : 'AI의 대답', OOPS.replace(/<[^>]+>/g, '')]])}${OPEN_WEB || db ? '<div class="opt1"><div><h3>기록 모두 지우기</h3><p>모든 기록을 지우고 처음부터 다시 시작해요.</p></div><button class="btn q" data-wipe>기록 지우기</button></div>' : ''}</section></div></div>`;
   stage(null);
   main.onclick = e => { if (e.target.closest('[data-wipe]')) return wipe(); if (e.target.closest('[data-tell]')) return tellUs(); const x = e.target.closest('.sets [role=radio]'); if (!x) return; const d = x.dataset; if (d.sky) Sky.set(d.sky); else { if (d.lv) S.level = d.lv; else if (d.co) S.coach = d.co; else S.how = d.how; saveS(); $('p', x.closest('.opt1')).textContent = d.lv ? lv() : d.co ? co() : hw(); } $$('button', x.parentNode).forEach(y => y.setAttribute('aria-checked', y === x)); };
 }
 
-// 의견 보내기: 서버에 모으지 않는다. 글로 묶어서, 쓴 사람이 직접 공유하거나 복사해 보낸다
-const TOPICS = ['헷갈렸어요', '영어가 이상해요', '좋았어요', '이런 게 있었으면']; let opinion = { about: '', t: '' };
+// 의견과 문의: 서버에 모으지 않는다. 메일 앱에 글을 채워 열어 주고, 전송은 쓴 사람이 직접 한다
+const MAIL = 'ddh58bn@gmail.com', TOPICS = ['헷갈렸어요', '영어가 이상해요', '제안해요', '문의해요']; let opinion = { about: '', t: '' };
 function tellUs() {
-  const ua = navigator.userAgent, phone = /iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : '컴퓨터', facts = `${phone}, 화면 ${innerWidth}×${innerHeight}, 건넨 말 ${S.dots.length}마디`, share = !!navigator.share && matchMedia('(pointer:coarse)').matches;
-  pop.innerHTML = `<form><h2 id="popt">써보니 어땠나요?</h2><fieldset><legend>어떤 이야기인가요?</legend><div class="row" style="gap:6px">${TOPICS.map(a => `<button type="button" class="tab" data-about="${a}" aria-pressed="${a === opinion.about}">${a}</button>`).join('')}</div></fieldset><label>자세히 적어주세요<textarea id="n-t" rows="3" maxlength="1000" placeholder="어느 화면에서 무엇을 하다가 그랬나요?">${esc(opinion.t)}</textarea></label><p class="s" style="margin-top:10px">기기와 화면 크기, 건넨 말 수도 적혀요. 대화는 빼고요.</p>${share ? '<p style="margin-top:10px">다음 창에서 카톡을 골라, 이 사이트를 알려준 사람에게 보내주세요.</p>' : ''}<p class="bad" role="alert"></p><div class="row"><button class="btn">${share ? '보낼 곳 고르기' : '글 복사하기'}</button><button type="button" class="btn q" data-x>닫기</button></div></form>`;
-  const ta = $('#n-t'), bad = m => { $('.bad', pop).textContent = m; }; ta.oninput = () => { opinion.t = ta.value; bad(''); };
-  pop.onclick = e => { const a = e.target.closest('[data-about]'); if (a) { opinion.about = opinion.about === a.dataset.about ? '' : a.dataset.about; $$('[data-about]', pop).forEach(b => b.setAttribute('aria-pressed', b.dataset.about === opinion.about)); } else if (e.target.closest('[data-x]')) pop.close(); };
-  $('form', pop).onsubmit = async e => {
-    e.preventDefault(); const t = ta.value.trim(); if (!t) { bad('한 줄이라도 적어주세요.'); ta.focus(); return; }
-    const text = `[Fluffent 의견]${opinion.about ? ' ' + opinion.about : ''}\n${t}\n\n(${facts})`;
-    try { if (share) await navigator.share({ text }); else await navigator.clipboard.writeText(text); }
-    catch (x) { if (x.name === 'AbortError') return; ta.select(); bad(share ? '공유 창을 열지 못했어요. 글을 복사해서 보내주세요.' : '복사하지 못했어요. 글을 직접 복사해서 보내주세요.'); return; }
-    opinion = { about: '', t: '' }; pop.close(); toast(share ? '의견 고마워요!' : '복사했어요. 이 사이트를 알려준 사람에게 붙여넣어 주세요.');
+  const ua = navigator.userAgent, phone = /iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : '컴퓨터', facts = `${phone}, 화면 ${innerWidth}×${innerHeight}, 건넨 말 ${S.dots.length}마디`;
+  pop.innerHTML = `<form><h2 id="popt">의견과 문의</h2><fieldset><legend>어떤 이야기인가요?</legend><div class="row" style="gap:6px">${TOPICS.map(a => `<button type="button" class="tab" data-about="${a}" aria-pressed="${a === opinion.about}">${a}</button>`).join('')}</div></fieldset><label>자세히 적어주세요<textarea id="n-t" rows="3" maxlength="500" placeholder="불편한 점이라면 어느 화면이었는지도 알려주세요">${esc(opinion.t)}</textarea></label><p class="s" style="margin-top:10px">기기와 화면 크기, 건넨 말 수도 적혀요. 대화는 빼고요.</p><p style="margin-top:10px">받는 곳 <b style="user-select:all;overflow-wrap:anywhere">${MAIL}</b></p><p class="bad" role="status"></p><div class="row" style="margin-top:16px"><button class="btn">메일 앱 열기</button><button type="button" class="btn q" data-copy>글 복사하기</button><button type="button" class="pill mild" data-x>닫기</button></div></form>`;
+  const ta = $('#n-t'), tell = m => { $('.bad', pop).textContent = m; }; ta.oninput = () => { opinion.t = ta.value; tell(''); };
+  const body = () => { const t = ta.value.trim(); if (!t) { tell('한 줄이라도 적어주세요.'); ta.focus(); return ''; } return `${opinion.about ? opinion.about + '\n\n' : ''}${t}\n\n(${facts})`; };
+  pop.onclick = async e => {
+    const a = e.target.closest('[data-about]'); if (a) { opinion.about = opinion.about === a.dataset.about ? '' : a.dataset.about; $$('[data-about]', pop).forEach(b => b.setAttribute('aria-pressed', b.dataset.about === opinion.about)); return; }
+    if (e.target.closest('[data-x]')) return pop.close(); if (!e.target.closest('[data-copy]')) return; const t = body(); if (!t) return;
+    try { await navigator.clipboard.writeText(t); tell('복사했어요. 위의 메일 주소로 보내주세요.'); } catch { ta.select(); tell('복사하지 못했어요. 글을 직접 복사해서 보내주세요.'); }
   };
+  $('form', pop).onsubmit = e => { e.preventDefault(); const t = body(); if (!t) return; location.href = `mailto:${MAIL}?subject=${encodeURIComponent('[Fluffent 문의]' + (opinion.about ? ' ' + opinion.about : ''))}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`; tell('메일 앱에서 전송을 눌러주세요. 열리지 않으면 글을 복사해서 보내주세요.'); };
   pop.showModal();
 }
 function wipe() {
