@@ -37,14 +37,15 @@ async function* claude(env, prompt, signal) {
   } catch (e) { throw e instanceof Anthropic.RateLimitError ? oops('rate_limited', 429) : e; }
 }
 const piece = j => typeof j.response === 'string' ? j.response : j.type === 'response.output_text.delta' ? j.delta : j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
-async function* say(env, model, prompt, signal) {
+const musing = j => !!(j.choices?.[0]?.delta?.reasoning_content || j.choices?.[0]?.delta?.reasoning || j.type?.startsWith('response.reasoning'));
+async function* say(env, model, prompt, signal, run) {
   const input = { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true };
   const out = await env.AI.run(model, model.includes('gpt-oss') ? { ...input, reasoning_effort: 'low' } : input, { signal });
   if (!(out instanceof ReadableStream)) { yield piece(out); return; }
   let rest = '';
   for await (const chunk of out.pipeThrough(new TextDecoderStream())) {
     const lines = (rest + chunk).split('\n'); rest = lines.pop();
-    for (const l of lines) { const d = l.startsWith('data:') && l.slice(5).trim(); if (d && d !== '[DONE]') yield piece(JSON.parse(d)) || ''; }
+    for (const l of lines) { const d = l.startsWith('data:') && l.slice(5).trim(); if (d && d !== '[DONE]') { const j = JSON.parse(d); run.seen ||= Date.now(); if (musing(j)) run.muse ||= Date.now(); yield piece(j) || ''; } }
   }
 }
 // 첫 모델이 늦으면 다음 모델에게도 묻고, 첫 글자를 먼저 보낸 쪽을 쓴다. 늦은 쪽은 멈춘다.
@@ -57,12 +58,12 @@ function race(env, prompt, signal, who) {
     const go = () => {
       clearTimeout(late); if (over) return; const model = left.shift();
       if (!model) { if (!live) end(() => no()); return; }
-      const stop = new AbortController(), run = { stop }; runs.push(run); live++;
+      const stop = new AbortController(), run = { stop, at: Date.now() }; runs.push(run); live++;
       signal.addEventListener('abort', () => stop.abort());
       (async () => {
-        const words = say(env, model, prompt, stop.signal);
+        const words = say(env, model, prompt, stop.signal, run);
         for (;;) { const { done, value } = await words.next(); if (done) throw new Error('empty'); if (value) return { first: value, words }; }
-      })().then(r => end(() => { who.model = `${model} ${runs.indexOf(run) + 1}/${runs.length}`; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
+      })().then(r => end(() => { who.model = `${model} ${runs.indexOf(run) + 1}/${runs.length} ${runs.map(x => `[${x.seen ? x.seen - x.at : '-'} ${x.muse ? x.muse - x.at : '-'} ${Date.now() - x.at}]`).join('')}`; runs.forEach(x => x !== run && x.stop.abort()); ok(r); }), e => {
         live--; if (over) return; run.why = e?.message || ''; console.error('free', model, run.why);
         if (/3036|4006|daily free allocation/i.test(run.why)) return end(() => { runs.forEach(x => x.stop.abort()); no(oops('site_limit', 429)); });
         go();
