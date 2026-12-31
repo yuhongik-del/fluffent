@@ -39,9 +39,7 @@ async function* claude(env, prompt, signal) {
 const piece = j => typeof j.response === 'string' ? j.response : j.type === 'response.output_text.delta' ? j.delta : j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
 const musing = j => j.choices?.[0]?.delta?.reasoning_content || j.choices?.[0]?.delta?.reasoning || (j.type?.startsWith('response.reasoning') && j.delta) || ''; // 말하기 전에 속으로 하는 생각
 async function* say(env, model, prompt, signal, run) {
-  // gpt-oss에게 짧게 생각하라는 설정은 instructions, input 꼴로 물을 때 먹는다. 다시 물을 때는 다른 모델과 같은 꼴로 묻는다
-  const oss = model.includes('gpt-oss'), input = oss && run.first ? { instructions: ROLE, input: prompt, reasoning: { effort: 'low' }, max_output_tokens: 3000, stream: true }
-    : { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true, ...(oss && { reasoning_effort: 'low' }) };
+  const input = { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true, ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }) };
   const out = await env.AI.run(model, input, { signal });
   if (!(out instanceof ReadableStream)) { yield piece(out); return; }
   let rest = '';
@@ -61,7 +59,7 @@ function race(env, prompt, signal, who) {
     const go = () => {
       clearTimeout(late); if (over) return; const model = left.shift();
       if (!model) { if (!live) end(() => no()); return; }
-      const stop = new AbortController(), run = { stop, at: Date.now(), first: !runs.length }; runs.push(run); live++;
+      const stop = new AbortController(), run = { stop, at: Date.now() }; runs.push(run); live++;
       signal.addEventListener('abort', () => stop.abort());
       (async () => {
         const words = say(env, model, prompt, stop.signal, run);
@@ -83,6 +81,16 @@ async function* free(env, prompt, signal, who) {
   yield first; yield* words;
 }
 
+// 대답은 오는 대로 흘려보내고, 교정은 다 되면 SEAM 사이에 넣어 한 번에 보낸다
+const SEAM = '\u001e';
+async function* mix(next, side) {
+  let word = next(), rest = side || null;
+  while (word || rest) {
+    const [from, t] = await Promise.race([word && word.then(t => ['word', t]), rest && rest.then(t => ['side', t])].filter(Boolean));
+    if (from === 'side') { rest = null; yield t; } else if (t === null) word = null; else { yield t; word = next(); }
+  }
+}
+
 export default {
   async fetch(req, env) {
     const from = req.headers.get('origin') || '', ok = env.SITE.split(',').map(s => s.trim()).includes(from);
@@ -92,21 +100,23 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (req.method !== 'POST') return no('bad_request', 405);
     if (+req.headers.get('content-length') > LONGEST * 4) return no('bad_request', 413);
-    const prompt = (await req.json().catch(() => null))?.prompt;
-    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > LONGEST) return no('bad_request', 400);
+    // prompt는 친구의 대답, coach는 내 문장의 교정을 부탁하는 글(없어도 된다). 둘을 나누어 동시에 물으면 첫 글자가 빨리 온다
+    const { prompt, coach = '' } = await req.json().catch(() => null) || {};
+    if (typeof prompt !== 'string' || typeof coach !== 'string' || !prompt.trim() || prompt.length + coach.length > LONGEST) return no('bad_request', 400);
 
     const full = await env.COUNTER.get(env.COUNTER.idFromName('all')).take(req.headers.get('cf-connecting-ip') || '', +env.PER_VISITOR, +env.PER_DAY);
     if (full) return no(full, 429);
 
-    const stop = new AbortController(), who = {}, t0 = Date.now(), words = (env.ANTHROPIC_API_KEY && env.MODEL ? claude : free)(env, prompt, stop.signal, who);
+    const stop = new AbortController(), who = {}, t0 = Date.now(), ai = env.ANTHROPIC_API_KEY && env.MODEL ? claude : free, words = ai(env, prompt, stop.signal, who);
+    const side = coach.trim() && (async () => { let t = ''; for await (const x of ai(env, coach, stop.signal, {})) t += x; return t; })().catch(e => { console.error('coach', e?.message); return 'null'; }).then(t => SEAM + t.replaceAll(SEAM, '') + SEAM);
     const next = async () => { for (;;) { const { done, value } = await words.next(); if (done) return null; if (value) return value; } };
     let first; // 첫 글자가 와야 답을 시작한다. 그 전에 실패하면 이유를 알려준다
-    try { first = await next(); } catch (e) { console.error('ai', e?.status || '', e?.message); return no(e?.code || 'failed', e?.code && e.status || 502); }
-    if (!first) return no('failed', 502);
-    const en = new TextEncoder();
+    try { first = await next(); } catch (e) { stop.abort(); console.error('ai', e?.status || '', e?.message); return no(e?.code || 'failed', e?.code && e.status || 502); }
+    if (!first) { stop.abort(); return no('failed', 502); }
+    const en = new TextEncoder(), all = mix(next, side);
     return new Response(new ReadableStream({
       start(c) { c.enqueue(en.encode(first)); },
-      async pull(c) { try { const t = await next(); t === null ? c.close() : c.enqueue(en.encode(t)); } catch (e) { console.error('ai', e?.name); c.error(e); } },
+      async pull(c) { try { const { done, value } = await all.next(); done ? c.close() : c.enqueue(en.encode(value)); } catch (e) { console.error('ai', e?.name); c.error(e); } },
       cancel() { stop.abort(); }
     }), { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-ai': `${who.model || 'claude'} ${Date.now() - t0}ms`, 'access-control-expose-headers': 'x-ai' } });
   }
