@@ -713,22 +713,22 @@ function hookMic() {
 }
 
 // ---------- 표현장
-let tab = 'mine', filt = 'all', find = '';
+let tab = 'mine', filt = 'all', find = '', sieve = false; // sieve: 폰에서 거르는 칸을 펼쳐 두었는지
 const FIL = [['all', '전체', () => 1], ['learn', '외우는 중', w => w.box < 4], ['done', '외운 것', w => w.box >= 4]];
 let sort = ''; const SORTS = [['종류', KINDS, 'kind'], ['말투', TONES, 'tone']];
 function vWords() {
   stage(null); const n = due().length;
-  main.innerHTML = `<div class="wrap"><div class="head">${duo('words')}${n ? `<a class="btn" href="#review">오늘 복습 ${n}개</a>` : ahead().length ? '<a class="btn q" href="#review">미리 복습하기</a>' : ''}</div>
-  <div class="tabs"><button class="tab" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현 ${Object.keys(words).length}개</button><button class="tab" data-tab="pair" aria-pressed="${tab === 'pair'}">말의 온도</button></div><div id="body"></div></div>`;
+  main.innerHTML = `<div class="wrap"><div class="head">${duo('words')}${n ? `<a class="btn" href="#review"><span><span class="wide">오늘 </span>복습 ${n}개</span></a>` : ahead().length ? '<a class="btn q" href="#review"><span>미리 복습<span class="wide">하기</span></span></a>' : ''}<div class="tabs"><button class="tab" data-tab="mine" aria-pressed="${tab === 'mine'}">내 표현 ${Object.keys(words).length}<span class="wide">개</span></button><button class="tab" data-tab="pair" aria-pressed="${tab === 'pair'}">말의 온도</button></div></div><div id="body"></div></div>`;
   tab === 'mine' ? mine() : pairs();
   main.onclick = e => { const q = s => e.target.closest(s); let x; if (x = q('[data-tab]')) { tab = x.dataset.tab; vWords(); } else if (x = q('[data-f]')) { filt = x.dataset.f; mine(); $(`[data-f="${filt}"]`).focus(); } else if (x = q('[data-e]')) edit(x.dataset.e); };
 }
 const rude = t => (Mild.hurts(t) || Mild.hide(t) !== t) && (toast('욕설이 들어 있어서 담지 않았어요.'), true);
 function mine() {
   const many = Object.keys(words).length > 3; if (!many) { filt = 'all'; sort = ''; } // 몇 개 없을 때는 거르는 칸을 두지 않는다
-  $('#body').innerHTML = `<form class="add"><input type="text" id="new" maxlength="120" placeholder="표현을 찾거나 새로 담기" aria-label="표현을 찾거나 새로 담기" autocomplete="off"><button class="btn${due().length || !Object.keys(words).length ? ' q' : ''}">담기</button></form>
-  <div class="find" ${many ? '' : 'hidden'}><div class="seg" role="radiogroup" aria-label="외운 정도">${FIL.map(f => `<button role="radio" data-f="${f[0]}" aria-checked="${f[0] === filt}">${f[1]}</button>`).join('')}</div><select id="sort" aria-label="종류와 말투로 고르기"><option value="">모든 종류</option>${SORTS.map(([n, o, k]) => `<optgroup label="${n}">${Object.entries(o).map(([v, t]) => `<option value="${k}:${v}" ${sort === k + ':' + v ? 'selected' : ''}>${t}</option>`).join('')}</optgroup>`).join('')}</select></div><div id="ls"></div>`;
+  $('#body').innerHTML = `<form class="add${many ? ' many' : ''}"><input type="text" id="new" maxlength="120" placeholder="표현을 찾거나 새로 담기" aria-label="표현을 찾거나 새로 담기" autocomplete="off"><button class="btn${due().length || !Object.keys(words).length ? ' q' : ''}">담기</button>${many ? `<button type="button" class="btn q sieve" aria-expanded="${sieve}" aria-controls="find">필터</button>` : ''}</form>
+  <div class="find" id="find" ${many ? '' : 'hidden'}><div class="seg" role="radiogroup" aria-label="외운 정도">${FIL.map(f => `<button role="radio" data-f="${f[0]}" aria-checked="${f[0] === filt}">${f[1]}</button>`).join('')}</div><select id="sort" aria-label="종류와 말투로 고르기"><option value="">모든 종류</option>${SORTS.map(([n, o, k]) => `<optgroup label="${n}">${Object.entries(o).map(([v, t]) => `<option value="${k}:${v}" ${sort === k + ':' + v ? 'selected' : ''}>${t}</option>`).join('')}</optgroup>`).join('')}</select></div><div id="ls"></div>`;
   $('#new').value = find; $('#new').oninput = e => { find = e.target.value; rows(); }; $('#sort').onchange = e => { sort = e.target.value; rows(); }; rows();
+  if (many) $('.sieve').onclick = e => { sieve = !sieve; Motion.shift($('#body'), () => e.target.setAttribute('aria-expanded', sieve), '.find'); };
   $('.add').onsubmit = async e => { e.preventDefault(); const i = $('#new'), t = i.value.trim(), b = $('.add button'); if (!t) { i.focus(); return; } if (rude(t)) return; if (has(t)) { toast('이미 표현장에 있어요.'); return; }
     find = ''; if (!sample) { i.value = ''; rows(); edit(null, { en: t }); return; } b.disabled = true; b.textContent = '찾는 중';
     try { const d = await define(`A Korean learner wants to memorise: ${JSON.stringify(t)}. If it is Korean, give the most natural English for it.`); i.value = ''; rows(); edit(null, d); } catch { i.value = ''; rows(); edit(null, { en: t }); toast('뜻을 찾지 못했어요. 직접 적어주세요.'); } finally { b.disabled = false; b.textContent = '담기'; } };
@@ -737,6 +737,7 @@ const LV = ['새 표현', '익히는 중', '익히는 중', '거의 외움', '�
 const FIT = { polite: 'earl', neutral: 'puff', casual: 'pico', slang: 'zap' };
 function rows() {
   const f = FIL.find(x => x[0] === filt)[2], q = find.trim().toLowerCase(), [sk, sv] = sort.split(':'), all = Object.entries(words), r = all.filter(([, w]) => f(w) && (!sv || w[sk] === sv) && (!q || (w.en + w.ko).toLowerCase().includes(q))).sort((a, b) => b[1].at - a[1].at);
+  $('.add').classList.toggle('typing', !!$('#new').value); const fb = $('.sieve'), on = filt !== 'all' || !!sort; if (fb) { fb.classList.toggle('on', on); fb.setAttribute('aria-label', on ? '필터, 켜짐' : '필터'); }
   $('#ls').innerHTML = r.length ? `<ul class="list">${r.slice(0, 300).map(([id, w]) => `<li class="t-${FIT[TW(w.tone)] || 'puff'}"><span class="fr" aria-hidden="true">${face(buddy(FIT[TW(w.tone)] || 'puff'))}</span><div><p class="en" lang="en">${esc(w.en)}</p><p class="row" style="gap:5px;margin-top:3px"><span class="tag">${KINDS[KW(w.kind)]}</span>${toneTag(TW(w.tone))}</p></div><div><p>${esc(w.ko) || '<span class="s">뜻을 적어주세요</span>'}</p>${w.ex ? `<p class="s" lang="en">${esc(w.ex)}</p>` : ''}</div><div class="row" style="flex-wrap:nowrap;gap:2px"><span class="lv" role="img" aria-label="${LV[+w.box]}, 외운 정도 4단계 중 ${+w.box}"><span>${LV[+w.box]}</span>${[1, 2, 3, 4].map(k => `<i class="${w.box >= k ? 'on' : ''}"></i>`).join('')}</span>${sayBtn(w.en)}<button class="ico" data-e="${esc(id)}" aria-label="고치기">${IC.more}</button></div></li>`).join('')}</ul>`
     : q && !has(q) ? `<div class="panel empty"><h2>‘${esc(find.trim())}’은(는) 아직 없어요</h2><p>위의 담기를 누르면 새 표현으로 담을 수 있어요.</p></div>` : `<div class="panel empty">${all.length ? '' : `<span class="look" aria-hidden="true">${face(buddy(), iceOf(S.buddy))}</span>`}<h2>${all.length ? '여기에 맞는 표현이 없어요' : '아직 비어 있어요'}</h2><p>${all.length ? '다른 분류를 골라보세요.' : DEMO ? '친구의 대답 아래에 나오는 표현을 누르면 여기에 담겨요. ‘말의 온도’에서 골라 담아도 좋아요.' : '대화하다 모르는 단어를 누르거나, 위에 직접 적어보세요. ‘말의 온도’에서 골라 담아도 좋아요.'}</p>${all.length ? '' : '<button class="btn" data-tab="pair">말의 온도 보기</button>'}</div>`;
 }

@@ -926,6 +926,8 @@ section.drill{--sn:35%}
 .head h1{font-size:var(--t2)}
 /* 탭: 누를 수 있는 것은 흰 알약, 고른 것은 하늘빛 */
 .tabs{display:flex;margin-bottom:20px;gap:6px;margin-left:0;padding-block:3px}
+.head>.tabs{flex:1 0 100%;margin-bottom:0}
+.sieve{display:none}
 .add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:14px}
 .add input[type=text]{width:100%;border-radius:99px;padding-left:22px}
 .find{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;justify-content:space-between}
@@ -978,17 +980,27 @@ section.big{--at:84% 80%}
   .opens{padding-right:44px}
 }
 @media(max-width:860px){
-  .find{flex-wrap:nowrap}
+  /* 표현장 윗부분: 탭 옆에 복습, 찾는 칸 옆에 필터. 글자를 적으면 필터 자리에 담기가 온다 */
+  .head>.tabs{flex:none;order:1;margin:0;padding:0;overflow:visible;mask-image:none}
+  .head>.btn{order:2;min-height:44px;padding:0 13px;font-size:var(--t5)}
+  .head>.tabs>.tab{padding-inline:12px}
+  .head>.duo{margin-right:auto}
+  .head .wide{display:none}
+  .add{margin-bottom:10px}
+  .add.many:not(.typing)>.btn:not(.sieve),.add.typing>.sieve{display:none}
+  .add.many:not(.typing)>.sieve{display:inline-flex}
+  .sieve.on{background:var(--ice2)}
+  .add:has(.sieve[aria-expanded=false])+.find{display:none}
   .find .seg{flex:none;white-space:nowrap}
   .find .seg button{padding:0 clamp(8px,2.900vw,12px)}
-  .find select{padding-left:14px;min-width:0;flex:0 1 auto}
+  .find select{padding-left:14px;flex:1 0 auto}
   .find input{flex:none}
 }
 @media(min-width:861px){
   .head{margin-bottom:8px}
 }
 @media(max-width:860px){
-  .head{margin-bottom:6px}
+  .head{margin-bottom:10px;gap:10px 8px}
   .lv i{width:11px;height:11px}
   section.big{--at:50% 78%}
   .list li{grid-template-columns:64px minmax(0,1fr) auto;padding:12px;gap:4px 12px}
