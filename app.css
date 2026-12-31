@@ -830,10 +830,10 @@ section.drill{--sn:35%}
   .m .tx{font-size:var(--t4)}
   .log{padding:8px 2px 18px;gap:12px}
   .set #scene,.set .pill{display:none}
-  #nowset:not([hidden]){display:flex;align-items:center;gap:6px;min-height:44px;margin:0;background:var(--paper);box-shadow:var(--ball);border-radius:99px;padding:3px 12px 3px 16px;margin-bottom:4px;max-width:100%}
+  #nowset:not([hidden]){display:flex;align-items:center;gap:6px;min-height:44px;margin:0;background:var(--paper);box-shadow:var(--ball);border-radius:99px;padding:3px 9px 3px 14px;max-width:100%}
   #nowset span{text-align:left;line-height:1.25;display:flex;align-items:baseline;gap:6px;min-width:0}
   #nowset small{font-size:var(--t6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #nowset svg{width:20px;height:20px}
+  #nowset svg{flex:none;width:18px;height:18px}
   .vibe{padding-top:0}
   .mebub canvas{width:70px;margin-right:-14px}
   .who{overflow:visible;--at:24% 100%;--at2:86% 96%;background:var(--aura);box-shadow:none;border-radius:0}
@@ -878,22 +878,25 @@ section.drill{--sn:35%}
 @media(max-width:860px){
   .who .fit{display:none}
   .v-chat #nav,.v-chat .logo,.v-chat .tools>:not(#count){display:none}
-  .v-chat #top{background:none;pointer-events:none;height:76px;grid-template-columns:1fr;transform:translateY(var(--vt,0))}
-  .v-chat .tools{justify-self:end}
+  .v-chat #top{background:none;pointer-events:none;height:calc(var(--hh) - 46px);grid-template-columns:1fr;transform:translateY(var(--vt,0))}
+  .v-chat .tools{justify-self:end;margin-right:-8px}
+  .v-chat #count canvas{translate:0 6px}
   .v-chat #count{pointer-events:auto;font-size:0;gap:0;min-width:44px;justify-content:center}
   .kb .talk{padding-bottom:6px}
   .back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%;color:var(--ink)}
   .back svg{width:26px;height:26px;transform:rotate(90deg)}
 /* 대화: 친구가 눈 언덕 너머로 고개를 내밀고, 눈밭이 대화 자리가 된다. 첫 마디 전에는 조금 더 크게 맞이한다 */
-  .chat .who{--hh:clamp(118px,17svh,146px);--d:calc((var(--hh) - 40px)/1.2);display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr);min-height:var(--hh);padding:8px 50px 34px calc(40px + var(--d)*1.52);align-items:center;row-gap:2px}
-  .fresh .who{--hh:clamp(124px,19svh,162px)}
-  .kb .chat .who{--hh:96px}
+/* --hh는 이 띠의 높이. 뒤로 가기, 상황 버튼, 내 캐릭터는 같은 줄에 서고, 내 캐릭터 자리(--mine)만큼 비워 두어 버튼과 닿지 않는다 */
+  .v-chat{--hh:clamp(118px,17svh,146px);--mine:56px}
+  .v-chat:has(.fresh){--hh:clamp(122px,18svh,156px)}
+  .kb .v-chat{--hh:96px}
+  .chat .who{--d:calc((var(--hh) - 40px)/1.2);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;min-height:var(--hh);padding:calc((var(--hh) - 90px)/2) var(--mine) 34px calc(32px + var(--d)*1.52);row-gap:4px}
   .chat .who:has(.f-zap){--d:calc((var(--hh) - 40px)/1.3);--sink:.56}
-  .chat .who:has(.f-momo){--d:calc((var(--hh) - 40px)/1.45);--sink:.52;padding-left:calc(44px + var(--d)*1.7)}
-  .chat .who .hit{position:absolute;left:calc(38px - var(--d)*.24);bottom:calc(34px - var(--d)*var(--sink,.63));width:calc(var(--d)*2);transform:none}
-  .chat .who .back{position:absolute;left:6px;top:14px;z-index:3}
-  .chat .who :is(#nowset,.pals5){grid-row:2}
-  .chat .who .warm{display:block;grid-row:3;margin:0 0 0 4px;font-size:var(--t6);font-weight:650;line-height:1.25;color:var(--soft)}
+  .chat .who:has(.f-momo){--d:calc((var(--hh) - 40px)/1.45);--sink:.52;padding-left:calc(32px + var(--d)*1.68)}
+  .chat .who .hit{position:absolute;left:calc(32px - var(--d)*.24);bottom:calc(34px - var(--d)*var(--sink,.63));width:calc(var(--d)*2);transform:none}
+  .chat .who .back{position:absolute;left:4px;top:calc((var(--hh) - 90px)/2);z-index:3}
+  .chat .who :is(#nowset,.pals5){grid-row:1}
+  .chat .who .warm{display:block;grid-row:2;margin:0 calc(16px - var(--mine)) 0 4px;font-size:var(--t6);font-weight:650;line-height:1.25;color:var(--soft)}
   .chat .who .warm.new{color:var(--ink);font-weight:800}
   .who:has(#nowset) .pals5{display:none}
   .chat .who .pals5{margin:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
