@@ -39,8 +39,10 @@ async function* claude(env, prompt, signal) {
 const piece = j => typeof j.response === 'string' ? j.response : j.type === 'response.output_text.delta' ? j.delta : j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
 const musing = j => j.choices?.[0]?.delta?.reasoning_content || j.choices?.[0]?.delta?.reasoning || (j.type?.startsWith('response.reasoning') && j.delta) || ''; // 말하기 전에 속으로 하는 생각
 async function* say(env, model, prompt, signal, run) {
-  const input = { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true };
-  const out = await env.AI.run(model, model.includes('gpt-oss') ? { ...input, reasoning_effort: 'low' } : input, { signal });
+  // gpt-oss에게 짧게 생각하라는 설정은 instructions, input 꼴로 물을 때 먹는다. 다시 물을 때는 다른 모델과 같은 꼴로 묻는다
+  const oss = model.includes('gpt-oss'), input = oss && run.first ? { instructions: ROLE, input: prompt, reasoning: { effort: 'low' }, max_output_tokens: 3000, stream: true }
+    : { messages: [{ role: 'system', content: ROLE }, { role: 'user', content: prompt }], max_tokens: 3000, stream: true, ...(oss && { reasoning_effort: 'low' }) };
+  const out = await env.AI.run(model, input, { signal });
   if (!(out instanceof ReadableStream)) { yield piece(out); return; }
   let rest = '';
   for await (const chunk of out.pipeThrough(new TextDecoderStream())) {
@@ -59,7 +61,7 @@ function race(env, prompt, signal, who) {
     const go = () => {
       clearTimeout(late); if (over) return; const model = left.shift();
       if (!model) { if (!live) end(() => no()); return; }
-      const stop = new AbortController(), run = { stop, at: Date.now() }; runs.push(run); live++;
+      const stop = new AbortController(), run = { stop, at: Date.now(), first: !runs.length }; runs.push(run); live++;
       signal.addEventListener('abort', () => stop.abort());
       (async () => {
         const words = say(env, model, prompt, stop.signal, run);
