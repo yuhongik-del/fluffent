@@ -2,7 +2,7 @@
 // 글자 규칙: 굵기 W인 둥근 선 하나, 중심선 반지름 R인 원 하나. 소문자 높이는 늘 100, 대문자와 숫자는 140.
 const Brand = (() => {
   const W = 30, R = 35, a = W / 2, b = a + 2 * R, m = a + R, k = R * Math.SQRT1_2;
-  const ring = x => `M${x} ${m}a${R} ${R} 0 1 1 ${2 * R} 0a${R} ${R} 0 1 1 ${-2 * R} 0`, q = 26;
+  const ring = x => `M${x} ${m}a${R} ${R} 0 1 1 ${2 * R} 0a${R} ${R} 0 1 1 ${-2 * R} 0`;
   const bold = (w, d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, dot = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const A = {
     o: [100, ring(a)], a: [100, ring(a) + `M${b} ${m}V${b}`], p: [100, ring(a) + `M${a} ${m}V${b + 38}`],
@@ -11,7 +11,9 @@ const Brand = (() => {
     u: [100, `M${a} ${a}V${m}a${R} ${R} 0 0 0 ${2 * R} 0V${a}`], n: [100, `M${a} ${b}V${m}a${R} ${R} 0 0 1 ${2 * R} 0V${b}`],
     m: [148, `M${a} ${b}V${a + 29.5}a29.500 29.500 0 0 1 59 0V${b}M${a + 59} ${a + 29.5}a29.500 29.500 0 0 1 59 0V${b}`],
     l: [W, `M${a} ${a - 40}V${b}`], i: [32, `M16 ${a}V${b}`, `<circle cx="16" cy="-24" r="16"/>`],
-    f: [66, `M28 ${b}V${a - 40 + q}a${q} ${q} 0 0 1 ${q - 3} ${-q}M${a} ${a + 5}H51`], t: [66, `M28 ${a - 30}V${b - q}a${q} ${q} 0 0 0 ${q - 3} ${q}M${a} ${a + 5}H51`],
+    // f와 t는 서로 뒤집은 모양이고 가로획은 오른쪽으로만 뻗는다. 나란한 f 둘은 가로획 하나로 손을 잡는다(ﬀ)
+    f: [62, 'M15 85V10a35 35 0 0 1 32 -34.900M15 21H46'], t: [62, 'M15 -14V50a35 35 0 0 0 32 34.900M15 21H46'],
+    ﬀ: [127, 'M15 85V10a35 35 0 0 1 32 -34.900M80 85V10a35 35 0 0 1 32 -34.900M15 21H111'],
     r: [66, `M${a} ${b}V${m}a${R} ${R} 0 0 1 ${R} ${-R}`], z: [90, `M${a} ${a}H72L${a} ${b}H75`]
   };
   // 유저 이름까지 쓸 수 있게 채운 나머지 소문자
@@ -53,13 +55,13 @@ const Brand = (() => {
   });
   // 있는 글자로 바꾼다: 휜 따옴표는 곧게, é는 e로. 그래도 없으면 비워둔다
   const LIKE = { '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...' }, fit = t => [...String(t).replace(/[’‘“”–—…]/g, c => LIKE[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].filter(c => A[c]).join('');
-  const GAP = 9, KERN = { AV: -6, VA: -6, AT: -10, TA: -14, LT: -18, LY: -16, To: -16, Ta: -16, Te: -16, Ty: -10, Va: -10, Ve: -10, Vo: -10, Yo: -14, Ya: -14, Ye: -14, Pa: -8, 'L\'': -20, 'r.': -10, ff: -11, fe: -10, fl: -3, nt: -5, rl: -6, za: -4 };
+  const GAP = 9, KERN = { AV: -6, VA: -6, AT: -10, TA: -14, LT: -18, LY: -16, To: -16, Ta: -16, Te: -16, Ty: -10, Va: -10, Ve: -10, Vo: -10, Yo: -14, Ya: -14, Ye: -14, Pa: -8, 'L\'': -20, 'r.': -10, ﬀe: -8, fe: -8, rl: -6, za: -4 };
   // p의 꼬리는 상자 아래로 내려간다. 그래야 모든 이름이 같은 크기로 나온다
   function word(t, cls = '') {
     let x = 0, out = ''; t = fit(t);
-    [...t].forEach((c, i) => { const g = A[c]; if (!g) return;
+    const row = [...t.replace(/ff/g, 'ﬀ')]; row.forEach((c, i) => { const g = A[c]; if (!g) return;
       out += `<g transform="translate(${x} 0)">${g[1] ? `<path d="${g[1]}" fill="none" stroke="currentColor" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${g[2] || ''}</g>`;
-      x += g[0] + GAP + (KERN[c + (t[i + 1] || '')] || 0);
+      x += g[0] + GAP + (KERN[c + (row[i + 1] || '')] || 0);
     });
     return `<svg class="word ${cls}" viewBox="0 -40 ${x - GAP} 140" role="img" aria-label="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><g fill="currentColor" stroke="none">${out}</g></svg>`;
   }
