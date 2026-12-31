@@ -331,7 +331,7 @@ function msgHTML(m, i) {
 let openAt = -1;
 function fixHTML(m, i) {
   const c = m.c, on = openAt === i; if (!c || !(c.good || c.better)) return '';
-  return `<button class="fix" data-fix="${i}" aria-expanded="${on}"><small>${c.good ? '자연스러워요' : c.fix === true ? '이렇게 고쳐요' : c.fix === false ? '이렇게도 말해요' : '이렇게 말해요'}</small>${c.good || on ? '' : `<span lang="en">${marked(m.t, c.better)}</span>`}${IC.down}</button>${on ? `<div class="open var">${variant(m, i)}${toward(m, i)}</div>` : i > chat().log.length - 3 ? toward(m, i) : ''}`;
+  return `<button class="fix" data-fix="${i}" aria-expanded="${on}"><small>${c.pass ? '뜻이 통해요' : c.good ? '자연스러워요' : c.fix === true ? '이렇게 고쳐요' : c.fix === false ? '이렇게도 말해요' : '이렇게 말해요'}</small>${c.good || on ? '' : `<span lang="en">${marked(m.t, c.better)}</span>`}${IC.down}</button>${on ? `<div class="open var">${variant(m, i)}${toward(m, i)}</div>` : i > chat().log.length - 3 ? toward(m, i) : ''}`;
 }
 // 깊은 코칭으로 가는 버튼: 방금 한 말과 펼친 말에만 둔다. 공개 사이트의 무료 AI로는 설명이 자주 틀려서 보여주지 않는다
 const toward = (m, i) => OPEN_WEB || HAN.test(m.t) ? '' : `<button class="pill toward" data-deep="${i}">${m.deep ? '깊은 코칭 다시 보기' : m.c.good ? '어떻게 들리는지 보기' : '왜 어색했는지 보기'}</button>`;
@@ -346,7 +346,7 @@ function vWhy() {
   });
 }
 const FITS = { polite: '처음 만난 사람이나 일할 때 어울리는 말이에요.', casual: '친한 친구끼리 쓰기 좋은 말이에요.' };
-const reason = (t, c) => OPEN_WEB && !DEMO ? Coach.why(t, c) : c.why; // 무료 AI가 지어낸 설명 대신, 두 문장을 견주어 고른 설명을 보여준다
+const reason = (t, c) => OPEN_WEB && !DEMO || c.pass ? Coach.why(t, c) : c.why; // 무료 AI가 지어낸 설명 대신, 두 문장을 견주어 고른 설명을 보여준다
 const whyOf = m => Mild.masked(m.t) ? '센 말을 빼고 순하게 바꾼 문장이에요.' : FITS[ways(m)[wayAt(m)][0]] || reason(m.t, m.c);
 const wayAt = m => { const w = ways(m); return m.v ?? w.findIndex(x => x[0] === 'neutral'); };
 const wayNames = m => ways(m).map(x => MOOD.find(y => y[0] === x[0])[1]);
@@ -489,7 +489,7 @@ const LONG = { pico: 28, puff: 14, zap: 15, earl: 32, momo: 38 }, MIND = {
   momo: 'One or two sentences of story with one clear picture, in words the learner knows, then one short question. Never pile up similes.'
 };
 function prompt(c, b) {
-  const lv = { a: 'beginner (CEFR A1-A2): only very simple, common words and short sentences', b: 'intermediate (B1-B2): natural but clear words', c: 'advanced (C1): fully natural native phrasing' }[S.level], co = { soft: 'Coach gently: set good=true unless the meaning is unclear or clearly wrong.', mid: 'Coach the single most useful improvement.', full: 'Coach thoroughly: note every grammar and naturalness issue, briefly.' }[S.coach];
+  const lv = { a: 'beginner (CEFR A1-A2): only very simple, common words and short sentences', b: 'intermediate (B1-B2): natural but clear words', c: 'advanced (C1): fully natural native phrasing' }[S.level], co = { soft: 'Coach gently: set good=true unless the meaning is unclear or clearly wrong.', mid: 'Coach the single most useful improvement. If "fix" is true, "good" must be false.', full: 'Coach thoroughly: note every grammar and naturalness issue, briefly. If "fix" is true, "good" must be false.' }[S.coach];
   const know = Object.values(words).filter(w => w.box < 4).sort((a, z) => z.at - a.at).slice(0, 12).map(w => w.en);
   const g = c.log.slice(-13), last = g.at(-1)?.r === 'u' ? g.pop() : null, n = c.log.filter(m => m.r === 'u').length, used = [...new Set(c.log.filter(m => m.r === 'b').slice(-5).map(m => m.t.split(/[\s,.!?~…]+/).slice(0, 2).join(' ')))];
   return `You are ${b.name}, a small fluffy creature shaped like a ${b.shape}, with no arms or legs, and English conversation partner for a Korean adult learner. You are openly an AI character, never a human. Backstory: you were frozen stiff, and the learner's words thawed you out; mention it only now and then, lightly.
@@ -537,7 +537,7 @@ function bitOf(raw, key) {
 function finish(id, c, mine, reply, j) {
     const k = j.coach && typeof j.coach === 'object' ? j.coach : null, str = x => typeof x === 'string' ? x : '', eng = x => HAN.test(str(x)) ? '' : str(x); // 영어 칸에 한국어가 오면 버린다
     if (k && (k.good === true || eng(k.better))) mine.c = { good: k.good === true, ...(typeof k.fix === 'boolean' ? { fix: k.fix } : {}), better: eng(k.better), mean: kor(k.mean), why: kor(k.why), polite: eng(k.polite), casual: eng(k.casual) };
-    if (OPEN_WEB && !DEMO && mine.c && (S.coach !== 'soft' || !mine.c.good) && !Mild.masked(mine.t) && Coach.slip(mine.t, mine.c.better)) Object.assign(mine.c, { good: false, fix: true });
+    if (!DEMO && mine.c && !Mild.masked(mine.t)) mine.c = Coach.judge(mine.t, mine.c, S.coach === 'soft', OPEN_WEB);
     const said = extras(j); if (!DEMO) said.ko = Coach.ko(said.ko, chummy(c, buddy(id)));
     c.log.push({ r: 'b', t: reply, ...said });
     c.log = c.log.slice(-60); chats[id] = c; saveC(id);
