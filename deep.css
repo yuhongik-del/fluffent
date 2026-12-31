@@ -111,7 +111,7 @@
 .dp-better small{display:block;font-size:var(--t5);font-weight:650;color:var(--soft)}
 .dp-better b{font-size:var(--t3);font-weight:750;line-height:1.4}
 .dp-heard.now{background:color-mix(in srgb,var(--own) 9%,var(--paper));box-shadow:none}
-.dp-read1{display:grid;gap:18px;justify-items:start;align-content:center;min-height:min(440px,56dvh)}
+.dp-read1{display:grid;gap:18px;justify-items:start;align-content:center;min-height:min(440px,56svh)}
 .dp-read1 .dp-mine{font-size:var(--t2);font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--ink)}
 .dp-read1 .dp-out{min-height:0}
 .dp .oops{margin:32px 0 0;padding:0;text-align:center}

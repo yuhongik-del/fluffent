@@ -34,8 +34,9 @@
 --g1:46%;--g2:34%;--mate-pico:#8f6bff;--mate-zap:#c45cff;--lit:brightness(.9);--fixed:#d6187f;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23e6ecf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");--hue-zap:#ff9a62;--hue-earl:#5f95ff;--hue-momo:#a878ff;--hex-earl:var(--hue-earl);--hex-momo:var(--hue-momo)}
 @media(min-width:861px) and (max-height:860px){:root{--t1:min(4.2vw,54px)}}
 @media(min-width:861px) and (max-width:1100px){:root{--t1:36px}}
-@media(max-width:860px){:root{--t1:34px;--t2:25px;--t3:19px;--t4:16px;--r1:30px}}
-@media(max-width:860px) and (max-height:780px){:root{--t1:29px}}
+/* 폰은 스크롤하면 주소창이 접히며 화면 높이가 바뀐다. 내려가는 화면의 크기는 주소창이 보일 때의 높이(svh)에 맞춰 두어, 스크롤해도 그대로다.
+   dvh는 스크롤 없이 화면을 꽉 채우는 대화, 옷장, 이야기에만 쓴다. 높이로 나누는 @media도 같은 까닭으로 쓰지 않는다 */
+@media(max-width:860px){:root{--t1:clamp(29px,100svh - 751px,34px);--t2:25px;--t3:19px;--t4:16px;--r1:30px}}
 
 /* ── 바탕 ── */
 @font-face{font-family:"Wanted Sans";src:url(a/wanted.woff2) format("woff2");font-weight:400 1000;font-display:swap}
@@ -299,14 +300,14 @@ section.drill{--sn:35%}
   .two>div{padding:28px 26px}
 }
 @media(min-width:861px){
-  .meet:has(.join.lvl) .picks button{--w:min(26.2vw,54dvh,100dvh - 500px)}
+  .meet:has(.join.lvl) .picks button{--w:min(26.2vw,54svh,100svh - 500px)}
 }
 @media(max-width:860px){
 }
 
 /* ── 첫 만남 ── */
 .picks button:active{transform:scale(.97)}
-.meet{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:104px 0 0;position:relative;isolation:isolate;overflow:clip}
+.meet{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:104px 0 0;position:relative;isolation:isolate;overflow:clip}
 .intro{padding:0 40px;display:flex;align-items:end;gap:clamp(32px,5vw,80px)}
 .intro h1{font-size:var(--t1);letter-spacing:-.04em;line-height:1.08}
 .intro p{padding-top:12px;font-size:var(--t3);font-weight:500;color:var(--ink);line-height:1.5;max-width:20em}
@@ -315,7 +316,7 @@ section.drill{--sn:35%}
 .meet{--at:50% 78%;--at2:84% 60%}
 .line::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--aura);-webkit-mask:linear-gradient(#0000,#000 90px);mask:linear-gradient(#0000,#000 90px)}
 .picks{display:flex;justify-content:center}
-.picks button{position:relative;--w:min(26.2vw,54dvh);width:var(--w);flex:none;margin:0 calc(var(--w)*-.205);transition:transform .16s var(--out)}
+.picks button{position:relative;--w:min(26.2vw,54svh);width:var(--w);flex:none;margin:0 calc(var(--w)*-.205);transition:transform .16s var(--out)}
 .picks .p-puff{margin:0 calc(var(--w)*-.135)}
 .picks .p-zap{margin:0 calc(var(--w)*-.095)}
 .p-zap .ne{bottom:95%}
@@ -437,7 +438,7 @@ section.drill{--sn:35%}
 @media(min-width:861px){
 /* 첫 화면: 창이 낮으면 친구를 줄여서 말풍선이 제목을 가리지 않게. AI 버전은 수준 고르는 칸만큼 더 줄인다 */
   .intro p{max-width:27em;font-size:var(--t3)}
-  .picks button{--w:min(26.2vw,54dvh,100dvh - 446px)}
+  .picks button{--w:min(26.2vw,54svh,100svh - 446px)}
   .join.lvl{padding-block:16px}
 }
 @media(min-width:861px) and (max-height:860px){
@@ -464,7 +465,7 @@ section.drill{--sn:35%}
 
 /* ── 홈 ── */
 .page{overflow-x:clip;padding:84px 40px 72px;max-width:1440px;margin:auto}
-.two{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;min-height:min(600px,calc(100dvh - 226px))}
+.two{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;min-height:min(600px,calc(100svh - 226px))}
 .big1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:16px;align-items:center}
 .hd h1{font-size:var(--t1);letter-spacing:-.04em;line-height:1.12;margin-top:10px}
 .hd>p:where(:not(.kick,.goal,.oops,.tell2)),.big2>p:where(:not(.kick,.gap)){margin-top:14px;color:var(--soft);font-size:var(--t4)}
@@ -476,7 +477,7 @@ section.drill{--sn:35%}
 .big2 .host{position:absolute;z-index:0;right:-9%;bottom:-13%;width:min(84%,360px)}
 .with{align-items:center;display:grid;grid-template-columns:1fr auto;gap:14px 24px;margin-top:64px}
 .with h2{white-space:nowrap}
-.orb{position:relative;width:min(100%,calc(100dvh - 370px));margin:104px 0 0;aspect-ratio:1;justify-self:center}
+.orb{position:relative;width:min(100%,calc(100svh - 370px));margin:104px 0 0;aspect-ratio:1;justify-self:center}
 .orb .hit{position:absolute;left:7%;top:10%;width:86%}
 .say{position:absolute;z-index:3;left:50%;bottom:calc(100% - 10px);translate:-50% 0;width:max-content;max-width:300px;padding:12px 20px 13px;border-radius:var(--r2);background:var(--paper);font-size:var(--t4);font-weight:650;line-height:1.35;text-align:center;text-wrap:balance}
 .say small{display:block;font-weight:500;margin-top:2px;color:var(--soft)}
@@ -656,7 +657,7 @@ section.drill{--sn:35%}
   .h1home .write .orb,.h1home .fin .orb{margin-top:0}
 }
 @media(max-width:860px){
-  .h1home .goal{margin-top:16px}
+  .h1home .goal{margin-top:clamp(12px,100svh - 688px,16px)}
   .h1home .big1 .xl{margin-top:16px}
 /* 폰의 장면: 말풍선 자리, 친구 자리(.seat), 눈 언덕이 서로 다른 줄에 있다. 글자가 커지거나 화면이 작아지면 친구가 작아질 뿐 글자와 닿지 않는다.
    --d는 공의 지름(그림 상자의 절반), --k는 장신구까지 더한 키 */
@@ -668,7 +669,7 @@ section.drill{--sn:35%}
   .seat{--k:1.15;display:block;position:relative;container-type:size}
   :is(.seat,.h1home .orb .seat)>:is(.hit,.still,.bd){--d:min((100cqh - 46px)/var(--k),45cqw);position:absolute;inset:auto auto calc(34px - var(--d)*var(--sink,.63)) calc(50cqw - var(--d));width:calc(var(--d)*2)}
   .seat:has(>.bd.f-zap,>:is(.hit,.still) .f-zap){--k:1.27;--sink:.56}
-  .h1home .two{gap:0;margin:0 -20px;grid-template-rows:1fr auto;min-height:calc(100dvh - 126px - env(safe-area-inset-bottom))}
+  .h1home .two{gap:0;margin:0 -20px;grid-template-rows:1fr auto;min-height:calc(100svh - 126px - env(safe-area-inset-bottom))}
   .h1home .two>div.big1{display:grid;grid-template-rows:1fr auto;align-items:stretch;padding:0;border-radius:0;box-shadow:none;background:var(--snow1)}
   .h1home .orb{display:grid;grid-template:auto minmax(158px,1fr)/minmax(0,1fr);width:100%;margin:0;aspect-ratio:auto;touch-action:pan-y;transition:translate .2s var(--out)}
   .h1home .orb>.seat{grid-row:2}
@@ -697,9 +698,6 @@ section.drill{--sn:35%}
   .h1home .two>div.pick1{display:block}
   .h1home .write .orb,.h1home .fin .orb{margin-top:0}
 }
-@media(max-width:860px) and (max-height:700px){
-  .h1home .goal{margin-top:12px}
-}
 @media(max-width:860px){
   .h1home .hd>.mybub{margin-top:12px}
   .h1home .snug .say{margin:2px 10px 0;padding:7px 16px 8px;max-width:calc(100% - 20px);line-height:1.3}
@@ -720,7 +718,7 @@ section.drill{--sn:35%}
 .who{position:relative;border-radius:var(--r1);overflow:hidden;padding:32px;display:flex;flex-direction:column;align-items:flex-start;--at:50% 74%}
 .who h1 .word{height:50px;margin-bottom:16px}
 .who p{color:var(--soft);font-size:var(--t4);margin-top:6px}
-.who .hit{position:absolute;left:50%;transform:translateX(-50%);width:min(112%,52dvh);bottom:1%}
+.who .hit{position:absolute;left:50%;transform:translateX(-50%);width:min(112%,52svh);bottom:1%}
 .talk{display:flex;flex-direction:column;min-height:0;position:relative}
 .set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 10px}
 .set select{border-radius:99px;font-weight:650;font-size:var(--t5)}
@@ -762,7 +760,7 @@ section.drill{--sn:35%}
 .who p b{color:var(--ink);font-weight:700}
 .who .bars{margin:16px 0 8px}
 .who .pill{position:relative;z-index:2;font-size:var(--t5)}
-.w-momo .hit,.w-zap .hit{width:min(92%,52dvh)}
+.w-momo .hit,.w-zap .hit{width:min(92%,52svh)}
 .vibe{display:flex;gap:12px;align-items:center;align-self:center;max-width:460px;color:var(--soft);font-size:var(--t5);line-height:1.45;padding:4px 8px 10px;margin-top:auto}
 .vibe b{display:block;color:var(--ink)}
 .vibe .mark{width:54px;height:54px;flex:none}
@@ -887,8 +885,8 @@ section.drill{--sn:35%}
   .back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%;color:var(--ink)}
   .back svg{width:26px;height:26px;transform:rotate(90deg)}
 /* 대화: 친구가 눈 언덕 너머로 고개를 내밀고, 눈밭이 대화 자리가 된다. 첫 마디 전에는 조금 더 크게 맞이한다 */
-  .chat .who{--hh:clamp(118px,17dvh,146px);--d:calc((var(--hh) - 40px)/1.2);display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr);min-height:var(--hh);padding:8px 50px 34px calc(40px + var(--d)*1.52);align-items:center;row-gap:2px}
-  .fresh .who{--hh:clamp(124px,19dvh,162px)}
+  .chat .who{--hh:clamp(118px,17svh,146px);--d:calc((var(--hh) - 40px)/1.2);display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr);min-height:var(--hh);padding:8px 50px 34px calc(40px + var(--d)*1.52);align-items:center;row-gap:2px}
+  .fresh .who{--hh:clamp(124px,19svh,162px)}
   .kb .chat .who{--hh:96px}
   .chat .who:has(.f-zap){--d:calc((var(--hh) - 40px)/1.3);--sink:.56}
   .chat .who:has(.f-momo){--d:calc((var(--hh) - 40px)/1.45);--sink:.52;padding-left:calc(44px + var(--d)*1.7)}
@@ -947,7 +945,7 @@ section.drill{--sn:35%}
 .tone{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px}
 .sit button{display:block;width:100%;text-align:left;padding:11px 18px;border-radius:var(--r3);font-size:var(--t4);font-weight:650;color:var(--soft);transition:background-color .16s ease,color .16s ease}
 .sit button[aria-pressed=true]{background:var(--ice2);color:var(--ink)}
-.big{position:relative;min-height:min(640px,calc(100dvh - 250px));border-radius:var(--r1);background:var(--ice1);padding:44px 48px;display:flex;flex-direction:column;overflow:hidden}
+.big{position:relative;min-height:min(640px,calc(100svh - 250px));border-radius:var(--r1);background:var(--ice1);padding:44px 48px;display:flex;flex-direction:column;overflow:hidden}
 .to{font-size:var(--t4);font-weight:650;color:var(--soft)}
 .to b{color:var(--ink);font-weight:800}
 .sent{font-size:var(--t1);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin-top:16px;max-width:13em;text-wrap:balance;word-break:normal}
@@ -971,9 +969,9 @@ section.big{--at:84% 80%}
   .tone{grid-template-columns:minmax(0,1fr);gap:12px}
   .sit{display:flex;overflow:auto;gap:6px;margin:0 -20px;padding:0 40px 0 20px;scrollbar-width:none}
   .sit button{width:auto;flex:none;white-space:nowrap;padding:10px 16px;font-size:var(--t5);border-radius:99px}
-  .big{padding:22px 22px 20px;min-height:calc(100dvh - 330px);border-radius:var(--r2)}
+  .big{padding:22px 22px 20px;min-height:calc(100svh - 330px);border-radius:var(--r2)}
   .sent{font-size:var(--t1);min-height:3.4em;margin-top:8px}
-  .pal{position:relative;right:auto;bottom:auto;width:min(90%,32dvh);margin:-8% auto -10%}
+  .pal{position:relative;right:auto;bottom:auto;width:min(90%,32svh);margin:-8% auto -10%}
   .foot{width:100%;padding-top:8px}
   .tabs{overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:3px 40px 3px 20px}
   .tabs,.sit,.opens{mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
@@ -1025,7 +1023,7 @@ section.big{--at:84% 80%}
 .okay svg{width:20px;height:20px;stroke-width:3}
 .steps i{border-radius:50%;width:18px;height:18px;box-shadow:inset 0 0 0 3px var(--dot)}
 .steps .on{background:var(--ink);box-shadow:none}
-.drill{min-height:min(600px,calc(100dvh - 270px))}
+.drill{min-height:min(600px,calc(100svh - 270px))}
 .drill .to{color:var(--ink);font-size:var(--t2);letter-spacing:-.03em;line-height:1.3}
 .slots{font-size:var(--t1);line-height:1.24;max-width:15em;cursor:text;letter-spacing:-.02em;word-spacing:.25em;white-space:nowrap}
 .slots i,.slots u{font-style:normal;text-decoration:none;position:relative;display:inline-block;transition:color .12s ease}
@@ -1078,7 +1076,7 @@ section.big{--at:84% 80%}
 @media(max-width:860px){
   .slots{min-height:0;line-height:1.3;font-size:var(--t1b)}
 /* 친구가 눈 언덕 너머에서 우리말로 묻고, 답은 엄지가 닿는 눈밭에서 고른다 */
-  section.drill{display:grid;grid-template:auto auto auto auto 1fr/116px minmax(0,1fr);min-height:calc(100dvh - 268px);padding:16px 20px 20px;--at:22% 50%;--at2:86% 44%;background:var(--aura) 0 0/100% 260px no-repeat,var(--snow1)}
+  section.drill{display:grid;grid-template:auto auto auto auto 1fr/116px minmax(0,1fr);min-height:calc(100svh - 284px);padding:16px 20px 20px;--at:22% 50%;--at2:86% 44%;background:var(--aura) 0 0/100% 260px no-repeat,var(--snow1)}
   .drill::before{content:"";grid-area:3/1/-1/-1;margin:-34px -20px -20px;border-radius:var(--hill);z-index:1}
   .drill>:not(.pal,.steps,.to){position:relative;z-index:2;grid-column:1/-1}
   .drill .steps{grid-area:1/1/2/3;margin:0}
@@ -1103,7 +1101,7 @@ section.big{--at:84% 80%}
 .flash{max-width:660px;text-align:center}
 .flash .done{width:300px;margin:0 auto 10px}
 /* 복습 카드: 그 말투가 어울리는 친구가 옆에서 기다린다 */
-.card{width:100%;display:grid;margin:16px 0;min-height:min(440px,50dvh);border-radius:var(--r1);--at:84% 82%;position:relative;overflow:hidden;grid-template-columns:minmax(0,1fr) min(34%,300px);place-content:stretch;align-items:center;text-align:left;padding:36px 36px 36px 48px;gap:24px}
+.card{width:100%;display:grid;margin:16px 0;min-height:min(440px,50svh);border-radius:var(--r1);--at:84% 82%;position:relative;overflow:hidden;grid-template-columns:minmax(0,1fr) min(34%,300px);place-content:stretch;align-items:center;text-align:left;padding:36px 36px 36px 48px;gap:24px}
 .card .big{all:unset;font-size:var(--t2);font-weight:800;letter-spacing:-.03em;line-height:1.2}
 .card .ans{animation:pop .3s var(--out);font-size:var(--t3)}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1120,7 +1118,7 @@ section.big{--at:84% 80%}
 @media(max-width:860px){
   .grade .btn{font-size:var(--t4);min-height:76px}
   .card{--at:50% 84%;grid-template-columns:minmax(0,1fr);text-align:center;padding:30px 22px 18px;gap:8px}
-  .cp{width:min(52%,22dvh);justify-self:center}
+  .cp{width:min(52%,22svh);justify-self:center}
 }
 
 /* ── 성장과 내 캐릭터 ── */
@@ -1133,7 +1131,7 @@ section.big{--at:84% 80%}
 .gh h1{font-size:var(--t1);letter-spacing:-.04em;line-height:1.1}
 .gh p{color:var(--soft);max-width:24em;font-size:var(--t4);margin-top:14px}
 /* 성장: 지금까지 만난 친구들의 색이 내 발밑에 모인다 */
-.plate{grid-column:2;grid-row:1/3;width:min(100%,600px,calc(100dvh - 280px));justify-self:end;align-self:center;position:relative;isolation:isolate}
+.plate{grid-column:2;grid-row:1/3;width:min(100%,600px,calc(100svh - 280px));justify-self:end;align-self:center;position:relative;isolation:isolate}
 .named{display:flex;align-items:center;justify-content:center;gap:22px;min-height:52px}
 .named .word{height:38px;margin-bottom:8px}
 .said{align-self:start}
@@ -1161,7 +1159,7 @@ section.big{--at:84% 80%}
 .crew button{text-align:center;display:grid;justify-items:center;padding-bottom:22px}
 .crew .word{height:28px}
 .crew small{margin-top:12px;font-size:var(--t4);color:var(--ink)}
-.every{list-style:none;margin:12px -10px 0;padding:0;max-height:min(56dvh,520px);overflow-y:auto}
+.every{list-style:none;margin:12px -10px 0;padding:0;max-height:min(56svh,520px);overflow-y:auto}
 .every button{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r2)}
 .every b{display:block;font-weight:650;line-height:1.35;word-break:normal}
 .every .mark{width:42px;height:42px}
@@ -1210,7 +1208,7 @@ section.big{--at:84% 80%}
   .gh h1{font-size:var(--t1)}
   .gh br{display:none}
   .gh p{font-size:var(--t4);margin-top:8px}
-  .plate{grid-column:1;grid-row:auto;justify-self:center;width:min(94%,40dvh);margin:-4px 0 8px}
+  .plate{grid-column:1;grid-row:auto;justify-self:center;width:min(94%,40svh);margin:-4px 0 8px}
   .plate .doll{margin-bottom:-12%}
   #one{min-height:112px}
   .line1{font-size:var(--t2)}
@@ -1224,7 +1222,7 @@ section.big{--at:84% 80%}
   .shelf button{width:100px}
   .opts{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
   .opts button{width:auto}
-  #doll{width:min(260px,28dvh)}
+  #doll{width:min(260px,28svh)}
   .named .word{height:30px}
   .named{gap:16px}
   .lately{grid-template-columns:minmax(0,1fr)}
