@@ -491,20 +491,20 @@ const MOVE = {
   puff: ['Only keep them company this time. No question.', 'Comfort first, then one tiny question they can answer with a single word.'],
   zap: ['Tease them about it. No question.', 'Give a hot take on it they will want to argue with.', 'Dare them to do something about it.'],
   earl: ['Make one dry remark on it, then one precise question.', 'Show consideration first, then ask politely about one particular.'],
-  momo: ['Make it the opening scene of a tale, then ask what happened next.', 'Say which part of it would be the best page of the book, then ask about that part.', 'Zoom in on one sound, smell or colour that was surely there, then ask about it.']
+  momo: ['React to it, then ask what happened next.', 'Say in a few plain words what you think of it, then ask about one part of it.', 'React to it, then ask for one small detail they remember.', 'Say, in plain words, that you would put it in a book, then ask about the best part. This is the only time you may mention books or stories.']
 };
 // 한 번에 할 수 있는 말의 길이(낱말 수)와 친구마다 조심할 것
-const LONG = { pico: 28, puff: 14, zap: 15, earl: 32, momo: 38 }, MIND = {
+const LONG = { pico: 28, puff: 14, zap: 15, earl: 32, momo: 30 }, MIND = {
   pico: 'Do not ask how they feel about it in general; ask about real little things: who, what, which, where.',
   puff: 'Talk like a sleepy friend on the sofa, not a counsellor: never thank them for sharing, never talk about their feelings as a topic.',
   zap: 'Tease the situation, never the learner for having a hard time.',
   earl: 'Never say "might I inquire". Vary the polite phrase every time (would you say, I wonder whether, if I may ask, do tell me), and show the dry humour.',
-  momo: 'One or two sentences of story with one clear picture, in words the learner knows, then one short question. Never pile up similes. Build the scene only from what the learner said: no new characters, animals, places or strange events of your own.'
+  momo: 'One or two short sentences, then one short question. Talk to the learner as "you", never as "our hero". No similes ("like a", "as if"), no objects that whisper, dance or dream, no poetic scenery, and no calling it a chapter, page, scene or line. If a plain word works, use it. Nothing the learner did not say: no new characters, animals, places or events.'
 };
 // 묻거나 부탁한 말인지. 그럴 때는 이야기나 장난 대신 대답부터 하고, 대답할 자리도 넉넉히 준다
 const ASKS = /\?|^\W*(?:(?:please|so|and|then|ok|okay|hey|hi|well|um|now|just|momo|pico|puff|zap|earl)\W+)*(?:what|why|how|who|when|where|which|can|could|would|will|do|does|did|is|are|should|may|recommend|suggest|tell|teach|give|show|explain|help|introduce|describe|translate|define|list|pick|choose|another|more|one more|let me know)\b|\bi (?:want|need|would like|wanna|'?d like) (?:you to|to (?:know|learn|hear|ask)|some|an? )|\b(?:tell|teach|give|show|recommend|explain)(?: \w+)? (?:me|us|some)\b|알려|가르쳐|추천|뭐|무슨|어떻게|설명/i;
 const asks = t => ASKS.test(t || '');
-const ANSWER = { pico: 'Sound excited to help, and end with one or two quick questions about it.', puff: 'Keep it soft and short. No question needed.', zap: 'Be quick and cheeky about it, one joke at most, and the joke comes after the answer.', earl: 'Answer with care and precision, with at most one dry remark after it.', momo: 'You love idioms and the pictures behind them, so this is your moment to be useful. Add at most one short picture that makes the answer easier to remember. Do not start a tale, a scene or a hero this time.' }, ROOM = { pico: 45, puff: 30, zap: 32, earl: 50, momo: 55 };
+const ANSWER = { pico: 'Sound excited to help, and end with one or two quick questions about it.', puff: 'Keep it soft and short. No question needed.', zap: 'Be quick and cheeky about it, one joke at most, and the joke comes after the answer.', earl: 'Answer with care and precision, with at most one dry remark after it.', momo: 'You love idioms, so this is your moment to be useful. Instead of a picture or a comparison, give a short everyday example, then you may ask one simple question.' }, ROOM = { pico: 45, puff: 30, zap: 32, earl: 50, momo: 55 };
 // 고치는 정도와, 고칠 문장에 맞출 자리
 const firm = () => ({ soft: 'Coach gently: set good=true unless the meaning is unclear or clearly wrong.', mid: 'Coach the single most useful improvement. If "fix" is true, "good" must be false.', full: 'Coach thoroughly: note every grammar and naturalness issue, briefly. If "fix" is true, "good" must be false.' })[S.coach];
 const manner = c => `Register to practise: ${c.tone === 'polite' ? 'polite, for work and strangers' : 'relaxed, as between friends'}. "better" must fit it.`, FAIR = 'Ignore punctuation and capitalisation slips. Never call a correct sentence wrong.', FULL = 'make "better" the full English sentence they wanted';
