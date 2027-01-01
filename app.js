@@ -209,7 +209,7 @@ document.addEventListener('keydown', e => {
 function wide(fn) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; fn(); } }); }
 
 // 폰에서 키보드가 올라오면 남은 자리에 대화를 맞춘다. 두 손가락으로 확대했을 때는 건드리지 않는다
-const vv = window.visualViewport, fitKeys = e => { if (vv.scale > 1.05) return; const kb = innerWidth < 861 && innerHeight - vv.height > 120, r = document.documentElement; r.classList.toggle('kb', kb); r.style.setProperty('--vh', kb ? vv.height + 'px' : ''); r.style.setProperty('--vt', kb ? vv.offsetTop + 'px' : ''); if (kb && e.type === 'resize' && view === 'chat' && $('#log')) rest(); };
+const vv = window.visualViewport, fitKeys = e => { if (vv.scale > 1.05) return; const kb = innerWidth < 861 && innerHeight - vv.height > 120, r = document.documentElement; r.classList.toggle('kb', kb); r.style.setProperty('--vh', kb ? vv.height + 'px' : ''); r.style.setProperty('--vt', kb ? vv.offsetTop + 'px' : ''); if (kb && e.type === 'resize' && $('#log')) view === 'chat' ? rest() : $('#log').scrollTop = 1e6; };
 if (vv) { vv.addEventListener('resize', fitKeys); vv.addEventListener('scroll', fitKeys); }
 
 // ---------- 첫 만남
@@ -219,15 +219,16 @@ function vMeet() {
   const line = b => `<span class="ne" lang="en"><small class="if" lang="ko">“I’m tired.”라고 하면</small>${b.tired[0]}<small lang="ko">${b.tired[1]}</small></span>`;
   main.innerHTML = `<div class="meet"><div class="intro"><h1>얼어붙은 영어,<br>포근하게 녹이기</h1><p><span class="wide">똑같이 <b lang="en">“I’m tired.”</b>라고 해도 대답이 다 달라요. 취향에 맞는 친구를 골라 </span>세 마디만 나누면 얼음이 녹아요.${OOPS.replace(/^<p|p>$/g, m => m.replace('p', 'span'))}</p></div>
     <div class="line"><i class="fall" aria-hidden="true"></i><div class="solo look" aria-hidden="true"></div><div class="picks" role="radiogroup" aria-label="친구 고르기">${BUDDIES.map(b => `<button type="button" role="radio" class="p-${b.id} look" data-b="${b.id}" aria-checked="false" aria-label="${b.name}, ${b.type}. ${b.want}">${line(b)}${face(b, 1)}<span class="cap"><i style="background:${Brand.hue(b.id)}"></i>${b.tag}</span></button>`).join('')}</div></div>
-    <form class="join${DEMO ? '' : ' lvl'}"><h2></h2><div class="soon"><span aria-hidden="true"></span><small>녹으면 <br>이런 모습</small></div><p id="about"></p><div id="bars"></div><fieldset ${DEMO ? 'hidden' : ''}><legend>내 영어는</legend><div class="seg" role="radiogroup" aria-label="내 영어 수준">${LEVELS.map(l => `<button type="button" role="radio" data-l="${l[0]}" aria-label="${l[1]}, ${l[2]}">${l[1]}</button>`).join('')}</div></fieldset><button class="btn" id="go"></button></form></div>`;
-  const text = () => { const b = buddy(pick.buddy); $('.join h2').innerHTML = Brand.word(b.id); $('#about').innerHTML = `<b>${b.type}</b><br>${b.want} 잘 맞아요.`; $('#bars').innerHTML = bars(b); $('#go').textContent = b.name + ko(b) + ' 시작하기'; $$('[data-l]').forEach(x => x.setAttribute('aria-checked', x.dataset.l === pick.level)); };
+    <form class="join"><h2></h2><div class="soon"><span aria-hidden="true"></span><small>녹으면 <br>이런 모습</small></div><p id="about"></p><div id="bars"></div><button class="btn" id="go"></button></form></div>`;
+  const text = () => { const b = buddy(pick.buddy); $('.join h2').innerHTML = Brand.word(b.id); $('#about').innerHTML = `<b>${b.type}</b><br>${b.want} 잘 맞아요.`; $('#bars').innerHTML = bars(b); $('#go').textContent = b.name + ko(b) + ' 시작하기'; };
   const show = () => { const b = buddy(pick.buddy); $$('[data-b]').forEach(x => x.setAttribute('aria-checked', x.dataset.b === b.id)); $('.solo').innerHTML = `${line(b)}<span class="seat">${face(b, 1)}</span>`; $('.soon span').innerHTML = face(b); };
   text(); show(); // 고를 때는 모두 얼어 있고, 녹은 모습은 작게만 보여준다
-  main.onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('[data-l]'); if (b) { pick.buddy = b.dataset.b; show(); } if (l) pick.level = l.dataset.l; if (b || l) text(); };
+  main.onclick = e => { const b = e.target.closest('[data-b]'); if (b) { pick.buddy = b.dataset.b; show(); text(); } };
   swipe($('.solo'), d => { const i = BUDDIES.findIndex(x => x.id === pick.buddy); pick.buddy = BUDDIES[(i + d + BUDDIES.length) % BUDDIES.length].id; show(); text(); Motion.from($('.solo .bd'), d); });
   const { chosen } = pick; delete pick.chosen; // 이야기에서 이미 고른 친구는 저절로 바꾸지 않는다
   if (!chosen) Motion.lap(BUDDIES.map(b => b.id), id => { pick.buddy = id; show(); text(); });
-  $('.join').onsubmit = e => { e.preventDefault(); Object.assign(S, pick); saveS(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
+  const done = to => { Object.assign(S, pick); saveS(); if (location.hash === '#' + to || to === 'home' && !location.hash) route(); else location.hash = to; };
+  $('.join').onsubmit = e => { e.preventDefault(); if (DEMO) return done('home'); first.ask(buddy(pick.buddy), { choose(l) { pick.level = l; done(l === 'a' ? 'try' : 'home'); }, back() { pick.chosen = true; vMeet(); scrollTo(0, 0); $('#go').focus({ preventScroll: true }); } }); }; // 천천히 하고 싶은 사람은 연습부터
 }
 
 // ---------- 홈
@@ -413,7 +414,7 @@ function vChat() {
     if (q('#demore')) { c.log = [opener(c, b)]; saveC(S.buddy); openAt = -1; log(); return; }
     if (x = q('.pals5 [data-b]')) { if (x.dataset.b === S.buddy) return; meet1(x.dataset.b); $(`[data-b="${S.buddy}"]`).focus({ preventScroll: true }); }
     else if (x = q('[data-s]')) { const s = starts(), old = s[started], v = ta.value.trim(), plain = !v || v === old?.en; started = +x.dataset.s; note = ''; const y = $('.opens').scrollLeft; aid(); $('.opens').scrollLeft = y; if (s[started].whole) setSay(s[started].en, false); else if (plain) setSay(s[started].en + ' '); else ta.focus(); } // 통째로 건넨 문장은 자판을 올리지 않는다
-    else if (q('[data-ease]')) { S.level = soft() ? 'b' : 'a'; saveS(); draft = ''; vChat(); $('[data-ease]')?.focus({ preventScroll: true }); toast(`${LEVELS.find(l => l[0] === S.level)[1]}으로 바꿨어요. 설정에서 언제든 바꿀 수 있어요.`); }
+    else if (q('[data-ease]')) { S.level = soft() ? 'b' : 'a'; saveS(); draft = ''; vChat(); $('[data-ease]')?.focus({ preventScroll: true }); toast(`‘${LEVELS.find(l => l[0] === S.level)[1]}’로 바꿨어요. 설정에서 언제든 바꿀 수 있어요.`); }
     else if (q('[data-show]')) { help = { en: starts()[started].full }; aid(); ta.focus(); }
     else if (x = q('[data-near]')) { const k = help.list[+x.dataset.near]; help = { en: k.en, msg: `“${esc(k.ko)}”, 영어로는 이렇게 말해요` }; setSay(''); aid(); }
     else if (q('[data-close]')) { help = null; retryOf = null; aid(); if (!$('.type').hidden) ta.focus(); }
@@ -697,7 +698,7 @@ async function ask() {
   }
 }
 function options() {
-  pop.innerHTML = `<h2 id="popt">대화 설정</h2><fieldset class="phone"><legend>친구</legend><div class="pals5">${BUDDIES.map(x => `<button aria-pressed="${x.id === S.buddy}" aria-label="${x.name}, ${x.tag}" data-pal="${x.id}">${badge(x.id)}</button>`).join('')}</div></fieldset><fieldset class="phone"><legend>상황</legend><select id="pscene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === chat().scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select></fieldset><fieldset><legend>연습할 말투</legend><div class="row">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button class="tab" data-pt="${t[0]}" aria-pressed="${chat().tone === t[0]}">${t[1]}</button>`).join('')}</div><p class="s">친구와 상황에 맞춰 저절로 골라져요.</p></fieldset>${DEMO ? '' : `<div class="also"><p class="s">영어 수준(${LEVELS.find(x => x[0] === S.level)[1]})과 코칭 강도(${COACH.find(x => x[0] === S.coach)[1]})는 모든 대화에 똑같이 적용돼요.</p><button class="pill mild" data-set>설정에서 바꾸기</button></div>`}<div class="row"><button class="btn" data-x>다 됐어요</button><button class="btn q" data-new>대화 새로 시작</button></div>`;
+  pop.innerHTML = `<h2 id="popt">대화 설정</h2><fieldset class="phone"><legend>친구</legend><div class="pals5">${BUDDIES.map(x => `<button aria-pressed="${x.id === S.buddy}" aria-label="${x.name}, ${x.tag}" data-pal="${x.id}">${badge(x.id)}</button>`).join('')}</div></fieldset><fieldset class="phone"><legend>상황</legend><select id="pscene" aria-label="상황">${SCENES.map(s => `<option value="${s.id}" ${s.id === chat().scene ? 'selected' : ''}>${s.name}</option>`).join('')}</select></fieldset><fieldset><legend>연습할 말투</legend><div class="row">${[['polite', '예의 있게'], ['casual', '편하게']].map(t => `<button class="tab" data-pt="${t[0]}" aria-pressed="${chat().tone === t[0]}">${t[1]}</button>`).join('')}</div><p class="s">친구와 상황에 맞춰 저절로 골라져요.</p></fieldset>${DEMO ? '' : `<div class="also"><p class="s">이야기하는 방법(${LEVELS.find(x => x[0] === S.level)[1]})과 코칭 강도(${COACH.find(x => x[0] === S.coach)[1]})는 모든 대화에 똑같이 적용돼요.</p><button class="pill mild" data-set>설정에서 바꾸기</button></div>`}<div class="row"><button class="btn" data-x>다 됐어요</button><button class="btn q" data-new>대화 새로 시작</button></div>`;
   $('#pscene').onchange = e => { pop.close(); setScene(e.target.value); };
   pop.onclick = e => { const t = e.target, pal = t.closest('[data-pal]'); if (pal) { pop.close(); if (pal.dataset.pal !== S.buddy) meet1(pal.dataset.pal); } else if (t.dataset.pt) { setTone(t.dataset.pt); options(); } else if ('set' in t.dataset) { pop.close(); location.hash = 'settings'; } else if ('x' in t.dataset) pop.close(); else if ('new' in t.dataset) { ctl?.abort(); const c = chat(), old = c.log; c.log = [opener(c, buddy())]; saveC(S.buddy); pop.close(); vChat(); toast('새 대화를 시작했어요.', '되돌리기', () => { c.log = old; saveC(S.buddy); if (view === 'chat') vChat(); }); } };
   if (!pop.open) pop.showModal();
@@ -819,10 +820,10 @@ function every(ds, go) {
 
 // ---------- 설정: 어디서나 똑같이 적용되는 것과 알아둘 것. 지금 대화에만 해당하는 친구, 상황, 말투는 대화 설정에 둔다
 function vSettings() {
-  const pick = (id, name, list, now, note) => `<div class="opt1"><div><h3>${name}</h3><p>${note}</p></div><div class="seg" role="radiogroup" aria-label="${name}">${list.map(x => `<button role="radio" data-${id}="${x[0]}" aria-checked="${now === x[0]}">${x[1]}</button>`).join('')}</div></div>`;
-  const lv = () => `${LEVELS.find(x => x[0] === S.level)[2]}. 친구들이 이 수준에 맞춰 말해요.`, co = () => `${COACH.find(x => x[0] === S.coach)[2]} 알려줘요.`, hw = () => how() === 'type' ? '자판으로 한 글자씩 쳐요.' : '다음에 올 말을 보기에서 골라요.', facts = L => `<dl>${L.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
+  const pick = (id, name, list, now, note) => `<div class="opt1"><div><h3>${name}</h3><p>${note}</p></div><div class="seg s-${id}" role="radiogroup" aria-label="${name}">${list.map(x => `<button role="radio" data-${id}="${x[0]}" aria-checked="${now === x[0]}">${x[1]}</button>`).join('')}</div></div>`;
+  const lv = () => `친구가 ${LEVELS.find(x => x[0] === S.level)[2]}.`, co = () => `${COACH.find(x => x[0] === S.coach)[2]} 알려줘요.`, hw = () => how() === 'type' ? '자판으로 한 글자씩 쳐요.' : '다음에 올 말을 보기에서 골라요.', facts = L => `<dl>${L.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
   main.innerHTML = `<div class="page sets"><h1>설정</h1><div>
-  <section><h2>영어 연습</h2>${DEMO ? '' : pick('lv', '내 영어 수준', LEVELS, S.level, lv()) + pick('co', '코칭 강도', COACH, S.coach, co())}${pick('how', '문장 잇기 방법', [['type', '직접 치기'], ['pick', '골라 넣기']], how(), hw())}</section>
+  <section><h2>영어 연습</h2>${DEMO ? '' : pick('lv', '이야기하는 방법', LEVELS, S.level, lv()) + pick('co', '코칭 강도', COACH, S.coach, co())}${pick('how', '문장 잇기 방법', [['type', '직접 치기'], ['pick', '골라 넣기']], how(), hw())}${DEMO ? '' : '<div class="opt1"><div><h3>대화 연습</h3><p>눌러서 보내기, 단어 바꾸기, 한국어로 쓰기를 1분쯤 연습해요.</p></div><a class="btn q" href="#try">연습하기</a></div>'}</section>
   <section><h2>화면</h2>${pick('sky', '화면 밝기', [['auto', '기기 설정대로'], ['day', '낮'], ['night', '밤']], Sky.get(), '밤에는 화면이 어두워져서 눈이 편해요. 이 기기에만 적용돼요.')}</section>
   <section><h2>쉬어도 괜찮아요</h2>${facts([[`${CHILLY}일이면 춥고, ${FREEZE}일이면 얼어요`, '추워하거나 언 친구에게 건넨 첫마디는 얼음을 녹이는 데 쓰여서, 옷 선물에는 세지 않아요.'], ['한 마디면 다시 녹아요', '얼음 속에 품은 말을 쓰면 그 말도 옷 선물에 세어줘요. 다른 말도 괜찮아요.'], ['얻은 건 그대로 있어요', '받은 옷과 건넨 말은 사라지지 않아요. 문장 잇기 다섯 문장이면 온기가 하루 늘어요.']])}</section>
   ${OPEN_WEB ? '<section><h2>의견과 문의</h2><div class="opt1"><div><h3>써보니 어땠나요?</h3><p>헷갈린 곳이나 이상한 영어, 궁금한 점을 메일로 알려주세요.</p></div><button class="btn q" data-tell>메일 쓰기</button></div></section>' : ''}
@@ -848,7 +849,7 @@ function tellUs() {
 }
 function wipe() {
   const W = Object.keys(words).length;
-  pop.innerHTML = `<h2 id="popt">기록을 모두 지울까요?</h2><p>되돌릴 수 없어요. 아래 기록이 모두 사라져요.</p><ul class="lose"><li>건넨 말 ${S.dots.length}마디와 친구들과 나눈 대화</li><li>표현장에 모은 표현 ${W}개</li><li>내 캐릭터의 이름과 모은 옷</li><li>영어 수준과 코칭 강도 설정</li></ul><p class="bad" role="alert"></p><div class="row"><button class="btn" data-x autofocus>그대로 두기</button><button class="btn q" data-yes>모두 지우기</button></div>`;
+  pop.innerHTML = `<h2 id="popt">기록을 모두 지울까요?</h2><p>되돌릴 수 없어요. 아래 기록이 모두 사라져요.</p><ul class="lose"><li>건넨 말 ${S.dots.length}마디와 친구들과 나눈 대화</li><li>표현장에 모은 표현 ${W}개</li><li>내 캐릭터의 이름과 모은 옷</li><li>이야기하는 방법과 코칭 강도 설정</li></ul><p class="bad" role="alert"></p><div class="row"><button class="btn" data-x autofocus>그대로 두기</button><button class="btn q" data-yes>모두 지우기</button></div>`;
   pop.onclick = async e => {
     if (e.target.closest('[data-x]')) return pop.close(); const b = e.target.closest('[data-yes]'); if (!b || b.disabled) return;
     b.disabled = true; b.textContent = '지우는 중'; const ok = await erase(); if (ok) { pop.close(); history.replaceState(null, '', '#home'); route(); toast('기록을 모두 지웠어요.'); return; }
@@ -949,14 +950,15 @@ function moved(first) {
 
 // ---------- 길 찾기
 let view = '';
-const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', closet: '내 캐릭터', settings: '설정', story: '친구들 이야기', meet: '친구 고르기' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a, #gear').forEach(a => a.removeAttribute('aria-current')); } };
-const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, closet: Closet.page, settings: vSettings, practice: vPractice, why: vWhy };
+const first = First({ $, main, buddy, ko, esc, norm, IC, HAN, KOBTN, sayBtn, stage, show3D, paintMe });
+const TITLE = { home: '홈', chat: '대화', why: '깊은 코칭', practice: '문장 잇기', words: '표현장', review: '복습', growth: '성장', closet: '내 캐릭터', settings: '설정', story: '친구들 이야기', meet: '친구 고르기', try: '대화 연습' }, named = v => { document.title = `${TITLE[v]} | Fluffent 영어 친구`; $('#tale').toggleAttribute('aria-current', v === 'story'); if (v === 'story') { $('#tale').setAttribute('aria-current', 'page'); $$('#nav a, #gear').forEach(a => a.removeAttribute('aria-current')); } };
+const V = { home: vHome, chat: vChat, words: vWords, review: vReview, growth: vGrowth, closet: Closet.page, settings: vSettings, practice: vPractice, why: vWhy, ...(DEMO ? {} : { try: first.open }) };
 function route() {
   if (pop.open) pop.close(); hush(); Deep.stop(); main.onclick = main.onkeydown = null; $('#nav').hidden = !S.buddy;
   if (typeof Story !== 'undefined' && (location.hash === '#story' || !S.buddy && !S.told)) { view = 'story'; document.body.className = 'v-story' + (S.buddy ? ' seen' : ''); $('#nav').hidden = !S.buddy; named(view); paintCount(); scrollTo(0, 0); Story.open(main, { ga, bars, pick: S.buddy, exit(id, chosen) { S.told = 1; if (chosen === true) S.tried = 1; saveS(); if (!S.buddy) pick = { level: DEMO ? 'b' : 'a', coach: 'mid', ...pick, buddy: id, chosen }; if (location.hash === '#story') location.hash = 'home'; else route(); } }); return; }
   if (!S.buddy) { view = 'meet'; document.body.className = 'v-meet'; named(view); paintCount(); vMeet(); Motion.enter('meet'); return; }
   view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; if (view === 'why' && !deep1) view = 'chat'; if (view !== 'chat' && view !== 'why') backTo = null;
-  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'practice', why: 'chat', growth: 'closet', words: 'practice' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#nav a, #gear').forEach(a => a.hash === '#' + ({ review: 'practice', why: 'chat', try: 'chat', growth: 'closet', words: 'practice' }[view] || view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   main.oninput = main.onmousedown = null; document.body.className = 'v-' + view; named(view); paintCount(); V[view](); scrollTo(0, 0); Motion.enter(view);
   if (view === 'chat' && backTo) { const i = chat().log.indexOf(backTo); backTo = null; if (i >= 0) { openAt = i > chat().log.length - 3 ? -1 : i; swap(i); $(`[data-i="${i}"]`).scrollIntoView({ block: 'nearest' }); $(`[data-deep="${i}"]`)?.focus({ preventScroll: true }); below(); } } // 보던 말로 돌아온다
 }

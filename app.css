@@ -823,6 +823,14 @@ section.drill{--sn:35%}
 /* 초급: 통째로 보낼 수 있는 문장은 옆으로 숨기지 않고 모두 보여준다 */
 .start.whole>p{min-height:44px}
 .start.whole .opens{flex-wrap:wrap;overflow:visible;padding-right:4px;mask-image:none}
+/* 대화 연습: 지금 할 일을 또렷하게, 누를 차례인 버튼에는 테두리를 */
+.start:is(.guide,.ended)>p:first-child{font-size:var(--t4);font-weight:700;line-height:1.4}
+.guide .en{font-size:var(--t3);font-weight:700;letter-spacing:-.02em;padding:2px 4px 6px}
+.ended{padding-top:14px}
+.ended>p{padding-bottom:12px}
+.ended .btn{width:100%;min-height:56px}
+.type .btn.cue{outline:3px solid var(--hue);outline-offset:3px}
+.type[hidden]{display:none}
 .who .fit{margin:0;min-height:48px}
 .v-chat #toast{top:84px;bottom:auto}
 .fit>*{display:block}
@@ -1311,4 +1319,9 @@ html:not(.go) .alive .bd .in{transform:none}
   .chips{display:none!important}
   .puffs i:first-child{opacity:.9;transform:translate(26px,-8px)}
   .mend canvas{animation:none}
+}
+
+@media(max-width:860px){
+  .opt1 .seg.s-lv{flex-direction:column;border-radius:var(--r2)}
+  .opt1 .s-lv button{border-radius:var(--r3)}
 }

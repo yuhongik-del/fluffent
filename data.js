@@ -8,14 +8,14 @@ const BUDDIES = [
 ];
 // 초급에게 건네는 쉬운 첫마디와, 눌러서 그대로 보낼 수 있는 대답
 const EASY = {
-  pico: { hi: ["Hi hi! How are you today?", "안녕 안녕! 오늘 기분 어때?"], starts: [["I'm good!", "좋아!"], ["I'm a little tired.", "조금 피곤해"], ["I'm hungry!", "배고파!"]] },
+  pico: { hi: ["Yay, you're here! Are you hungry?", "와, 왔구나! 배고파?"], starts: [["Yes, I'm hungry!", "응, 배고파!"], ["No, I'm full.", "아니, 배불러"], ["A little.", "조금"]] },
   puff: { hi: ["Hi. Did you sleep well?", "안녕~ 잘 잤어?"], starts: [["Yes, I slept well.", "응, 잘 잤어"], ["No, I'm sleepy.", "아니, 졸려"], ["Only a little.", "조금밖에 못 잤어"]] },
-  zap: { hi: ["Yo! What's up?", "야! 뭐 해?"], starts: [["Not much.", "별거 없어"], ["I'm at home.", "나 집이야"], ["I'm bored.", "심심해"]] },
-  earl: { hi: ["Good day. How are you today?", "안녕하십니까. 오늘은 어떠십니까?"], starts: [["I'm very well, thank you.", "아주 좋아요, 고마워요"], ["I'm a little busy today.", "오늘은 조금 바빠요"], ["It's nice to meet you.", "만나서 반가워요"]] },
+  zap: { hi: ["Yo! Are you at home?", "야! 너 집이야?"], starts: [["Yes, I'm at home.", "응, 집이야"], ["No, I'm outside.", "아니, 밖이야"], ["I'm on the bus.", "버스 타고 있어"]] },
+  earl: { hi: ["Good day. Are you busy today?", "안녕하십니까. 오늘 바쁘십니까?"], starts: [["Yes, I'm a little busy.", "네, 조금 바빠요"], ["No, I have time today.", "아니요, 오늘은 시간이 있어요"], ["It's nice to meet you.", "만나서 반가워요"]] },
   momo: { hi: ["Hello. How is the sky today?", "안녕. 오늘 하늘은 어때?"], starts: [["It's sunny.", "맑아"], ["It's cloudy.", "흐려"], ["It's raining.", "비가 와"]] }
 };
 const ANYWAY = [['How about you?', '어떠세요?', '너는 어때?'], ["I don't know.", '잘 모르겠어요', '잘 모르겠어'], ['Tell me more.', '더 이야기해 주세요', '더 이야기해 줘']]; // 어떤 말 뒤에도 쓸 수 있는 대답
-const LEVELS = [['a', '초급', '짧은 문장도 어려워요'], ['b', '중급', '할 말은 하는데 어색해요'], ['c', '고급', '더 자연스럽고 싶어요']];
+const LEVELS = [['a', '인사부터 천천히', '쉽고 짧게 말하고, 고를 문장도 건네줘요'], ['b', '짧은 말로 편하게', '평소처럼 말하고, 막히면 첫머리를 건네줘요'], ['c', '하고 싶은 말 마음껏', '더 다양한 표현으로 이야기해요']]; // 등급 대신 원하는 방식을 묻는다. 안에서는 차례로 초급, 중급, 고급
 const COACH = [['soft', '살살', '뜻이 안 통할 때만'], ['mid', '보통', '어색한 곳을 하나씩'], ['full', '꼼꼼히', '작은 것까지 전부']];
 const SCENES = [
   { id: 'free', name: '자유 대화', tone: 'casual', set: 'Open conversation about the learner\'s day and interests.' },
