@@ -23,7 +23,7 @@ async function coach() {
     if (!sample) throw { code: 'none' };
     const d = await sample.json(PROMPT.split('{{CTX}}').join(api.ctx).split('{{SAY}}').join(JSON.stringify(api.m.t)), { signal: my.signal, cache: false }), k = toCase(api.m.t, d);
     if (busy !== my) return; if (!k) throw {}; busy = null; api.m.deep = { d: slim(d) }; api.save(); c = k; at = 'coach'; draw(true);
-  } catch (e) { if (busy !== my) return; busy = null; fail = e?.code === 'none' ? '지금은 AI를 쓸 수 없어요. claude.ai에 로그인하고 열었는지 확인해주세요.' : FAIL[e?.code] || '이번에는 코칭을 받지 못했어요. 한 번 더 눌러보세요.'; draw(true); $('[data-retry]')?.focus({ preventScroll: true }); }
+  } catch (e) { if (busy !== my) return; busy = null; fail = e?.code === 'none' ? '지금은 AI를 쓸 수 없어요. claude.ai에 로그인하고 열었는지 확인해주세요.' : api.full?.(e) || FAIL[e?.code] || '이번에는 코칭을 받지 못했어요. 한 번 더 눌러보세요.'; draw(true); $('[data-retry]')?.focus({ preventScroll: true }); }
   finally { clearInterval(tick); }
 }
 // ---------- 움직임: 설명을 돕는 것만. 버튼은 처음부터 누를 수 있고, 움직임 줄이기를 켜면 자리 이동 없이 나타나기만 한다

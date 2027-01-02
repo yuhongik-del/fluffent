@@ -347,7 +347,7 @@ const toward = (m, i) => OPEN_WEB || HAN.test(m.t) ? '' : `<button class="pill t
 let deep1 = null, backTo = null; // 깊은 코칭으로 볼 말과, 돌아왔을 때 보여줄 말
 function vWhy() {
   const { m, id } = deep1, c = chats[id], s = scene(c), i = c.log.indexOf(m), said = c.log[i - 1], k = m.c || {}; backTo = m;
-  Deep.open(main, {
+  Deep.open(main, { full: e => USEDUP.test(closed(e)?.code) ? `오늘 받을 수 있는 코칭을 다 받았어요. ${opens()}에 다시 눌러주세요.` : '',
     m, id, main, esc, oops: OOPS, ice: iceOf, sample: () => sample, voice: () => !!tts,
     ctx: `${s.id === 'free' ? 'A relaxed chat with a friendly AI character.' : `A role-play. The other person was told: ${JSON.stringify(s.set)}`} The learner should sound ${c.tone === 'polite' ? 'polite, as with strangers or at work' : 'relaxed, as between friends'}.${said?.r === 'b' ? ` Just before, the other person said: ${JSON.stringify(said.t.slice(0, 300))}` : ''} ${k.good ? 'The learner has already been told this sentence is natural; disagree only if there is a real mistake.' : `The learner has already been shown this version: ${JSON.stringify(k.better)}. Use it as "better" unless it is wrong.`}`,
     save() { const old = c.log.filter(x => x.deep); old.slice(0, -12).forEach(x => delete x.deep); saveC(id); },
@@ -408,7 +408,7 @@ function vChat() {
   $('.type').onsubmit = e => { e.preventDefault(); pending ? ctl?.abort() : send(); };
   $('#log').onscroll = below; $('#down').onclick = () => $('#log').scrollTo({ top: 1e6, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (!DEMO) { $('#scene').onchange = e => setScene(e.target.value); $('#nowset').onclick = $('#opt').onclick = options; }
-  hookMic(); log(!DEMO && !auto && !pending && c.log.at(-1).r === 'u' ? '<div class="err"><p><b>아직 대답을 듣지 못한 말이에요.</b></p><div class="acts2"><button class="btn" id="redo">대답 받기</button></div></div>' : ''); sendLook(); paintAI(); if (auto) { const send = auto === 'ask' ? ask : say1; auto = false; if (sample || aiState !== 'wait') send(); else { const go = setInterval(() => { if (view !== 'chat' || aiState !== 'wait') { clearInterval(go); if (view === 'chat') send(); } }, 200); } }
+  hookMic(); log(!DEMO && !auto && !pending && c.log.at(-1).r === 'u' ? WAITING : ''); sendLook(); paintAI(); if (auto) { const send = auto === 'ask' ? ask : say1; auto = false; if (sample || aiState !== 'wait') send(); else { const go = setInterval(() => { if (view !== 'chat' || aiState !== 'wait') { clearInterval(go); if (view === 'chat') send(); } }, 200); } }
   main.onclick = e => {
     const t = e.target, q = s => t.closest(s); let x;
     if (q('#demore')) { c.log = [opener(c, b)]; saveC(S.buddy); openAt = -1; log(); return; }
@@ -457,8 +457,9 @@ function send() {
   }
   if (DEMO) return demoSend(t);
   if (!sample) { toast(aiState === 'wait' ? '친구가 아직 준비 중이에요. 잠시 후 다시 보내주세요.' : 'AI 대화는 claude.ai에 로그인하면 할 수 있어요.'); return; }
+  if (Date.now() < shut) { note = `${opens()}에 다시 이야기할 수 있어요. 쓴 말은 그대로 뒀어요.`; aid(); return; }
   if (HAN.test(t)) return toEnglish(t);
-  calm(); setSay('', false); c.log.push({ r: 'u', t }); ask();
+  calm(); setSay('', false); c.log.push({ r: 'u', t }); saveC(S.buddy); ask(); // 대답을 못 받아도 보낸 말은 남는다
 }
 // 한국어로 쓰면 영어 문장을 보여주고, 보내는 말은 직접 따라 쓰게 한다
 async function toEnglish(t) {
@@ -466,11 +467,17 @@ async function toEnglish(t) {
   try {
     const j = await sample.json(`A Korean learner is chatting in English with ${buddy().name}, who just said: ${JSON.stringify(c.log.at(-1)?.t || '')}. They got stuck and wrote: ${JSON.stringify(t)}. Give the short, easy, natural English sentence they want to say, with no swear words (if theirs has one, keep the feeling but say it mildly), ${c.tone === 'polite' ? 'politely' : 'casually'}. Reply with JSON only: {"en":"..."}`);
     if (!live()) return; if (typeof j?.en !== 'string' || !j.en.trim()) throw { code: 'empty' }; help = { en: j.en.trim() }; aid(); setSay('');
-  } catch (e) { if (live()) { help = null; note = why(e) || '영어로 바꾸지 못했어요. 다시 눌러주세요.'; aid(); } }
+  } catch (e) { if (live()) { help = null; note = USEDUP.test(closed(e)?.code) ? `친구들이 잠깐 쉬고 있어요. ${opens()}에 다시 물어봐주세요.` : why(e) || '영어로 바꾸지 못했어요. 다시 눌러주세요.'; aid(); } }
 }
 // AI가 대답하지 못한 까닭
 const tellErr = t => { const k = t.indexOf('. ') + 1; return k ? `<p><b>${t.slice(0, k)}</b>${t.slice(k)}</p>` : `<p><b>${t}</b></p>`; }; // 무슨 일인지 먼저, 어떻게 하면 되는지는 그 아래
-const why = e => ({ day_limit: '오늘은 이야기를 많이 나눴어요. 아침 9시부터 다시 이어갈 수 있어요. 그동안 문장 잇기는 계속할 수 있어요.', site_limit: '오늘 준비된 대화를 모두가 다 썼어요. 아침 9시에 다시 열려요. 문장 잇기는 지금도 할 수 있어요.', rate_limited: '잠깐 쉬었다 가야 해요. 짧은 사이에 이야기를 많이 나눴어요. 조금 뒤에 다시 받아보세요. 보낸 말은 그대로 있어요.', not_granted: 'AI 사용을 허락해야 친구가 대답할 수 있어요.' })[e?.code || e?.name];
+// 하루 한도는 UTC 0시에 다시 센다. 보는 사람의 시계로 언제인지 말해준다
+const USEDUP = /^(day|site)_limit$/, reset = () => new Date().setUTCHours(24, 0, 0, 0);
+const opens = () => { const d = new Date(reset()), h = d.getHours(), m = d.getMinutes(); return `${d.getDate() === new Date().getDate() ? '오늘' : '내일'} ${h < 5 ? '새벽' : h < 12 ? '아침' : h < 18 ? '오후' : '저녁'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; };
+let shut = 0, reopen = 0; // 한도가 찬 동안은 더 묻지 않고, 쓰던 말을 그대로 둔다
+const closed = e => { if (USEDUP.test(e?.code)) shut = reset(); return e; };
+const WAITING = '<div class="err"><p><b>아직 대답을 듣지 못한 말이에요.</b></p><div class="acts2"><button class="btn" id="redo">대답 받기</button></div></div>';
+const why = e => ({ day_limit: `준비한 이야기를 다 나눴어요. 보낸 말은 간직해둘게요. ${opens()}에 이어서 대답을 들을 수 있어요.`, site_limit: `친구들이 이야기를 너무 많이 했어요. 보낸 말은 간직해둘게요. ${opens()}에 다시 와주세요.`, rate_limited: '잠깐 쉬었다 가야 해요. 짧은 사이에 이야기를 많이 나눴어요. 조금 뒤에 다시 받아보세요. 보낸 말은 그대로 있어요.', not_granted: 'AI 사용을 허락해야 친구가 대답할 수 있어요.' })[e?.code || e?.name];
 const AIM = '"good":true or false,"fix":true if the learner\'s last message has a real mistake (grammar, wrong word, or Korean mixed in), false if it is correct English that could just sound more natural,"better":"the learner\'s last message as a native speaker would really say it in this situation","mean":"Korean meaning of better, short",', WAYS2 = '"polite":"the same thing in formal/polite English","casual":"the same thing in English between close friends, contractions or slang welcome"';
 const HEADS = `"starts":[{"en":"first 3-5 words of a possible answer to your reply, cut right before the part the learner fills in, so the direction is clear (\"I've been watching\", never just \"It has\" or \"I was\")","ko":"Korean meaning of the whole answer it could begin, short"}]}`, WHOLE = `"starts":[{"en":"a complete, correct and natural answer to your reply that an absolute beginner could say, 2 to 6 very common words, with its full stop or question mark","ko":"its Korean meaning, short"}]`; // 초급에게는 그대로 보낼 수 있는 문장을, 나머지에게는 첫머리만
 const ITEMS1 = `"items":[{"en":"word, phrasal verb, idiom or expression taken from your reply, base form","ko":"Korean meaning","kind":"word|phrasal|idiom|expression","tone":"polite|neutral|casual|slang","ex":"short example sentence","tip":"one short Korean usage note"}]`, EXTRA = () => `${soft() ? `${WHOLE},${ITEMS1}}` : `${ITEMS1},${HEADS}`}
@@ -695,8 +702,9 @@ async function ask() {
   } catch (e) {
     if (m) { late(true); return; } // 뒤따르던 것만 놓쳤다. 대답과 교정은 이미 보여줬다
     if (!my.signal.aborted && (got.done !== undefined || /\n\s*={3,}/.test(all)) && cut(all)) return land({ ko: bitOf(raw(), 'ko'), coach: part('coach') });
-    full = /^(day|site)_limit$/.test(e?.code); fail = why(e) || (my.signal.aborted ? '대답을 멈췄어요. 보낸 말은 그대로 있어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요. 인터넷 연결을 확인하고 다시 받아보세요.');
-    pending = null; if (live()) log(`<div class="err" role="alert">${tellErr(fail)}<div class="acts2">${full ? '<a class="btn" href="#practice">문장 잇기 하러 가기</a>' : ''}<button class="btn${full ? ' q' : ''}" id="redo">다시 받기</button></div></div>`); else aid(); sendLook();
+    full = USEDUP.test(closed(e)?.code); fail = why(e) || (my.signal.aborted ? '대답을 멈췄어요. 보낸 말은 그대로 있어요.' : '대답을 받지 못했어요. 보낸 말은 그대로 있어요. 인터넷 연결을 확인하고 다시 받아보세요.');
+    pending = null; if (live()) log(`<div class="err" role="alert">${tellErr(fail)}<div class="acts2">${full ? `<a class="btn" href="#${soft() ? 'try' : 'practice'}">${soft() ? '대화 연습' : '문장 잇기'} 하러 가기</a>${soft() ? '<a class="btn q" href="#practice">문장 잇기</a>' : ''}` : '<button class="btn" id="redo">다시 받기</button>'}</div></div>`); else aid(); sendLook();
+    if (full) { clearTimeout(reopen); reopen = setTimeout(() => { if (live() && !pending && c.log.at(-1)?.r === 'u') { log(WAITING); aid(); } }, shut - Date.now() + 2000); }
   } finally {
     stopWait(); clearTimeout(slip); // AI가 이어 말할 문장을 빠뜨려도 초급은 빈손으로 두지 않는다
     if (m && soft() && !m.starts?.length) { const ban = chummy(c, b); m.starts = ANYWAY.map(([en, yo, ko]) => ({ en, ko: ban ? ko : yo, whole: 1 })); saveC(id); more1(); }
@@ -717,7 +725,7 @@ async function look(w, ctx) {
   if (!sample) { draw(w, `<p>뜻풀이는 claude.ai에 로그인하면 볼 수 있어요.</p><div class="row">${x}</div>`); pop.showModal(); return; }
   draw(w, `<p role="status">뜻을 찾는 중이에요…</p><div class="row">${x}</div>`); pop.showModal();
   try { const d = await define(`A Korean learner tapped the word ${JSON.stringify(w)} in this sentence: ${JSON.stringify(ctx)}. Explain it for them.`); if (n !== lookN) return; draw(d.en, `<p style="font-size:18px;font-weight:650">${esc(d.ko)}</p><p style="margin:6px 0"><span class="tag">${KINDS[d.kind]}</span> ${toneTag(d.tone)}</p><p lang="en">${esc(d.ex)}</p><p class="s">${esc(d.tip)}</p><div class="row">${saveBtn(d, '표현장에 담기')}${sayBtn(d.en)}${x}</div>`); }
-  catch { if (n === lookN) draw(w, `<p>뜻을 찾지 못했어요. 잠시 후 다시 눌러주세요.</p><div class="row">${x}</div>`); }
+  catch (e) { if (n === lookN) draw(w, `<p>${USEDUP.test(closed(e)?.code) ? `찾을 수 있는 뜻을 다 찾았어요. ${opens()}에 다시 눌러주세요.` : '뜻을 찾지 못했어요. 잠시 후 다시 눌러주세요.'}</p><div class="row">${x}</div>`); }
 }
 let micOn = false, micSet = false;
 function hookMic() {
