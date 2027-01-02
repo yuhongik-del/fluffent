@@ -269,13 +269,19 @@ function snug() {
 }
 wide(snug); document.fonts?.ready.then(snug);
 const reul = b => b.name + (/[lp]$/i.test(b.name) && b.name !== 'Puff' ? '을' : '를');
+// 홈의 말풍선에는 긴 대답을 다 싣지 않고, 이제 답할 끝말만 보여준다. 전체는 대화에 있다
+const endWords = (en, ko) => {
+  const cut = t => (t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?…~][”"’']?) /), a = cut(en), b = cut(ko); if (en.length <= 64) return [en, ko];
+  let k = 1; if (a.length === b.length) while (k < a.length && a.slice(-k - 1).join(' ').length <= 64) k++;
+  return [a.slice(-k).join(' '), b.slice(-k).join(' ')];
+};
 function vHome(picked) {
   woke = null; peek = 0; const cool = () => asleep(S.buddy);
   if (DEMO && picked !== true && !cool() && over(S.buddy) && fresher()) { S.buddy = fresher().id; saveS(); }
   const b = buddy(), ice = iceOf(b.id), met = S.met[b.id] || 0, d = DAILY[Math.floor(Date.now() / 864e5) % DAILY.length], n = due().length, w = { en: d[0], ko: d[1], kind: d[2], tone: d[3], ex: d[4], tip: d[5] }, N = S.dots.length, now = N && N % ROUND === 0 ? ROUND : N % ROUND, st = streak();
   const sc = todayScene(), c = chat(), talked = c.log.some(m => m.r === 'u'), to = DEMO || ice ? c.scene : sc.id, spent = DEMO && over(b.id), said = quest('msg'), typed = quest('type'), got = quest('save');
   // 하던 대화가 있으면 그 대화를 보여주고 이어준다. 없으면 이제 시작할 대화의 첫마디를 보여준다
-  const last = c.log.filter(m => m.r === 'b').at(-1), mine = c.log.filter(m => m.r === 'u').at(-1), wait = talked && c.log.at(-1).r === 'u', sc1 = scene({ scene: to }), hi = talked && last ? [last.t, last.ko] : sc1.hi ? [sc1.ask || sc1.hi, sc1.ko] : soft() ? [...EASY[b.id].hi] : [b.hi, b.hiKo];
+  const last = c.log.filter(m => m.r === 'b').at(-1), mine = c.log.filter(m => m.r === 'u').at(-1), wait = talked && c.log.at(-1).r === 'u', sc1 = scene({ scene: to }), hi = talked && last ? endWords(last.t, last.ko) : sc1.hi ? [sc1.ask || sc1.hi, sc1.ko] : soft() ? [...EASY[b.id].hi] : [b.hi, b.hiKo];
   const zz = cool(); if (zz) hi.splice(0, 2, ...WAIT[b.id][temp(b.id)]);
   const cat = todo().length ? 'again' : todayDrill(), one = deal(cat)[0], fx = one.fix, host = buddy(one.who || DRILLS[cat].who);
   // 할 일은 한 번에 하나: 대화 → 문장 잇기 → 끝. 지금 할 일만 큰 자리와 검은 버튼을 갖는다

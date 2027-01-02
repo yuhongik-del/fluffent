@@ -485,7 +485,8 @@ section.drill{--sn:35%}
 .orb .hit{position:absolute;left:7%;top:10%;width:86%}
 .say{position:absolute;z-index:3;left:50%;bottom:calc(100% - 10px);translate:-50% 0;width:max-content;max-width:300px;padding:12px 20px 13px;border-radius:var(--r2);background:var(--paper);font-size:var(--t4);font-weight:650;line-height:1.35;text-align:center;text-wrap:balance}
 .say small{display:block;font-weight:500;margin-top:2px;color:var(--soft)}
-.say span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.say span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.say small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .say.new{animation:pop .3s var(--out)}
 .ask{margin-top:24px;max-width:520px;display:flex;gap:6px;padding:8px;border-radius:99px;background:var(--paper)}
 .ask:focus-within,.type:focus-within{outline:2px solid var(--ink);outline-offset:0}
