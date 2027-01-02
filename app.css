@@ -1326,3 +1326,15 @@ html:not(.go) .alive .bd .in{transform:none}
   .opt1 .seg.s-lv{flex-direction:column;border-radius:var(--r2)}
   .opt1 .s-lv button{border-radius:var(--r3)}
 }
+/* 폰의 홈 끝에서 성장 기록으로. 큰 화면에서는 위쪽의 마디 수가 그 일을 한다 */
+.sofar{display:none}
+@media(max-width:860px){
+  .sofar{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px 22px;border-radius:var(--r1);background:var(--paper);box-shadow:var(--ball);color:var(--ink);text-decoration:none;transition:transform .16s var(--out)}
+  .sofar:active{transform:scale(.98)}
+  .sofar canvas{width:44px;height:44px;flex:none}
+  .sofar span{flex:1}
+  .sofar b,.sofar small{display:block}
+  .sofar b{font-size:var(--t4);line-height:1.35}
+  .sofar small{font-size:var(--t5);color:var(--soft)}
+  .sofar svg{width:22px;height:22px;flex:none}
+}

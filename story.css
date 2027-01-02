@@ -75,14 +75,16 @@
 .tale{padding:74px 20px calc(18px + env(safe-area-inset-bottom))}
 .tale .tell{gap:8px}
 .tale .tell p{font-size:var(--t4);min-height:3em}
-/* 폰: 다섯이 둘, 하나, 둘로 모여 화면을 채운다 */
-.five{--b:min(44cqw,32cqh);display:grid;grid-template-columns:1fr 1fr;align-content:center;justify-items:center;gap:calc(var(--b)*.03) 0;padding:24px 0 0}
-.five button{width:var(--b)}
-.five button:nth-child(3){grid-column:1/-1;margin:-6% 0}
+/* 폰: 셋, 둘로 띄워 놓고, 누구인지 헷갈리지 않게 이름은 저마다의 발밑에 둔다 */
+.five{--b:min(29cqw,(100cqh - 150px)/2);display:grid;grid-template-columns:repeat(6,1fr);align-content:space-evenly;justify-items:center;gap:0;padding:0}
+.five button{grid-column:span 2;width:100%;aspect-ratio:auto;display:grid;justify-items:center;gap:6px}
+.five button:nth-child(n+4){grid-column:span 3}
+.five button .bd{width:var(--b)}
+.five .half{position:static;order:2;translate:none;display:grid;justify-items:center;padding:0;background:none;box-shadow:none;line-height:1.35}
+.five .half b{font-size:var(--t4)}
 .tale[data-at="0"] .ctl{min-height:92px}
-.half{font-size:var(--t5);top:-7%}
-.five .bd{scale:1.62}
-.five .f-zap{scale:1.42}
+.five .bd{scale:1.55}
+.five .f-zap{scale:1.36}
 .line2 b{font-size:var(--t4)}
 .ctl{grid-template-columns:1fr 1fr;min-height:164px;align-content:end;gap:8px}
 .acts{grid-column:1/-1;grid-row:1;align-self:center}
@@ -93,7 +95,6 @@
 .tale .acts .btn{width:100%}
 }
 @media(max-width:860px) and (max-height:720px){
-.half{padding:3px 10px}
 .ctl{min-height:150px}
 }
 .tale[data-at=who] .hero1{--z:min(calc((100cqh - 122px)*1.36),118cqw)}
@@ -174,4 +175,11 @@
 .ways3 button{min-height:60px;padding:7px 20px}
 .way .line2{padding:6px 20px}
 .way[data-at] .hero1{--z:min(calc((100cqh - 62px)*1.4),122cqw)}
+}
+/* 아주 낮은 화면: 친구가 콩알만 해지지 않게 별명은 접고 이름만 둔다 */
+@media(max-width:860px) and (max-height:640px){
+.five{--b:min(29cqw,(100cqh - 76px)/2)}
+.five button{gap:2px}
+.five .half{font-size:0}
+.tale .tell p{min-height:0}
 }
